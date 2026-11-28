@@ -1,0 +1,59 @@
+import type { Locale } from '@eventloop/shared';
+
+const INTL_LOCALE: Record<Locale, string> = { en: 'en-GB', sk: 'sk-SK' };
+const cache = new Map<string, Intl.DateTimeFormat>();
+
+function formatter(
+  locale: Locale,
+  timeZone: string,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat {
+  const key = `${locale}|${timeZone}|${JSON.stringify(options)}`;
+  let fmt = cache.get(key);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(INTL_LOCALE[locale], { timeZone, ...options });
+    cache.set(key, fmt);
+  }
+  return fmt;
+}
+
+/** "11:00" in the event's time zone (never the viewer's). */
+export function formatTime(iso: string, timeZone: string, locale: Locale): string {
+  return formatter(locale, timeZone, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(iso));
+}
+
+export function formatRange(
+  startIso: string,
+  endIso: string,
+  timeZone: string,
+  locale: Locale,
+): string {
+  return `${formatTime(startIso, timeZone, locale)} – ${formatTime(endIso, timeZone, locale)}`;
+}
+
+/** "Wednesday, 12 May" in the event's time zone. */
+export function formatDay(iso: string, timeZone: string, locale: Locale): string {
+  return formatter(locale, timeZone, { weekday: 'long', day: 'numeric', month: 'long' }).format(
+    new Date(iso),
+  );
+}
+
+export function minutesLeft(endIso: string, now: Date): number {
+  return Math.max(0, Math.ceil((Date.parse(endIso) - now.getTime()) / 60_000));
+}
+
+export function minutesUntil(startIso: string, now: Date): number {
+  return minutesLeft(startIso, now);
+}
+
+/** Elapsed share of a session, clamped to [0, 1]. */
+export function progress(startIso: string, endIso: string, now: Date): number {
+  const start = Date.parse(startIso);
+  const span = Date.parse(endIso) - start;
+  if (span <= 0) return 1;
+  return Math.min(1, Math.max(0, (now.getTime() - start) / span));
+}

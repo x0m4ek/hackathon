@@ -1,0 +1,52 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { formatDay, formatRange, formatTime, minutesLeft, progress } from './format';
+
+describe('formatting in the event time zone', () => {
+  const originalTz = process.env.TZ;
+  beforeAll(() => {
+    process.env.TZ = 'America/New_York';
+  });
+  afterAll(() => {
+    process.env.TZ = originalTz;
+  });
+
+  it('shows the event-local time regardless of the viewer time zone', () => {
+    expect(formatTime('2027-05-12T09:00:00.000Z', 'Europe/Bratislava', 'en')).toBe('11:00');
+  });
+
+  it('formats a time range with an en dash', () => {
+    expect(
+      formatRange(
+        '2027-05-12T09:00:00.000Z',
+        '2027-05-12T10:30:00.000Z',
+        'Europe/Bratislava',
+        'sk',
+      ),
+    ).toBe('11:00 – 12:30');
+  });
+
+  it('formats the event day in the chosen language', () => {
+    expect(formatDay('2027-05-12T07:00:00.000Z', 'Europe/Bratislava', 'en')).toBe(
+      'Wednesday 12 May',
+    );
+  });
+});
+
+describe('minutesLeft', () => {
+  it('rounds partial minutes up', () => {
+    expect(minutesLeft('2027-05-12T10:00:00.000Z', new Date('2027-05-12T09:58:30.000Z'))).toBe(2);
+  });
+
+  it('never goes below zero', () => {
+    expect(minutesLeft('2027-05-12T10:00:00.000Z', new Date('2027-05-12T10:05:00.000Z'))).toBe(0);
+  });
+});
+
+describe('progress', () => {
+  it('returns the elapsed share of a session between 0 and 1', () => {
+    const start = '2027-05-12T09:00:00.000Z';
+    const end = '2027-05-12T10:00:00.000Z';
+    expect(progress(start, end, new Date('2027-05-12T09:15:00.000Z'))).toBe(0.25);
+    expect(progress(start, end, new Date('2027-05-12T11:00:00.000Z'))).toBe(1);
+  });
+});

@@ -10,5 +10,46 @@
     "retry": "Skúsiť znova",
     "offline": "Server je nedostupný. Zobrazujeme posledný známy program.",
     "notFound": "Toto podujatie sme nenašli."
+  },
+  "event": {
+    "nav": {
+      "now": "Teraz",
+      "agenda": "Program",
+      "my": "Môj program",
+      "speakers": "Rečníci"
+    },
+    "live": "Naživo",
+    "reconnecting": "Pripájame sa…",
+    "now": "Práve prebieha",
+    "next": "Nasleduje",
+    "nothingNow": "Momentálne nič neprebieha.",
+    "notStarted": "Podujatie začína {day} o {time}.",
+    "over": "Koniec. Ďakujeme, že ste prišli!",
+    "minLeft": "Ešte {count} min",
+    "startsIn": "Začína o {count} min",
+    "cancelled": "Zrušené",
+    "allRooms": "Všetky miestnosti",
+    "star": "Pridať do môjho programu",
+    "unstar": "Odstrániť z môjho programu",
+    "emptySchedule": "Váš program je prázdny. Ťuknite na hviezdičku pri prednáške a uložte si ju sem.",
+    "browseAgenda": "Prezrieť program",
+    "noSpeakers": "Rečníkov čoskoro oznámime.",
+    "noSessions": "V tejto miestnosti nie sú žiadne prednášky.",
+    "back": "Späť",
+    "where": "Kde",
+    "when": "Kedy",
+    "speakersHeading": "Rečníci",
+    "about": "O prednáške",
+    "dismiss": "Zavrieť",
+    "seats": "{count} miest",
+    "sessionNotFound": "Táto prednáška už neexistuje.",
+    "scheduleUnavailable": "Program sa nepodarilo uložiť. Skúste to o chvíľu.",
+    "kind": {
+      "keynote": "Hlavná prednáška",
+      "talk": "Prednáška",
+      "breakout": "Sekcia",
+      "break": "Prestávka",
+      "networking": "Networking"
+    }
   }
 }

@@ -10,5 +10,46 @@
     "retry": "Try again",
     "offline": "Can't reach the server. Showing the last known schedule.",
     "notFound": "We couldn't find this event."
+  },
+  "event": {
+    "nav": {
+      "now": "Now",
+      "agenda": "Agenda",
+      "my": "My schedule",
+      "speakers": "Speakers"
+    },
+    "live": "Live",
+    "reconnecting": "Reconnecting…",
+    "now": "Happening now",
+    "next": "Up next",
+    "nothingNow": "Nothing is running right now.",
+    "notStarted": "The event starts {day} at {time}.",
+    "over": "That's a wrap. Thanks for coming!",
+    "minLeft": "{count} min left",
+    "startsIn": "Starts in {count} min",
+    "cancelled": "Cancelled",
+    "allRooms": "All rooms",
+    "star": "Add to my schedule",
+    "unstar": "Remove from my schedule",
+    "emptySchedule": "Your schedule is empty. Tap the star on any session to save it here.",
+    "browseAgenda": "Browse the agenda",
+    "noSpeakers": "Speakers will be announced soon.",
+    "noSessions": "No sessions in this room.",
+    "back": "Back",
+    "where": "Where",
+    "when": "When",
+    "speakersHeading": "Speakers",
+    "about": "About",
+    "dismiss": "Dismiss",
+    "seats": "{count} seats",
+    "sessionNotFound": "This session no longer exists.",
+    "scheduleUnavailable": "Couldn't save your schedule. Try again in a moment.",
+    "kind": {
+      "keynote": "Keynote",
+      "talk": "Talk",
+      "breakout": "Breakout",
+      "break": "Break",
+      "networking": "Networking"
+    }
   }
 }
