@@ -4,7 +4,7 @@ import { type Locale, type Session } from '@eventloop/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useLocalize } from '@/i18n/use-localize';
 import { Link } from '@/i18n/navigation';
-import { formatRange, minutesLeft, minutesUntil, progress } from '@/lib/format';
+import { formatRange, minutesLeft, minutesUntil, progress, formatDuration } from '@/lib/format';
 import { useEvent } from '../event/event-context';
 import { StarButton } from '../schedule/star-button';
 import { sessionState } from './session-state';
@@ -78,13 +78,13 @@ export function SessionCard({
             />
           </div>
           <span className="text-[11px] font-medium text-accent-ink">
-            {t('minLeft', { count: minutesLeft(session.endsAt, now) })}
+            {t('minLeft', { time: formatDuration(minutesLeft(session.endsAt, now)) })}
           </span>
         </div>
       )}
       {soon && (
         <p className="mt-3 text-[11px] font-medium text-accent-ink">
-          {t('startsIn', { count: minutesUntil(session.startsAt, now) })}
+          {t('startsIn', { time: formatDuration(minutesUntil(session.startsAt, now)) })}
         </p>
       )}
     </Link>

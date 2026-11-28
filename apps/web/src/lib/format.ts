@@ -27,13 +27,18 @@ export function formatTime(iso: string, timeZone: string, locale: Locale): strin
   }).format(new Date(iso));
 }
 
+/** "11:00 – 12:30"; when the end falls on another day: "12:00 – Sun 12:00". */
 export function formatRange(
   startIso: string,
   endIso: string,
   timeZone: string,
   locale: Locale,
 ): string {
-  return `${formatTime(startIso, timeZone, locale)} – ${formatTime(endIso, timeZone, locale)}`;
+  const start = formatTime(startIso, timeZone, locale);
+  const end = formatTime(endIso, timeZone, locale);
+  if (dayKey(startIso, timeZone) === dayKey(endIso, timeZone)) return `${start} – ${end}`;
+  const weekday = formatter(locale, timeZone, { weekday: 'short' }).format(new Date(endIso));
+  return `${start} – ${weekday} ${end}`;
 }
 
 /** "Wednesday, 12 May" in the event's time zone. */
@@ -68,4 +73,12 @@ export function dayKey(iso: string, timeZone: string): string {
 export function minuteOfDay(iso: string, timeZone: string): number {
   const [hh, mm] = toZonedInput(iso, timeZone).slice(11).split(':').map(Number);
   return hh! * 60 + mm!;
+}
+
+/** "45 min", "2 h", "20 h 56 min". */
+export function formatDuration(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }

@@ -1,5 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { dayKey, formatDay, formatRange, formatTime, minutesLeft, progress } from './format';
+import {
+  dayKey,
+  formatDay,
+  formatDuration,
+  formatRange,
+  formatTime,
+  minutesLeft,
+  progress,
+} from './format';
 
 describe('formatting in the event time zone', () => {
   const originalTz = process.env.TZ;
@@ -54,5 +62,19 @@ describe('progress', () => {
 describe('dayKey', () => {
   it('uses the calendar day in the event time zone', () => {
     expect(dayKey('2026-11-28T23:30:00Z', 'Europe/Bratislava')).toBe('2026-11-29');
+  });
+});
+
+describe('multi-day and long durations', () => {
+  it('names the end day when a session ends on another day', () => {
+    expect(
+      formatRange('2026-11-28T11:00:00Z', '2026-11-29T11:00:00Z', 'Europe/Bratislava', 'en'),
+    ).toBe('12:00 – Sun 12:00');
+  });
+
+  it('writes long durations in hours and minutes', () => {
+    expect(formatDuration(1256)).toBe('20 h 56 min');
+    expect(formatDuration(120)).toBe('2 h');
+    expect(formatDuration(45)).toBe('45 min');
   });
 });

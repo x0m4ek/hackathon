@@ -5,7 +5,7 @@ import { CalendarDays, Megaphone, Radio, Star, Users } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { useLocalize } from '@/i18n/use-localize';
 import { Link } from '@/i18n/navigation';
-import { formatDay, formatTime, minutesLeft } from '@/lib/format';
+import { formatDay, formatTime, minutesLeft, formatDuration } from '@/lib/format';
 import { useAdminEvent } from '../../shell/admin-event-context';
 import { PageHeader } from '../../ui/page-header';
 import { Card } from '../../ui/primitives';
@@ -99,7 +99,7 @@ export function OverviewPage() {
                       <span className="truncate text-sm font-medium">{localize(room.name)}</span>
                       {running && (
                         <span className="shrink-0 text-xs text-ink-3 tabular-nums">
-                          {minutesLeft(running.endsAt, now)} min left
+                          {formatDuration(minutesLeft(running.endsAt, now))} left
                         </span>
                       )}
                     </div>

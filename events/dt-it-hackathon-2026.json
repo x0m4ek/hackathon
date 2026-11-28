@@ -1,0 +1,384 @@
+{
+  "slug": "dt-it-hackathon-2026",
+  "name": {
+    "en": "DT IT Hackathon 2026",
+    "sk": "DT IT Hackathon 2026"
+  },
+  "description": {
+    "en": "24 hours of coding for Deutsche Telekom, voluntary and local organizations. Six challenges, one night, and the winners on the main stage on Sunday.",
+    "sk": "24 hodín kódovania pre Deutsche Telekom, dobrovoľnícke a miestne organizácie. Šesť zadaní, jedna noc a víťazi na hlavnom pódiu v nedeľu."
+  },
+  "startsAt": "2026-11-28T09:00:00+01:00",
+  "endsAt": "2026-11-29T16:30:00+01:00",
+  "timezone": "Europe/Bratislava",
+  "venueName": "University Library, Technical University of Košice",
+  "venueAddress": "Košice, Slovakia",
+  "defaultLocale": "en",
+  "floors": [
+    {
+      "key": "ground",
+      "name": {
+        "en": "Ground floor",
+        "sk": "Prízemie"
+      },
+      "level": 0,
+      "planUrl": "/maps/tuke-library-ground.png",
+      "aspect": 1.594
+    }
+  ],
+  "rooms": [
+    {
+      "key": "main-stage",
+      "name": {
+        "en": "Main stage",
+        "sk": "Hlavné pódium"
+      },
+      "building": "University Library",
+      "zone": "stage"
+    },
+    {
+      "key": "registration",
+      "name": {
+        "en": "Registration",
+        "sk": "Registrácia"
+      },
+      "zone": "registration",
+      "floorKey": "ground",
+      "area": {
+        "x": 0.303,
+        "y": 0.275,
+        "w": 0.08,
+        "h": 0.133
+      }
+    },
+    {
+      "key": "side-stage-1",
+      "name": {
+        "en": "Side stage 1",
+        "sk": "Vedľajšie pódium 1"
+      },
+      "zone": "stage",
+      "floorKey": "ground",
+      "area": {
+        "x": 0.247,
+        "y": 0.129,
+        "w": 0.136,
+        "h": 0.07
+      }
+    },
+    {
+      "key": "side-stage-2",
+      "name": {
+        "en": "Side stage 2",
+        "sk": "Vedľajšie pódium 2"
+      },
+      "zone": "stage",
+      "floorKey": "ground",
+      "area": {
+        "x": 0.797,
+        "y": 0.576,
+        "w": 0.036,
+        "h": 0.215
+      }
+    },
+    {
+      "key": "side-stage-3",
+      "name": {
+        "en": "Side stage 3",
+        "sk": "Vedľajšie pódium 3"
+      },
+      "zone": "stage",
+      "floorKey": "ground",
+      "area": {
+        "x": 0.557,
+        "y": 0.748,
+        "w": 0.041,
+        "h": 0.145
+      }
+    },
+    {
+      "key": "side-stage-4",
+      "name": {
+        "en": "Side stage 4",
+        "sk": "Vedľajšie pódium 4"
+      },
+      "zone": "stage",
+      "floorKey": "ground",
+      "area": {
+        "x": 0.681,
+        "y": 0.125,
+        "w": 0.136,
+        "h": 0.033
+      }
+    },
+    {
+      "key": "catering",
+      "name": {
+        "en": "Catering",
+        "sk": "Catering"
+      },
+      "zone": "food",
+      "floorKey": "ground",
+      "area": {
+        "x": 0.614,
+        "y": 0.164,
+        "w": 0.208,
+        "h": 0.244
+      }
+    },
+    {
+      "key": "coffee",
+      "name": {
+        "en": "Drinks & coffee",
+        "sk": "Nápoje / káva"
+      },
+      "zone": "food",
+      "floorKey": "ground",
+      "area": {
+        "x": 0.467,
+        "y": 0.287,
+        "w": 0.136,
+        "h": 0.094
+      }
+    },
+    {
+      "key": "gaming-fun",
+      "name": {
+        "en": "Gaming & Fun room",
+        "sk": "Herňa"
+      },
+      "zone": "lounge",
+      "floorKey": "ground",
+      "area": {
+        "x": 0.649,
+        "y": 0.557,
+        "w": 0.145,
+        "h": 0.367
+      }
+    },
+    {
+      "key": "relax-room",
+      "name": {
+        "en": "Relax room",
+        "sk": "Oddychová miestnosť"
+      },
+      "zone": "lounge",
+      "floorKey": "ground",
+      "area": {
+        "x": 0.452,
+        "y": 0.748,
+        "w": 0.104,
+        "h": 0.145
+      }
+    },
+    {
+      "key": "hacking-area",
+      "name": {
+        "en": "Team tables (whole floor)",
+        "sk": "Tímové stoly (celé poschodie)"
+      },
+      "zone": "room"
+    }
+  ],
+  "speakers": [],
+  "sessions": [
+    {
+      "key": "check-in",
+      "roomKey": "registration",
+      "title": {
+        "en": "Check-in",
+        "sk": "Check-in"
+      },
+      "kind": "networking",
+      "startsAt": "2026-11-28T09:00:00+01:00",
+      "endsAt": "2026-11-28T10:30:00+01:00",
+      "description": {
+        "en": "Pick up your badge and find your team.",
+        "sk": "Vyzdvihnite si menovku a nájdite svoj tím."
+      }
+    },
+    {
+      "key": "opening",
+      "roomKey": "main-stage",
+      "title": {
+        "en": "Opening, keynote & challenge announcement",
+        "sk": "Otvorenie, keynote a predstavenie zadaní"
+      },
+      "kind": "keynote",
+      "startsAt": "2026-11-28T10:30:00+01:00",
+      "endsAt": "2026-11-28T12:00:00+01:00",
+      "description": {
+        "en": "Welcome, keynote and the six challenges you can pick from.",
+        "sk": "Privítanie, keynote a šesť zadaní, z ktorých si vyberiete."
+      }
+    },
+    {
+      "key": "hacking",
+      "roomKey": "hacking-area",
+      "title": {
+        "en": "Hacking time",
+        "sk": "Hackovanie"
+      },
+      "kind": "breakout",
+      "startsAt": "2026-11-28T12:00:00+01:00",
+      "endsAt": "2026-11-29T12:00:00+01:00",
+      "description": {
+        "en": "24 hours to build. Code freeze and Devpost submission deadline at 12:00 on Sunday.",
+        "sk": "24 hodín na tvorbu. Uzávierka kódu a odovzdanie na Devpost v nedeľu o 12:00."
+      }
+    },
+    {
+      "key": "dinner",
+      "roomKey": "catering",
+      "title": {
+        "en": "Dinner",
+        "sk": "Večera"
+      },
+      "kind": "break",
+      "startsAt": "2026-11-28T17:00:00+01:00",
+      "endsAt": "2026-11-28T18:00:00+01:00",
+      "description": {
+        "en": "End time is approximate.",
+        "sk": "Čas ukončenia je orientačný."
+      }
+    },
+    {
+      "key": "late-snack",
+      "roomKey": "catering",
+      "title": {
+        "en": "Late-night snack",
+        "sk": "Nočné občerstvenie"
+      },
+      "kind": "break",
+      "startsAt": "2026-11-28T23:00:00+01:00",
+      "endsAt": "2026-11-28T23:30:00+01:00",
+      "description": {
+        "en": "End time is approximate.",
+        "sk": "Čas ukončenia je orientačný."
+      }
+    },
+    {
+      "key": "breakfast",
+      "roomKey": "catering",
+      "title": {
+        "en": "Breakfast",
+        "sk": "Raňajky"
+      },
+      "kind": "break",
+      "startsAt": "2026-11-29T07:00:00+01:00",
+      "endsAt": "2026-11-29T08:00:00+01:00",
+      "description": {
+        "en": "End time is approximate.",
+        "sk": "Čas ukončenia je orientačný."
+      }
+    },
+    {
+      "key": "lunch",
+      "roomKey": "catering",
+      "title": {
+        "en": "Lunch & team prep",
+        "sk": "Obed a príprava tímov"
+      },
+      "kind": "break",
+      "startsAt": "2026-11-29T12:00:00+01:00",
+      "endsAt": "2026-11-29T13:00:00+01:00"
+    },
+    {
+      "key": "semifinal-1",
+      "roomKey": "side-stage-1",
+      "title": {
+        "en": "Semifinals · Challenges 1 & 2",
+        "sk": "Semifinále · zadania 1 a 2"
+      },
+      "kind": "breakout",
+      "startsAt": "2026-11-29T13:00:00+01:00",
+      "endsAt": "2026-11-29T14:30:00+01:00",
+      "description": {
+        "en": "Teams present to the challenge jury. Room allocation is illustrative.",
+        "sk": "Tímy prezentujú porote zadania. Rozdelenie miestností je ilustračné."
+      },
+      "track": "Semifinals"
+    },
+    {
+      "key": "semifinal-2",
+      "roomKey": "side-stage-2",
+      "title": {
+        "en": "Semifinals · Challenges 3 & 4",
+        "sk": "Semifinále · zadania 3 a 4"
+      },
+      "kind": "breakout",
+      "startsAt": "2026-11-29T13:00:00+01:00",
+      "endsAt": "2026-11-29T14:30:00+01:00",
+      "description": {
+        "en": "Teams present to the challenge jury. Room allocation is illustrative.",
+        "sk": "Tímy prezentujú porote zadania. Rozdelenie miestností je ilustračné."
+      },
+      "track": "Semifinals"
+    },
+    {
+      "key": "semifinal-3",
+      "roomKey": "side-stage-3",
+      "title": {
+        "en": "Semifinals · Challenge 5",
+        "sk": "Semifinále · zadanie 5"
+      },
+      "kind": "breakout",
+      "startsAt": "2026-11-29T13:00:00+01:00",
+      "endsAt": "2026-11-29T14:30:00+01:00",
+      "description": {
+        "en": "Teams present to the challenge jury. Room allocation is illustrative.",
+        "sk": "Tímy prezentujú porote zadania. Rozdelenie miestností je ilustračné."
+      },
+      "track": "Semifinals"
+    },
+    {
+      "key": "semifinal-4",
+      "roomKey": "side-stage-4",
+      "title": {
+        "en": "Semifinals · Challenge 6",
+        "sk": "Semifinále · zadanie 6"
+      },
+      "kind": "breakout",
+      "startsAt": "2026-11-29T13:00:00+01:00",
+      "endsAt": "2026-11-29T14:30:00+01:00",
+      "description": {
+        "en": "Teams present to the challenge jury. Room allocation is illustrative.",
+        "sk": "Tímy prezentujú porote zadania. Rozdelenie miestností je ilustračné."
+      },
+      "track": "Semifinals"
+    },
+    {
+      "key": "jury",
+      "roomKey": "coffee",
+      "title": {
+        "en": "Jury deliberation · coffee break",
+        "sk": "Porota rozhoduje · prestávka na kávu"
+      },
+      "kind": "networking",
+      "startsAt": "2026-11-29T14:30:00+01:00",
+      "endsAt": "2026-11-29T15:00:00+01:00"
+    },
+    {
+      "key": "winners",
+      "roomKey": "main-stage",
+      "title": {
+        "en": "Challenge winners' presentations",
+        "sk": "Prezentácie víťazov zadaní"
+      },
+      "kind": "keynote",
+      "startsAt": "2026-11-29T15:00:00+01:00",
+      "endsAt": "2026-11-29T16:00:00+01:00"
+    },
+    {
+      "key": "awards",
+      "roomKey": "main-stage",
+      "title": {
+        "en": "Awards, closing & group photo",
+        "sk": "Odovzdanie cien, záver a spoločná fotka"
+      },
+      "kind": "keynote",
+      "startsAt": "2026-11-29T16:00:00+01:00",
+      "endsAt": "2026-11-29T16:30:00+01:00"
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import { ArrowLeft, Clock, MapPin } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useLocalize } from '@/i18n/use-localize';
 import { Link, useRouter } from '@/i18n/navigation';
-import { formatRange, minutesLeft, progress } from '@/lib/format';
+import { formatRange, minutesLeft, progress, formatDuration } from '@/lib/format';
 import { sessionState } from '../agenda/session-state';
 import { EmptyCard } from '../agenda/now-next';
 import { useEvent } from '../event/event-context';
@@ -109,7 +109,7 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
               />
             </div>
             <span className="text-xs font-medium text-accent-ink">
-              {t('minLeft', { count: minutesLeft(session.endsAt, now) })}
+              {t('minLeft', { time: formatDuration(minutesLeft(session.endsAt, now)) })}
             </span>
           </div>
         )}

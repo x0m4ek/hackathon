@@ -11,7 +11,14 @@ import { Ban, Clock, MoveRight, RotateCcw, Send, TimerReset } from 'lucide-react
 import { useLocale } from 'next-intl';
 import { useState } from 'react';
 import { useLocalize } from '@/i18n/use-localize';
-import { formatDay, formatRange, formatTime, minutesLeft, progress } from '@/lib/format';
+import {
+  formatDay,
+  formatRange,
+  formatTime,
+  minutesLeft,
+  progress,
+  formatDuration,
+} from '@/lib/format';
 import { fromZonedInput, toZonedInput } from '@/lib/zoned-time';
 import { LocalizedField, emptyText } from '../../localized-field';
 import { useAdminEvent } from '../../shell/admin-event-context';
@@ -149,7 +156,7 @@ function LiveSessionCard({ session, live = false }: { session: Session; live?: b
         </div>
         {live && (
           <span className="rounded-full bg-ok-soft px-2.5 py-1 text-xs font-medium text-ok">
-            {minutesLeft(session.endsAt, now)} min left
+            {formatDuration(minutesLeft(session.endsAt, now))} left
           </span>
         )}
         {cancelled && (
