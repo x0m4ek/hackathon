@@ -8,14 +8,18 @@ import type {
   SessionKind,
 } from '@eventloop/shared';
 import { SESSION_KINDS } from '@eventloop/shared';
+import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { useLocalize } from '@/i18n/use-localize';
+import { imageSrc } from '@/lib/image-url';
+import { sessionCover } from '@/lib/session-photo';
 import { fromZonedInput, toZonedInput } from '@/lib/zoned-time';
 import { LocalizedField, emptyText } from '../../localized-field';
 import { ImageUpload } from '../../ui/image-upload';
 import { Button, ErrorNote, Field, FieldLabel, TextInput } from '../../ui/primitives';
 import { Select } from '../../ui/select';
 import { DateTimePicker } from '../../ui/date-time-picker';
+import { SessionMaterials } from './session-materials';
 
 export function SessionForm({
   data,
@@ -128,6 +132,10 @@ export function SessionForm({
         hint="Optional. Without one, attendees see a stock photo that fits the session."
         value={coverUrl}
         onChange={setCoverUrl}
+        placeholder={sessionCover(
+          { id: session?.id ?? 'new', kind, title, coverUrl: null },
+          data.rooms.find((r) => r.id === roomId),
+        )}
       />
       {data.speakers.length > 0 && (
         <fieldset className="space-y-2">
@@ -137,24 +145,55 @@ export function SessionForm({
               tip="People presenting it. Their photos and bios show on the session page."
             />
           </legend>
-          <div className="grid gap-1 sm:grid-cols-2">
-            {data.speakers.map((speaker) => (
-              <label key={speaker.id} className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={speakerIds.includes(speaker.id)}
-                  onChange={(e) =>
+          {/* Toggle chips with the speaker's face: selected = lime edge + check. */}
+          <div className="flex flex-wrap gap-2">
+            {data.speakers.map((speaker) => {
+              const on = speakerIds.includes(speaker.id);
+              return (
+                <button
+                  key={speaker.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() =>
                     setSpeakerIds((ids) =>
-                      e.target.checked ? [...ids, speaker.id] : ids.filter((x) => x !== speaker.id),
+                      on ? ids.filter((x) => x !== speaker.id) : [...ids, speaker.id],
                     )
                   }
-                />
-                {speaker.name}
-              </label>
-            ))}
+                  className={`inline-flex h-10 items-center gap-2 rounded-full border-[1.5px] py-1 pr-3.5 pl-1 text-sm font-bold transition-colors duration-[120ms] ${
+                    on
+                      ? 'border-accent bg-accent-soft text-ink'
+                      : 'border-line bg-card text-ink-2 hover:border-ink hover:text-ink'
+                  }`}
+                >
+                  {speaker.photoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- speaker photo
+                    <img
+                      src={imageSrc(speaker.photoUrl)}
+                      alt=""
+                      className="size-7 shrink-0 rounded-full bg-surface object-cover"
+                    />
+                  ) : (
+                    <span
+                      aria-hidden
+                      className="grid size-7 shrink-0 place-items-center rounded-full bg-surface text-[11px] font-extrabold text-ink-2"
+                    >
+                      {speaker.name
+                        .split(/\s+/)
+                        .map((p) => p[0])
+                        .slice(0, 2)
+                        .join('')
+                        .toUpperCase()}
+                    </span>
+                  )}
+                  {speaker.name}
+                  {on && <Check className="size-4 text-accent-ink" aria-hidden />}
+                </button>
+              );
+            })}
           </div>
         </fieldset>
       )}
+      {session && <SessionMaterials sessionId={session.id} slug={data.event.slug} />}
       <ErrorNote error={error} />
       <Button type="submit" variant="primary" disabled={pending}>
         {pending ? 'Saving…' : 'Save session'}

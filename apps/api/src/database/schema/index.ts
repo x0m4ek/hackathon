@@ -10,3 +10,4 @@ export * from './admins';
 export * from './assets';
 export * from './users';
 export * from './email';
+export * from './materials';

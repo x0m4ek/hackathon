@@ -13,6 +13,7 @@ import { DbModule } from './database';
 import { EmailModule } from './email';
 import { HttpExceptionFilter } from './errors';
 import { EventsModule } from './events';
+import { MaterialsModule } from './materials';
 import { HealthModule } from './health/health.module';
 import { RealtimeModule } from './realtime';
 import { SessionsModule } from './sessions';
@@ -35,6 +36,7 @@ import { UsersModule } from './users';
     DashboardModule,
     UsersModule,
     EmailModule,
+    MaterialsModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },

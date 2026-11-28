@@ -8,6 +8,7 @@ const EXTENSIONS: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/webp': 'webp',
   'model/gltf-binary': 'glb',
+  'application/pdf': 'pdf',
 };
 
 /** Uploads to a Cloudflare R2 bucket through its S3 API; images are served from the bucket's public URL. */

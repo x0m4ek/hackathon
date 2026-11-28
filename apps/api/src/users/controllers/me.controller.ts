@@ -11,7 +11,7 @@ import {
   Put,
   UseGuards,
 } from '@nestjs/common';
-import { MODEL_MIME } from '@eventloop/shared';
+import { MODEL_MIME, PDF_MIME } from '@eventloop/shared';
 import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { AssetsService, UnsupportedImageError } from '../../assets';
 import { UploadAssetDto, UploadAssetResultDto } from '../../assets/dto/asset.dto';
@@ -49,7 +49,7 @@ export class MeController {
     description: 'Upload a profile photo (PNG, JPEG or WebP, base64, ≤ 8 MB)',
   })
   upload(@Body() body: UploadAssetDto): Promise<UploadAssetResultDto> {
-    if (body.mime === MODEL_MIME) throw new UnsupportedImageError();
+    if (body.mime === MODEL_MIME || body.mime === PDF_MIME) throw new UnsupportedImageError();
     return this.assets.upload(body);
   }
 

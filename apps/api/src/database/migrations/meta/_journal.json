@@ -64,6 +64,13 @@
       "when": 1795902593160,
       "tag": "0008_classy_wildside",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795904006813,
+      "tag": "0009_flaky_gunslinger",
+      "breakpoints": true
     }
   ]
 }

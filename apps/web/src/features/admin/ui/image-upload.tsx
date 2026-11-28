@@ -24,6 +24,7 @@ export function ImageUpload({
   value,
   onChange,
   shape = 'cover',
+  placeholder,
 }: {
   label: string;
   hint?: string;
@@ -31,6 +32,8 @@ export function ImageUpload({
   value: string | null;
   onChange: (url: string | null) => void;
   shape?: keyof typeof FRAME;
+  /** Shown while there's no value: what attendees see instead (e.g. the stock photo). */
+  placeholder?: string;
 }) {
   const adminApi = useAdminApi();
   const id = useId();
@@ -111,6 +114,15 @@ export function ImageUpload({
               alt=""
               className={`size-full ${shape === 'logo' ? 'bg-card object-contain p-2' : 'object-cover'}`}
             />
+          ) : placeholder ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element -- local stock photo */}
+              <img src={placeholder} alt="" className="size-full object-cover opacity-80" />
+              <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-ink/70 px-3 py-2 text-[13px] font-bold text-card">
+                <ImagePlus className="size-4" aria-hidden />
+                Stock photo · drop or click to upload your own
+              </span>
+            </>
           ) : (
             <span className="flex flex-col items-center gap-1.5 p-3 text-center text-[13px] font-bold">
               <ImagePlus className="size-6" aria-hidden />

@@ -14,7 +14,8 @@ export class AdminAssetsController {
   @Post()
   @ApiCreatedResponse({
     type: UploadAssetResultDto,
-    description: 'Upload an image (base64, ≤ 8 MB); store the returned url on the entity',
+    description:
+      'Upload an image (≤ 8 MB), a GLB model (≤ 25 MB) or a PDF (≤ 20 MB) as base64; store the returned url on the entity',
   })
   upload(@Body() body: UploadAssetDto): Promise<UploadAssetResultDto> {
     return this.assets.upload(body);

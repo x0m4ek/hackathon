@@ -1,7 +1,7 @@
 import {
   CalendarDays,
+  Camera,
   DoorOpen,
-  FileJson,
   LayoutDashboard,
   Mail,
   Map,
@@ -10,6 +10,7 @@ import {
   QrCode,
   Radio,
   Settings,
+  Zap,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -21,9 +22,10 @@ export type EventPageId =
   | 'speakers'
   | 'announcements'
   | 'map'
-  | 'import'
   | 'share'
+  | 'photos'
   | 'emails'
+  | 'automations'
   | 'settings';
 
 export interface NavItem {
@@ -55,8 +57,9 @@ export const EVENT_NAV: { title: string; items: NavItem[] }[] = [
     title: 'Event',
     items: [
       { id: 'share', label: 'Share', icon: QrCode },
+      { id: 'photos', label: 'Photos', icon: Camera },
       { id: 'emails', label: 'Emails', icon: Mail },
-      { id: 'import', label: 'Import & export', icon: FileJson },
+      { id: 'automations', label: 'Automations', icon: Zap },
       { id: 'settings', label: 'Settings', icon: Settings },
     ],
   },

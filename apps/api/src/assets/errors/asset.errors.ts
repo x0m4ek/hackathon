@@ -24,6 +24,18 @@ export class ModelTooLargeError extends DomainError {
   }
 }
 
+export class UnsupportedPdfError extends DomainError {
+  constructor() {
+    super('UNSUPPORTED_PDF', 'This file is not a valid PDF', 400);
+  }
+}
+
+export class PdfTooLargeError extends DomainError {
+  constructor() {
+    super('PDF_TOO_LARGE', 'The PDF must be 20 MB or smaller', 400);
+  }
+}
+
 export class AssetNotFoundError extends NotFoundError {
   constructor() {
     super('ASSET_NOT_FOUND', 'File not found');
