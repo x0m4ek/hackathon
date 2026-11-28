@@ -1,56 +1,75 @@
-# EventLoop
+# LinkUp
 
 **Your event in your pocket. No app needed.**
 
 Challenge 3 "Beyond the Agenda" — DT IT Hackathon 2026, Team Kotlyarov.
 
-Attendees scan a QR code and get a live, bilingual (EN/SK) companion for the whole event:
-what is happening **now**, what comes **next**, the full agenda, speakers and their **own schedule**.
-Organizers change a session's room or time, cancel it or post an announcement, and every open
-phone updates within a second. A whole new event is **one JSON file**.
+LinkUp is a live, bilingual (EN/SK) companion for events. Attendees scan a QR code at the door and
+get what is happening **now**, what comes **next**, the full agenda, a 3D venue map and their own
+schedule — in the browser, no install. Organizers change a session's room or time, cancel it or post
+an announcement, and every open phone updates within a second. A whole new event is **one JSON file**.
 
 ## Features
 
-**Attendees** (mobile web, no install, no sign-up)
+**Public site**
 
+- **Landing page** and an **events directory** (`/events`): wide event cards with status, dates and
+  venue, filters by **category**, an embedded Google map of the selected venue, favorites filter
+- **Event page** in the Luma style: cover, logo, live status, "I'm going", favorite, who's going
 - **Now & Next**, including parallel breakouts, with a live progress bar ("20 min left")
-- **Agenda** grouped by time slot, filter by room
-- **Session page**: room, building, floor, speakers, description
-- **My schedule**: star sessions; stored per device through an anonymous token
+- **Agenda** with search and filters by room, type and track; **session pages** with speakers
+- **My schedule**: star sessions (saved per device), with a warning when two of them overlap
+- **3D venue map** generated from the floor plan: rooms and zones, solid walls, upper floors and a
+  floor picker; tap a room to see what's on now and next, or jump there from a session ("Show on
+  map"). Phones without WebGL get the same map in 2D
 - **Live updates** over WebSocket: moved or cancelled sessions and announcements
-- **3D venue map**: the floor plan becomes a 3D scene with every room and zone; tap one to see what's on
-  there now and next, or jump from a session straight to its room ("Show on map"). Phones without WebGL
-  get the same map in 2D.
-- **EN / SK** for the interface _and_ the content; Slovak falls back to English when missing
-- Times are always shown in the **event's time zone**, whatever the phone's setting is
+- **EN / SK** for the interface _and_ the content; times always in the **event's time zone**
+- Branded 404, desktop layout and a phone layout with a bottom navigation
+
+**Accounts** (optional — everything above works anonymously)
+
+- Sign up with **email + password or Google**; profile with photo, name and country
+- **Favorites**, **"I'm going"** and **QR check-in** at the entrance ("You were there ✓")
+- **Public profiles** (`/u/<id>`) with the events someone goes to or attended
+- **Email preferences**: language, reminders before favorite events, organizer news (opt-in)
 
 **Organizers** (`/admin`, personal accounts)
 
-- **Overview**: attendees, people online right now, what is running in every room, most-saved sessions
-- **Live control**: `+5 / +10 min`, move room, cancel or restore with one tap; announcements; demo clock
-- **Sessions** as a searchable table or a **rooms × time grid** that highlights overlaps
-- Rooms & zones, speakers, announcements, event settings — all bilingual
-- **Venue map editor**: upload a floor plan, drag each room into place, preview in 3D
-- **Import & export** the whole event as one JSON file; re-importing keeps attendees' saved sessions
-- **Share**: QR code, link and a printable entrance card
+- **Dashboard** across all events: sign-ups, saved sessions, activity over time, date presets
+- **All events** table with search and category filter; **Categories** (icon, EN/SK name, order)
+- **Users**: everyone who signed up, their RSVPs, check-ins and favorites; profile page; delete
+- Per event:
+  - **Overview** of the event day; **Live control** (`+5 / +10 min`, move room, cancel, demo clock)
+  - **Sessions** as a searchable table or a **rooms × time grid** that highlights overlaps
+  - Rooms & zones, speakers, announcements, settings with **cover, logo, category, published**
+  - **Venue map editor**: upload a floor plan, place rooms, preview in 3D (or upload a GLB model)
+  - **Share**: QR code with the check-in link, printable entrance card, going / checked-in counts
+  - **Emails**: compose to favorites / going / checked-in with a live preview, in each person's
+    language or a forced EN/SK; send to one user from their profile; automatic reminders 24 h
+    before the start; announcements can be copied to email
+  - **Automations**: per-event emails sent by the clock, N hours before the start, at the start,
+    or after the end, to favorites / going / checked-in, once per person
 - **Admins**: add colleagues, each with their own password
+- Photos (covers, logos, speakers, floor plans, profile pictures) go to **Cloudflare R2**
 
 ## Architecture
 
 ```
 apps/
   api/        NestJS 11 (Fastify) · Drizzle ORM · PostgreSQL · Socket.IO
-  web/        Next.js 16 (App Router) · Tailwind v4 · TanStack Query · next-intl
+  web/        Next.js 16 (App Router) · Tailwind v4 · TanStack Query · next-intl · react-three-fiber
 packages/
   shared/     zod schemas, types, socket contract, pure time logic (used by both apps)
 events/
-  dt-it-hackathon-2026.json   this hackathon: real public schedule + ground-floor zones
+  dt-it-hackathon-2026.json   this hackathon: real public schedule + venue zones
   tech-forward-2027.json      conference example from the challenge brief
+tools/
+  venue-model/                generator: floor plan → GLB building model
 ```
 
 - **One contract, both sides.** Every entity and input is a zod schema in `packages/shared`.
-  The API builds DTOs, validation and Swagger from these schemas. The web app validates responses
-  and admin forms with them.
+  The API builds DTOs, validation and Swagger from these schemas; the web app validates responses
+  and forms with them.
 - **Writes over REST, broadcasts over sockets.** Clients join `event:{id}` and receive
   `session.updated`, `session.deleted`, `announcement.created`, `clock.updated` and `event.updated`.
   On reconnect they refetch, so a dropped connection never leaves stale data.
@@ -60,43 +79,46 @@ events/
   <module>/controllers   thin HTTP / socket entry points
           /dto           nestjs-zod DTOs from shared schemas
           /domain        pure logic (no Nest, no DB)
-          /ports         repository interfaces + DI tokens
+          /ports         repository / adapter interfaces + DI tokens
           /services      use cases, depend only on ports
-          /infrastructure Drizzle implementations of the ports
+          /infrastructure Drizzle and HTTP implementations of the ports
           /errors        domain errors → { error: { code, message } }
   ```
 
-  Modules: `events` (+ rooms, floors, import/export, stats, public read model, demo clock),
-  `sessions` (+ speakers), `announcements`, `attendees` (anonymous identity + schedule), `assets`
-  (uploaded images: floor plans, covers, logos, speaker photos), `categories` (global event
-  categories for the directory), `realtime`, `admins` (accounts, scrypt-hashed passwords, JWT).
+  Modules: `events` (+ rooms, floors, JSON import for the seed, stats, public read model, demo clock),
+  `sessions` (+ speakers), `announcements`, `attendees` (anonymous identity + schedule), `users`
+  (accounts, Google sign-in, favorites, RSVP, check-in, public profiles), `email` (Resend / Mailpit,
+  templates, reminders, log), `assets` (uploads: R2 or Postgres), `categories`, `dashboard`,
+  `realtime`, `admins` (accounts, scrypt-hashed passwords, JWT).
 
-- **3D from data, not a hand-made model.** A floor is a plan image; a room is a rectangle on it in
-  normalized coordinates. The attendee app extrudes those into a react-three-fiber scene, so any venue
-  works after one upload and a few drags in the editor.
-
+- **Adapters picked from config.** File storage (R2 ↔ Postgres) and email (Resend ↔ Mailpit) sit
+  behind ports, so local development needs no cloud keys.
+- **3D from data.** A floor is a plan image and rooms are rectangles on it in normalized coordinates;
+  the attendee app builds a react-three-fiber scene from them (or loads an uploaded GLB).
 - **Time is injected.** Services never call `new Date()` for "now"; they use a `Clock` port, and the
   attendee view uses the shared `effectiveNow()`. That is what makes the demo clock possible.
 
 ## Run locally
 
-Requirements: Node 22+, pnpm 10 (`corepack enable`), Docker.
+Requirements: Node 22+ (CI and Docker use 24), pnpm 10 (`corepack enable`), Docker.
 
 ```bash
 pnpm install
-cp .env.example .env            # API settings, incl. the first admin's ADMIN_EMAIL / ADMIN_PASSWORD
+cp .env.example .env            # API + web settings, incl. the first admin's ADMIN_EMAIL / ADMIN_PASSWORD
 pnpm db:up                      # Postgres on localhost:5433 (+ test database)
+docker compose up -d mailpit    # optional: catches all emails at http://localhost:8025
 pnpm db:migrate
 pnpm db:seed                    # imports both demo events
 pnpm dev                        # API :4000 · web :3000
 ```
 
-- Attendee view: http://localhost:3000/en/e/dt-it-hackathon-2026 (and `/en/e/tech-forward-2027`)
+- Public site: http://localhost:3000 → **Events**; an event: http://localhost:3000/en/e/dt-it-hackathon-2026
 - Organizer: http://localhost:3000/en/admin — on first start the API creates an admin from
   `ADMIN_EMAIL` / `ADMIN_PASSWORD`; add more people under **Admins**.
 - API docs (Swagger): http://localhost:4000/docs
 
-The web app reads `NEXT_PUBLIC_API_URL` (default `http://localhost:4000`).
+One `.env` at the repo root serves both apps (the web app loads it in `next.config.ts`). The web app
+reads `NEXT_PUBLIC_API_URL` (default `http://localhost:4000`) and `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
 
 ### Image storage (optional Cloudflare R2)
 
@@ -120,6 +142,9 @@ what events, sessions and speakers store. Images uploaded earlier to Postgres ke
 Attendees can create an account (email + password, or Google) to save favorites, say "I'm going"
 and check in at the venue. Accounts are separate from admins: own `users` table, own JWT
 (`typ: 'user'`, 30 days, same `JWT_SECRET`); an admin token is refused on user routes and vice versa.
+The web app keeps no tokens in `localStorage`: sign-in sets an httpOnly `SameSite=Lax` cookie
+(`eventloop_user` / `eventloop_admin`, `Secure` when `API_PUBLIC_URL` is https) and
+`POST /auth/logout` · `POST /admin/logout` clear it. A Bearer header still works for API clients.
 
 - **Google sign-in (optional):** create an OAuth _Web application_ client in Google Cloud Console,
   add `http://localhost:3000` (and your production origin) to _Authorized JavaScript origins_, then
@@ -147,7 +172,8 @@ and check in at the venue. Accounts are separate from admins: own `users` table,
 ### Email (Resend, Mailpit locally)
 
 Users can get an automatic **reminder** 24 h before an event they favorited, and admins can email
-one user (from their profile) or an event's audience (favorites / going / attended). Each person
+one user (from their profile) or any mix of an event's groups (favorites / going / attended,
+each person once). Each person
 gets the email in their own language (`locale`, en or sk; Slovak falls back to English).
 
 - **Consent:** `remindersEnabled` (on by default) covers reminders; `marketingOptIn` (off by
@@ -158,7 +184,15 @@ gets the email in their own language (`locale`, en or sk; Slovak falls back to E
 - **Provider:** with `RESEND_API_KEY` set the API posts to Resend; without it every email goes to
   Mailpit. Start it with `docker compose up -d mailpit` and open http://localhost:8025. If Mailpit
   is not running, sends fail gracefully: `failed` in the result and a `failed` row in the log.
-- **Reminder job:** runs in the API every 5 minutes (real time, not the simulated event clock) and
+- **Language:** a draft may carry `locale` (`en` / `sk`) to send that version to everyone.
+- **Automations:** per event, `before_start` (offset minutes), `at_start` or `after_end` (offset),
+  to one or more groups. The same job fires each one once per person, only within 2 h of its moment (so
+  one created late never blasts). Reminders need `remindersEnabled`, the after-end one
+  `marketingOptIn`.
+- **Announcements by email:** `email: true` on an announcement copies it to favorites + checked-in
+  people with reminders on, in the background; send failures are logged and never fail the
+  announcement.
+- **Reminder job:** runs in the API every minute (real time, not the simulated event clock) and
   sends each user+event reminder once; failed reminders are logged and not retried.
   `EMAIL_JOBS=off` disables it (the e2e tests do).
 - **Resend domain setup:** in Resend → _Domains_ → _Add domain_ (e.g. `crazy-staging.online`),
@@ -174,30 +208,47 @@ gets the email in their own language (`locale`, en or sk; Slovak falls back to E
 | `API_PUBLIC_URL` | `http://localhost:4000`         | base of the unsubscribe links             |
 | `EMAIL_JOBS`     | `on`                            | `off` = no automatic reminders            |
 
-| Endpoint (admin unless noted)                        | Returns                                           |
-| ---------------------------------------------------- | ------------------------------------------------- |
-| `GET /admin/email/template?kind=&eventId=`           | default bilingual subject/body with placeholders  |
-| `POST /admin/email/preview` `{ draft, userId? }`     | `{ subject, html }` for that user, else the admin |
-| `POST /admin/email/test` `{ draft }`                 | SendResult, sent to the signed-in admin           |
-| `POST /admin/users/:id/email` `{ draft }`            | SendResult · 409 `EMAIL_NO_CONSENT`               |
-| `GET /admin/events/:id/email/audiences`              | total / reachable per audience                    |
-| `POST /admin/events/:id/email` `{ audience, draft }` | SendResult `{ sent, skipped, failed }`            |
-| `GET /admin/email/log?eventId=&userId=&limit=`       | newest first, default 50                          |
-| `GET /email/unsubscribe?token=` (public)             | 302 to the web page · 400 bad token               |
+| Endpoint (admin unless noted)                         | Returns                                           |
+| ----------------------------------------------------- | ------------------------------------------------- |
+| `GET /admin/email/template?kind=&eventId=`            | default bilingual subject/body with placeholders  |
+| `POST /admin/email/preview` `{ draft, userId? }`      | `{ subject, html }` for that user, else the admin |
+| `POST /admin/email/test` `{ draft }`                  | SendResult, sent to the signed-in admin           |
+| `POST /admin/users/:id/email` `{ draft }`             | SendResult · 409 `EMAIL_NO_CONSENT`               |
+| `GET /admin/events/:id/email/audiences?audiences=`    | total / reachable per group (+ `selected` union)  |
+| `POST /admin/events/:id/email` `{ audiences, draft }` | SendResult `{ sent, skipped, failed }`            |
+| `GET /admin/email/log?eventId=&userId=&limit=`        | newest first, default 50                          |
+| `GET`/`POST /admin/events/:id/email/automations`      | list (with `fireAt`, `sent`) / create             |
+| `PUT`/`DELETE /admin/email/automations/:id`           | update / delete                                   |
+| `GET /email/unsubscribe?token=` (public)              | 302 to the web page · 400 bad token               |
 
 Placeholders: `{{firstName}}`, `{{eventName}}`, `{{eventDate}}`, `{{eventVenue}}`, `{{eventLink}}`.
 
+### Event materials
+
+Each session has an ordered list of materials: a **file** (PDF ≤ 20 MB or an image, uploaded via
+`POST /admin/assets`, checked by magic bytes) or a **link** (slides, recording, repo). Each event
+has an ordered photo gallery. New items are appended at the end, and `sortOrder` reorders them.
+Deleting a session or event deletes its materials or photos. `/me/assets` still accepts images only.
+
+| Endpoint                                   | Auth   | Notes                                               |
+| ------------------------------------------ | ------ | --------------------------------------------------- |
+| `GET /events/:slug/materials`              | public | every session's materials, by session start         |
+| `GET /events/:slug/photos`                 | public | by `sortOrder`, then upload time · 404 bad slug     |
+| `GET`/`POST /admin/sessions/:id/materials` | admin  | POST → 201 Material · 404 `SESSION_NOT_FOUND`       |
+| `PATCH`/`DELETE /admin/materials/:id`      | admin  | `{ title?, sortOrder? }` · 404 `MATERIAL_NOT_FOUND` |
+| `GET`/`POST /admin/events/:id/photos`      | admin  | POST `{ photos: [{ url, caption? }] }` → 201 []     |
+| `PATCH`/`DELETE /admin/photos/:id`         | admin  | `{ caption?, sortOrder? }` · 404 `PHOTO_NOT_FOUND`  |
+
 ## Demo script (2 minutes)
 
-1. Open **DT IT Hackathon 2026** in the organizer view on the laptop and scan the QR code under
-   **Share** with a phone. It is the real schedule, so _Hacking time_ is running right now.
+1. Laptop → **Admin → DT IT Hackathon 2026 → Share**; scan the QR code with a phone and sign up.
+   You are checked in ("You were there ✓"), and the **Checked in** counter goes up on the laptop.
 2. Phone → **Map**: the building you are standing in, in 3D. Tap _Catering_ — dinner is next.
 3. Laptop → **Live control** → `+10 min` on dinner: the phone updates within a second.
 4. **Announcements** → send a warning: a banner appears on every phone.
-5. Laptop → **Venue map**: drag _Relax room_ somewhere else; the phone's 3D map follows.
-6. **Live control** → demo clock to Sunday 13:05: four semifinals run in parallel on the side stages.
-7. Switch the phone to **SK**: interface and content are in Slovak.
-8. **Import & export** → download the event, change the title, import it back. Starred sessions stay.
+5. **Live control** → demo clock to Sunday 13:05: four semifinals run in parallel on the side stages.
+6. Switch the phone to **SK**: interface and content are in Slovak.
+7. Laptop → **Emails** → invite everyone who favorited the event; the email lands in Mailpit / Resend.
 
 ## Reusing it for the next event
 
@@ -207,21 +258,37 @@ Copy `events/tech-forward-2027.json`, change the slug, dates, rooms, speakers an
 pnpm --filter api seed ../../events/my-next-event.json
 ```
 
-or paste it into **Organizer → Import**. The file is validated: unknown room or speaker keys,
+Re-running it updates the event and keeps attendees' saved sessions. The file is validated: unknown room or speaker keys,
 duplicate keys and reversed time ranges are reported with the exact path.
 
-## Tests
+## Tests and CI
 
 ```bash
-pnpm test        # unit tests: shared time/i18n/schemas, API domain, web formatting & API client
-pnpm test:e2e    # API end-to-end against the Postgres test database, including sockets
+pnpm lint
 pnpm typecheck
+pnpm test        # unit tests: shared schemas & time logic, API domain, web helpers
+pnpm test:e2e    # API end-to-end against the Postgres test database, including sockets
+pnpm build
 ```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the same on every push to `main` / `feat/mvp` and on
+pull requests: lint + typecheck + unit tests, API e2e against a Postgres 17 service, and a production
+build.
+
+## Deployment
+
+`apps/api/Dockerfile` and `apps/web/Dockerfile` (build context: the repo root) are used on Dokploy.
+The API container runs `pnpm db:migrate` before starting. Set at least `DATABASE_URL`, `JWT_SECRET`,
+`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `WEB_ORIGIN` (public web URL) and `API_PUBLIC_URL` (public API URL);
+for production also `RESEND_API_KEY` + `EMAIL_FROM` and the five `R2_*` variables. Pass
+`NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` to the web image as **build args** (they are
+inlined at build time). Keep `EMAIL_JOBS=on` on one API instance only.
 
 ## Known limitations
 
-- All admins have the same rights; no roles or password reset by email yet. Sessions are 12 h JWTs.
-- No offline mode or push notifications yet: live updates need an open tab.
-- The 3D map shows zones on top of the plan image; walls and stairs are not modeled.
-- Exported JSON references plan images by URL; uploaded plans stay on the API they were uploaded to.
+- All admins have the same rights; no roles or password reset by email yet. Admin sessions are 12 h JWTs.
+- Saved sessions ("My schedule") live on the device, not in the account.
+- QR check-in needs an account; it is limited to a time window and a rotatable code, not geofenced.
+- No offline mode or push notifications: live updates need an open tab; reminders go by email.
+- Event JSON references images by URL; uploaded files stay where they were uploaded (R2 or the API).
 - `.ics` export and live Q&A are designed but not built yet.
