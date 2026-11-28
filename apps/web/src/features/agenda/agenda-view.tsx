@@ -13,7 +13,23 @@ import { useEvent } from '../event/event-context';
 import { EmptyCard } from './now-next';
 import { SessionList } from './session-list';
 
-export function AgendaView() {
+/**
+ * The programme with search and room / type / track filters. Used by My schedule: `onlyIds`
+ * narrows it to starred sessions ("Priority"), `highlightStarred` tints them in the full list.
+ */
+export function AgendaView({
+  basePath,
+  onlyIds = null,
+  highlightStarred = false,
+  empty,
+}: {
+  /** Page the room filter links back to (keeps `?room=` on the right route). */
+  basePath?: string;
+  onlyIds?: Set<string> | null;
+  highlightStarred?: boolean;
+  /** Shown instead of "no sessions" when nothing is filtered but the list is empty. */
+  empty?: ReactNode;
+}) {
   const t = useTranslations('event');
   const localize = useLocalize();
   const { slug, data, roomsById, speakersById } = useEvent();
@@ -22,12 +38,13 @@ export function AgendaView() {
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState<SessionKind | null>(null);
   const [track, setTrack] = useState<string | null>(null);
-  const base = `/e/${slug}/agenda`;
+  const base = basePath ?? `/e/${slug}/my`;
 
   const kinds = [...new Set(data.sessions.map((s) => s.kind))];
   const tracks = [...new Set(data.sessions.flatMap((s) => (s.track ? [s.track] : [])))].sort();
   const sessions = data.sessions.filter(
     (s) =>
+      (!onlyIds || onlyIds.has(s.id)) &&
       (!room || s.roomId === room.id) &&
       (!kind || s.kind === kind) &&
       (!track || s.track === track) &&
@@ -119,7 +136,9 @@ export function AgendaView() {
           </p>
         )}
         {sessions.length ? (
-          <SessionList sessions={sessions} />
+          <SessionList sessions={sessions} highlightStarred={highlightStarred} />
+        ) : !filtered && empty ? (
+          empty
         ) : (
           <EmptyCard>{t('noSessions')}</EmptyCard>
         )}

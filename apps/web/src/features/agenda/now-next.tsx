@@ -4,6 +4,8 @@ import { type Locale, nowNext } from '@eventloop/shared';
 import {
   ArrowRight,
   CalendarClock,
+  ChevronDown,
+  History,
   type LucideIcon,
   Megaphone,
   Radio,
@@ -11,13 +13,14 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { cardClass } from '@/components/ui';
 import { useLocalize } from '@/i18n/use-localize';
 import { Link } from '@/i18n/navigation';
 import { formatDay, formatRange, formatTime } from '@/lib/format';
 import { useEvent } from '../event/event-context';
 import { WelcomeHero } from '../event/welcome-hero';
+import { EventMaterials } from '../materials/event-materials';
 import { useSchedule } from '../schedule/use-schedule';
 import { SessionList } from './session-list';
 
@@ -30,12 +33,41 @@ export function NowNext() {
   const { now: running, next } = nowNext(data.sessions, now);
   const beforeStart = now.getTime() < Date.parse(data.event.startsAt);
   const afterEnd = running.length === 0 && next.length === 0;
+  const ended = now.getTime() > Date.parse(data.event.endsAt);
+  // Past sessions stay out of the way: collapsed behind a button, grey when shown.
+  const past = data.sessions.filter(
+    (s) => s.status !== 'cancelled' && Date.parse(s.endsAt) <= now.getTime(),
+  );
+  const [showPast, setShowPast] = useState(false);
 
   return (
     <div className="space-y-8 lg:space-y-10">
       <WelcomeHero />
+      {ended && <EventMaterials ended />}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
         <div className="space-y-8">
+          {past.length > 0 && (
+            <div className="space-y-4">
+              <button
+                type="button"
+                aria-expanded={showPast}
+                onClick={() => setShowPast((v) => !v)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border-[1.5px] border-line bg-card px-3.5 text-[13px] font-bold text-ink-3 transition-colors hover:border-ink hover:text-ink"
+              >
+                <History className="size-3.5" aria-hidden />
+                {showPast ? t('hideEarlier') : t('showEarlier', { count: past.length })}
+                <ChevronDown
+                  className={`size-3.5 transition-transform duration-200 ${showPast ? 'rotate-180' : ''}`}
+                  aria-hidden
+                />
+              </button>
+              {showPast && (
+                <Block title={t('earlier')} icon={History}>
+                  <SessionList sessions={past} />
+                </Block>
+              )}
+            </div>
+          )}
           <Block title={t('now')} icon={Radio}>
             {running.length > 0 ? (
               <SessionList sessions={running} />
@@ -65,6 +97,7 @@ export function NowNext() {
           <Announcements />
         </aside>
       </div>
+      {!ended && <EventMaterials ended={false} />}
     </div>
   );
 }

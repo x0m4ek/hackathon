@@ -15,6 +15,8 @@ import { useEvent } from '../event/event-context';
 import { ShowOnMapLink } from '../map/venue-map';
 
 import { useSchedule } from '../schedule/use-schedule';
+import { MaterialList } from '../materials/material-list';
+import { useEventMaterials } from '../materials/use-materials';
 
 export function SessionDetail({ sessionId }: { sessionId: string }) {
   const t = useTranslations('event');
@@ -23,6 +25,7 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
   const router = useRouter();
   const { slug, data, now, timeZone, roomsById, speakersById } = useEvent();
   const schedule = useSchedule(slug);
+  const allMaterials = useEventMaterials(slug).data;
   const session = data.sessions.find((s) => s.id === sessionId);
 
   if (!session) {
@@ -30,7 +33,7 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
       <div className="space-y-4">
         <EmptyCard>{t('sessionNotFound')}</EmptyCard>
         <Link
-          href={`/e/${slug}/agenda`}
+          href={`/e/${slug}/my`}
           className="text-sm font-bold text-ink underline decoration-[1.5px] underline-offset-4"
         >
           {t('browseAgenda')}
@@ -46,6 +49,7 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
     .filter((s) => s !== undefined);
   const description = localize(session.description);
   const starred = schedule.sessionIds.has(session.id);
+  const materials = allMaterials?.filter((m) => m.sessionId === session.id) ?? [];
 
   return (
     <article className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_auto_1fr] lg:gap-x-12">
@@ -177,6 +181,14 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
       </aside>
 
       <div className="space-y-6 lg:col-start-1 lg:row-start-3">
+        {materials.length > 0 && (
+          <section>
+            <h3 className="mb-3 font-mono text-xs font-bold tracking-[0.06em] text-ink-3 uppercase">
+              {t('materials')}
+            </h3>
+            <MaterialList materials={materials} />
+          </section>
+        )}
         {description && (
           <section>
             <h3 className="mb-2 font-mono text-xs font-bold tracking-[0.06em] text-ink-3 uppercase">

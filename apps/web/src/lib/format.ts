@@ -37,8 +37,11 @@ export function formatRange(
   const start = formatTime(startIso, timeZone, locale);
   const end = formatTime(endIso, timeZone, locale);
   if (dayKey(startIso, timeZone) === dayKey(endIso, timeZone)) return `${start} – ${end}`;
-  const weekday = formatter(locale, timeZone, { weekday: 'short' }).format(new Date(endIso));
-  return `${start} – ${weekday} ${end}`;
+  // Overnight blocks spell out both days and the length: "Sat 12:00 → Sun 12:00 · 24 h".
+  const weekday = (iso: string) =>
+    formatter(locale, timeZone, { weekday: 'short' }).format(new Date(iso)).replace(/\.$/, '');
+  const minutes = Math.round((Date.parse(endIso) - Date.parse(startIso)) / 60_000);
+  return `${weekday(startIso)} ${start} → ${weekday(endIso)} ${end} · ${formatDuration(minutes)}`;
 }
 
 /** "Wednesday, 12 May" in the event's time zone. */

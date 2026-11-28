@@ -14,7 +14,7 @@ import { AccountButton } from '../account/account-button';
 import { CheckInHandler } from '../account/check-in';
 import { AnnouncementBanner } from './announcement-banner';
 import { BottomNav, TopNav } from './bottom-nav';
-import { EventProvider } from './event-context';
+import { EventProvider, useEvent } from './event-context';
 import { LocaleSwitch } from './locale-switch';
 import { useLiveEvent } from './use-live-event';
 import { usePublicEvent } from './use-public-event';
@@ -78,10 +78,7 @@ export function EventShell({ slug, children }: { slug: string; children: ReactNo
                   {formatDay(data.event.startsAt, data.event.timezone, locale)}
                 </span>
                 <span aria-hidden>·</span>
-                <LiveDot
-                  connected={connected}
-                  label={connected ? t('event.live') : t('event.reconnecting')}
-                />
+                <EventStatus connected={connected} />
               </p>
             </Link>
           </div>
@@ -108,6 +105,20 @@ export function EventShell({ slug, children }: { slug: string; children: ReactNo
       <BottomNav slug={slug} />
     </EventProvider>
   );
+}
+
+/**
+ * Header status: the event's phase (upcoming / live / ended, by the event clock), and while it runs
+ * whether the live connection is up. "Live" used to show after the end too, which read as a lie.
+ */
+function EventStatus({ connected }: { connected: boolean }) {
+  const t = useTranslations('event');
+  const { data, now } = useEvent();
+  if (now.getTime() < Date.parse(data.event.startsAt))
+    return <LiveDot connected={false} label={t('statusUpcoming')} />;
+  if (now.getTime() >= Date.parse(data.event.endsAt))
+    return <LiveDot connected={false} label={t('statusEnded')} />;
+  return <LiveDot connected={connected} label={connected ? t('live') : t('reconnecting')} />;
 }
 
 function LiveDot({ connected, label }: { connected: boolean; label: string }) {

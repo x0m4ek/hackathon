@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays, Map, Radio, Star, Users } from 'lucide-react';
+import { Map, Radio, Star, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 
@@ -10,14 +10,13 @@ function useNavItems(slug: string) {
   const base = `/e/${slug}`;
   return [
     { href: base, label: t('now'), Icon: Radio, active: pathname === base },
-    {
-      href: `${base}/agenda`,
-      label: t('agenda'),
-      Icon: CalendarDays,
-      active: pathname.startsWith(`${base}/agenda`) || pathname.startsWith(`${base}/sessions`),
-    },
     { href: `${base}/map`, label: t('map'), Icon: Map, active: pathname.startsWith(`${base}/map`) },
-    { href: `${base}/my`, label: t('my'), Icon: Star, active: pathname.startsWith(`${base}/my`) },
+    {
+      href: `${base}/my`,
+      label: t('my'),
+      Icon: Star,
+      active: pathname.startsWith(`${base}/my`) || pathname.startsWith(`${base}/sessions`),
+    },
     {
       href: `${base}/speakers`,
       label: t('speakers'),
@@ -35,7 +34,7 @@ export function BottomNav({ slug }: { slug: string }) {
       className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
       aria-label="Event"
     >
-      <ul className="mx-auto grid max-w-xl grid-cols-5">
+      <ul className="mx-auto grid max-w-xl grid-cols-4">
         {items.map(({ href, label, Icon, active }) => (
           <li key={href}>
             <Link

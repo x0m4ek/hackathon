@@ -12,9 +12,11 @@ import { sessionState } from './session-state';
 export function SessionList({
   sessions,
   dimUpcoming = false,
+  highlightStarred = false,
 }: {
   sessions: Session[];
   dimUpcoming?: boolean;
+  highlightStarred?: boolean;
 }) {
   const locale = useLocale() as Locale;
   const { slug, timeZone, now } = useEvent();
@@ -74,6 +76,7 @@ export function SessionList({
                     starred={schedule.sessionIds.has(session.id)}
                     onToggleStar={() => schedule.toggle(session.id)}
                     dimUpcoming={dimUpcoming}
+                    highlight={highlightStarred && schedule.sessionIds.has(session.id)}
                   />
                 ))}
               </div>

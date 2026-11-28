@@ -66,10 +66,13 @@ describe('dayKey', () => {
 });
 
 describe('multi-day and long durations', () => {
-  it('names the end day when a session ends on another day', () => {
+  it('names both days and the length when a session ends on another day', () => {
     expect(
       formatRange('2026-11-28T11:00:00Z', '2026-11-29T11:00:00Z', 'Europe/Bratislava', 'en'),
-    ).toBe('12:00 – Sun 12:00');
+    ).toBe('Sat 12:00 → Sun 12:00 · 24 h');
+    expect(
+      formatRange('2026-11-28T22:00:00Z', '2026-11-29T01:30:00Z', 'Europe/Bratislava', 'sk'),
+    ).toBe('so 23:00 → ne 02:30 · 3 h 30 min');
   });
 
   it('writes long durations in hours and minutes', () => {

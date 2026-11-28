@@ -1,10 +1,12 @@
-import { Suspense } from 'react';
-import { AgendaView } from '@/features/agenda/agenda-view';
+import { redirect } from 'next/navigation';
 
-export default function AgendaPage() {
-  return (
-    <Suspense>
-      <AgendaView />
-    </Suspense>
-  );
+/** The agenda now lives in My schedule (same filters); old links and QR codes keep working. */
+export default async function AgendaPage({
+  params,
+  searchParams,
+}: PageProps<'/[locale]/e/[slug]/agenda'>) {
+  const { locale, slug } = await params;
+  const room = (await searchParams).room;
+  const query = typeof room === 'string' ? `?room=${encodeURIComponent(room)}` : '';
+  redirect(`/${locale}/e/${encodeURIComponent(slug)}/my${query}`);
 }

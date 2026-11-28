@@ -17,11 +17,14 @@ interface SessionCardProps {
   onToggleStar: () => void;
   /** Dims sessions that are not running yet, as on the reference "My schedule" screen. */
   dimUpcoming?: boolean;
+  /** Tints starred cards (My schedule, whole-day view). */
+  highlight?: boolean;
 }
 
 export function SessionCard({
   session,
   starred,
+  highlight = false,
   onToggleStar,
   dimUpcoming = false,
 }: SessionCardProps) {
@@ -42,8 +45,8 @@ export function SessionCard({
     <Link
       href={`/e/${slug}/sessions/${session.id}`}
       className={`group relative block overflow-hidden rounded-md border-[1.5px] bg-card p-5 transition-[transform,box-shadow,border-color,opacity] duration-200 ease-smooth hover:-translate-y-0.5 hover:border-ink hover:shadow-[0_10px_24px_rgb(17_20_17/0.12)] active:scale-[0.99] ${
-        state === 'live' ? 'border-ink' : 'border-line'
-      } ${(dimUpcoming && state === 'upcoming') || state === 'past' ? 'opacity-60' : ''}`}
+        state === 'live' ? 'border-ink' : highlight ? 'border-accent' : 'border-line'
+      } ${highlight ? 'bg-accent-soft/50' : ''} ${dimUpcoming && state === 'upcoming' ? 'opacity-60' : ''} ${state === 'past' ? 'opacity-60 grayscale' : ''}`}
     >
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">

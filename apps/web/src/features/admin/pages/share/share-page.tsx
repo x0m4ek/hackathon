@@ -68,7 +68,7 @@ export function SharePage() {
       <div className="print:hidden">
         <PageHeader
           title="Share"
-          description="Put this on the entrance screen, badges and slides. Attendees scan and they're in — no app, no sign-up."
+          description="Put this on the entrance screen, badges and slides. Attendees scan and they're in — no app; signed-in attendees are checked in automatically."
           actions={
             <Button onClick={() => window.print()}>
               <Printer className="size-4" aria-hidden /> Print entrance card

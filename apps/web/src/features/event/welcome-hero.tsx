@@ -79,7 +79,7 @@ export function WelcomeHero() {
   const actions = (
     <>
       <GoingButton slug={slug} over={now.getTime() >= end} />
-      <Link href={`/e/${slug}/agenda`} className={buttonClass('secondary')}>
+      <Link href={`/e/${slug}/my`} className={buttonClass('secondary')}>
         <CalendarDays className="size-4" aria-hidden /> {t('browseAgenda')}
       </Link>
       <Link href={`/e/${slug}/map`} className={buttonClass('secondary')}>
