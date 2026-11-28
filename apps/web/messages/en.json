@@ -1,0 +1,14 @@
+{
+  "home": {
+    "title": "Your event in your pocket.",
+    "lead": "Live agenda, rooms and your personal schedule. Scan a QR code, no app needed.",
+    "openDemo": "Open TECH FORWARD 2027",
+    "organizers": "For organizers"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "offline": "Can't reach the server. Showing the last known schedule.",
+    "notFound": "We couldn't find this event."
+  }
+}

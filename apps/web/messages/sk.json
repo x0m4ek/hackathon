@@ -1,0 +1,14 @@
+{
+  "home": {
+    "title": "Vaše podujatie vo vrecku.",
+    "lead": "Živý program, miestnosti a váš osobný harmonogram. Naskenujte QR kód, bez aplikácie.",
+    "openDemo": "Otvoriť TECH FORWARD 2027",
+    "organizers": "Pre organizátorov"
+  },
+  "common": {
+    "loading": "Načítava sa…",
+    "retry": "Skúsiť znova",
+    "offline": "Server je nedostupný. Zobrazujeme posledný známy program.",
+    "notFound": "Toto podujatie sme nenašli."
+  }
+}
