@@ -20,7 +20,7 @@ const rootRequire = createRequire(join(process.cwd(), 'package.json'));
 const threeMod = await import(webRequire.resolve('three'));
 const THREE = threeMod.Scene ? threeMod : threeMod.default;
 const { GLTFExporter } = await import(webRequire.resolve('three/examples/jsm/exporters/GLTFExporter.js'));
-const { mergeGeometries } = await import(webRequire.resolve('three/examples/jsm/utils/BufferGeometryUtils.js'));
+const { mergeGeometries, mergeVertices } = await import(webRequire.resolve('three/examples/jsm/utils/BufferGeometryUtils.js'));
 const sharp = rootRequire(
   rootRequire.resolve('sharp', { paths: [join(process.cwd(), 'node_modules/.pnpm/node_modules')] }),
 );
@@ -260,6 +260,10 @@ for (let i = 0; i < 160; i++) {
 }
 if (mode === 'ground') scene.add(env.toGroup('Surroundings'));
 
+// Weld shared vertices: merged boxes come out non-indexed, which triples the file for nothing.
+scene.traverse((o) => {
+  if (o.isMesh && !o.geometry.index) o.geometry = mergeVertices(o.geometry);
+});
 const glb = await new GLTFExporter().parseAsync(scene, { binary: true });
 writeFileSync(outPath, Buffer.from(glb));
 console.log(

@@ -76,7 +76,7 @@ export function VenueMap() {
         <p className="mt-1 text-sm text-ink-3">{t('hint')}</p>
       </div>
 
-      <div className="relative h-[58dvh] min-h-[320px] overflow-hidden rounded-md border border-line bg-surface">
+      <div className="relative h-[58dvh] min-h-[320px] overflow-hidden rounded-md border border-line bg-surface select-none">
         {webgl === null ? null : webgl && colors ? (
           <MapErrorBoundary
             fallback={
