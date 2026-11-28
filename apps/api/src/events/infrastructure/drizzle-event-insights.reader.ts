@@ -93,7 +93,8 @@ export class DrizzleEventInsightsReader implements EventInsightsReader {
         capacity,
         zone,
         floorKey: floorId ? (floorKeyById.get(floorId) ?? null) : null,
-        area,
+        // An area only means something on a floor; never export one the importer would reject.
+        area: floorId && floorKeyById.has(floorId) ? area : null,
       })),
       floors: floorRows.map(({ key, name, level, planUrl, aspect }) => ({
         key,

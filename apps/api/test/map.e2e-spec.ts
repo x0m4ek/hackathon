@@ -139,4 +139,71 @@ describe('venue map', () => {
     expect(normalized.floors).toEqual(config.floors);
     expect([...normalized.rooms].sort((a, b) => a.key.localeCompare(b.key))).toEqual(config.rooms);
   });
+
+  it('can re-import its own export after a floor was deleted', async () => {
+    const config = EventConfigSchema.parse({
+      slug: 'map-demo',
+      name: { en: 'Map demo' },
+      startsAt: '2026-11-28T09:00:00+01:00',
+      endsAt: '2026-11-28T18:00:00+01:00',
+      timezone: 'Europe/Bratislava',
+      venueName: 'Library',
+      floors: [{ key: 'ground', name: { en: 'Ground floor' }, aspect: 1.6 }],
+      rooms: [
+        {
+          key: 'catering',
+          name: { en: 'Catering' },
+          zone: 'food',
+          floorKey: 'ground',
+          area: { x: 0.6, y: 0.1, w: 0.2, h: 0.3 },
+        },
+      ],
+    });
+    const { eventId } = (
+      await http().post('/admin/events/import').set(auth()).send(config).expect(200)
+    ).body;
+    const floorId = (await http().get('/events/map-demo').expect(200)).body.floors[0].id;
+    await http().delete(`/admin/events/${eventId}/floors/${floorId}`).set(auth()).expect(204);
+
+    const pub = (await http().get('/events/map-demo').expect(200)).body;
+    expect(pub.rooms[0]).toMatchObject({ floorId: null, area: null });
+
+    const exported = (await http().get(`/admin/events/${eventId}/export`).set(auth()).expect(200))
+      .body;
+    await http().post('/admin/events/import').set(auth()).send(exported).expect(200);
+  });
+
+  it('un-places rooms when an import drops their floor', async () => {
+    const base = {
+      slug: 'map-demo',
+      name: { en: 'Map demo' },
+      startsAt: '2026-11-28T09:00:00+01:00',
+      endsAt: '2026-11-28T18:00:00+01:00',
+      timezone: 'Europe/Bratislava',
+      venueName: 'Library',
+    };
+    await http()
+      .post('/admin/events/import')
+      .set(auth())
+      .send({
+        ...base,
+        floors: [{ key: 'ground', name: { en: 'Ground floor' } }],
+        rooms: [
+          {
+            key: 'hall',
+            name: { en: 'Hall' },
+            floorKey: 'ground',
+            area: { x: 0, y: 0, w: 0.5, h: 0.5 },
+          },
+        ],
+      })
+      .expect(200);
+    await http()
+      .post('/admin/events/import')
+      .set(auth())
+      .send({ ...base, rooms: [{ key: 'hall', name: { en: 'Hall' } }] })
+      .expect(200);
+    const pub = (await http().get('/events/map-demo').expect(200)).body;
+    expect(pub.rooms[0]).toMatchObject({ floorId: null, area: null });
+  });
 });

@@ -2,7 +2,7 @@ import type { CreateFloorInput, Floor, UpdateFloorInput } from '@eventloop/share
 import { Inject, Injectable } from '@nestjs/common';
 import { and, count, eq } from 'drizzle-orm';
 import { DB, type Database, toFloor } from '../../database';
-import { floors } from '../../database/schema';
+import { floors, rooms } from '../../database/schema';
 import type { FloorsRepository } from '../ports/floors.repository';
 
 @Injectable()
@@ -42,11 +42,18 @@ export class DrizzleFloorsRepository implements FloorsRepository {
     return row ? toFloor(row) : null;
   }
 
-  async delete(eventId: string, floorId: string): Promise<boolean> {
-    const deleted = await this.db
-      .delete(floors)
-      .where(and(eq(floors.eventId, eventId), eq(floors.id, floorId)))
-      .returning({ id: floors.id });
-    return deleted.length > 0;
+  /** Deletes the floor and un-places its rooms (an area without a floor would be meaningless). */
+  delete(eventId: string, floorId: string): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      await tx
+        .update(rooms)
+        .set({ floorId: null, area: null })
+        .where(and(eq(rooms.eventId, eventId), eq(rooms.floorId, floorId)));
+      const deleted = await tx
+        .delete(floors)
+        .where(and(eq(floors.eventId, eventId), eq(floors.id, floorId)))
+        .returning({ id: floors.id });
+      return deleted.length > 0;
+    });
   }
 }
