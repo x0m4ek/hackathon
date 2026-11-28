@@ -9,6 +9,7 @@ import { formatRange, minutesLeft, progress, formatDuration } from '@/lib/format
 import { sessionState } from '../agenda/session-state';
 import { EmptyCard } from '../agenda/now-next';
 import { useEvent } from '../event/event-context';
+import { ShowOnMapLink } from '../map/venue-map';
 import { StarButton } from '../schedule/star-button';
 import { useSchedule } from '../schedule/use-schedule';
 
@@ -97,6 +98,7 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
                   {[room.building, room.floor].filter(Boolean).join(' · ')}
                 </span>
               )}
+              <ShowOnMapLink room={room} />
             </dd>
           </div>
         )}

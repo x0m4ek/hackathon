@@ -16,7 +16,8 @@
       "now": "Teraz",
       "agenda": "Program",
       "my": "Môj program",
-      "speakers": "Rečníci"
+      "speakers": "Rečníci",
+      "map": "Mapa"
     },
     "live": "Naživo",
     "reconnecting": "Pripájame sa…",
@@ -50,6 +51,29 @@
       "breakout": "Sekcia",
       "break": "Prestávka",
       "networking": "Networking"
+    }
+  },
+  "map": {
+    "title": "Mapa podujatia",
+    "hint": "Potiahnutím otáčate, roztiahnutím priblížite. Ťuknite na miesto a uvidíte, čo sa tam deje.",
+    "places": "Miesta",
+    "now": "Teraz",
+    "next": "Nasleduje",
+    "nothing": "Tu nie je nič naplánované.",
+    "free": "Momentálne voľné",
+    "noMap": "Pre toto podujatie zatiaľ nie je mapa.",
+    "showOnMap": "Ukázať na mape",
+    "notOnMap": "Nie je na mape",
+    "loading": "Načítava sa 3D mapa…",
+    "close": "Zavrieť",
+    "seeSessions": "Program v tejto miestnosti",
+    "zone": {
+      "stage": "Pódium",
+      "room": "Miestnosť",
+      "food": "Jedlo a nápoje",
+      "registration": "Registrácia",
+      "lounge": "Oddych",
+      "other": "Iné"
     }
   }
 }

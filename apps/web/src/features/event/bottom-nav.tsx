@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays, Radio, Star, Users } from 'lucide-react';
+import { CalendarDays, Map, Radio, Star, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 
@@ -16,6 +16,7 @@ export function BottomNav({ slug }: { slug: string }) {
       Icon: CalendarDays,
       active: pathname.startsWith(`${base}/agenda`) || pathname.startsWith(`${base}/sessions`),
     },
+    { href: `${base}/map`, label: t('map'), Icon: Map, active: pathname.startsWith(`${base}/map`) },
     { href: `${base}/my`, label: t('my'), Icon: Star, active: pathname.startsWith(`${base}/my`) },
     {
       href: `${base}/speakers`,
@@ -30,7 +31,7 @@ export function BottomNav({ slug }: { slug: string }) {
       className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
       aria-label="Event"
     >
-      <ul className="mx-auto grid max-w-xl grid-cols-4">
+      <ul className="mx-auto grid max-w-xl grid-cols-5">
         {items.map(({ href, label, Icon, active }) => (
           <li key={href}>
             <Link

@@ -16,7 +16,8 @@
       "now": "Now",
       "agenda": "Agenda",
       "my": "My schedule",
-      "speakers": "Speakers"
+      "speakers": "Speakers",
+      "map": "Map"
     },
     "live": "Live",
     "reconnecting": "Reconnecting…",
@@ -50,6 +51,29 @@
       "breakout": "Breakout",
       "break": "Break",
       "networking": "Networking"
+    }
+  },
+  "map": {
+    "title": "Venue map",
+    "hint": "Drag to rotate, pinch to zoom. Tap a place to see what's on.",
+    "places": "Places",
+    "now": "Now",
+    "next": "Next",
+    "nothing": "Nothing scheduled here.",
+    "free": "Free right now",
+    "noMap": "There is no venue map for this event yet.",
+    "showOnMap": "Show on map",
+    "notOnMap": "Not on the map",
+    "loading": "Loading 3D map…",
+    "close": "Close",
+    "seeSessions": "Sessions in this room",
+    "zone": {
+      "stage": "Stage",
+      "room": "Room",
+      "food": "Food & drinks",
+      "registration": "Registration",
+      "lounge": "Lounge",
+      "other": "Other"
     }
   }
 }

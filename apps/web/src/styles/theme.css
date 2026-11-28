@@ -1,75 +1,113 @@
 /*
  * Theme colors — the ONLY place colors are defined.
- * Values are neutral placeholders until the brand palette is chosen; swap them here.
+ * Palette from the LinkUp brand book: Ink, Paper, one Lime. Lime marks only what matters now.
  * Components use these via Tailwind utilities (bg-surface, text-ink-2, border-line, bg-accent…).
  */
 :root {
-  --color-bg: #ffffff;
-  --color-surface: #f4f4f5;
-  --color-surface-2: #e9e9eb;
-  --color-ink: #111113;
-  --color-ink-2: #45454b;
-  --color-ink-3: #71717a;
-  --color-line: #e4e4e7;
+  --color-bg: #f3f5f0;
+  --color-surface: #e4e8df;
+  --color-surface-2: #dde2d8;
+  --color-card: #ffffff;
+  --color-ink: #111411;
+  --color-ink-2: #3d423b;
+  --color-ink-3: #5e645b;
+  --color-line: #c9cfc3;
+  --color-field: #7c8378;
 
-  --color-accent: #3f3f46;
-  --color-accent-ink: #18181b;
-  --color-accent-soft: #e4e4e7;
-  --color-on-accent: #ffffff;
+  --color-accent: #111411;
+  --color-accent-ink: #3f7a00;
+  --color-accent-soft: #e4e8df;
+  --color-on-accent: #f3f5f0;
+  --color-lime: #b6f03c;
+  --color-on-lime: #111411;
+  --color-ring: #3f7a00;
+  --color-logo-dot: #7bd10f;
 
-  --color-ok: #3f7d4f;
-  --color-ok-soft: #e3efe6;
-  --color-warn: #8a6a1f;
-  --color-warn-soft: #f3ecd9;
-  --color-danger: #9b3b3b;
-  --color-danger-soft: #f3e1e1;
-  --color-shadow: rgb(17 17 19 / 0.08);
+  --color-ok: #3f7a00;
+  --color-ok-soft: #e6f2d3;
+  --color-warn: #8a5a00;
+  --color-warn-soft: #f6ecd2;
+  --color-danger: #c8321e;
+  --color-danger-soft: #f8e1dc;
+  --color-shadow: rgb(17 20 17 / 0.12);
+
+  /* Venue map: one color per kind of place */
+  --color-zone-stage: #c8674c;
+  --color-zone-room: #5b7fb8;
+  --color-zone-food: #c9a14a;
+  --color-zone-registration: #6c9a8b;
+  --color-zone-lounge: #9478b8;
+  --color-zone-other: #8a8a92;
 }
 
 :root[data-theme='dark'] {
-  --color-bg: #0e0e10;
-  --color-surface: #18181b;
-  --color-surface-2: #222226;
-  --color-ink: #f4f4f5;
-  --color-ink-2: #c4c4c9;
-  --color-ink-3: #8e8e96;
-  --color-line: #2a2a2f;
+  --color-bg: #111411;
+  --color-surface: #2a2e29;
+  --color-surface-2: #353a34;
+  --color-card: #1a1d19;
+  --color-ink: #f3f5f0;
+  --color-ink-2: #c9cfc3;
+  --color-ink-3: #a9b0a4;
+  --color-line: #353a34;
+  --color-field: #5e645b;
 
-  --color-accent: #d4d4d8;
-  --color-accent-ink: #fafafa;
-  --color-accent-soft: #2a2a2f;
-  --color-on-accent: #111113;
+  --color-accent: #b6f03c;
+  --color-accent-ink: #b6f03c;
+  --color-accent-soft: #2a2e29;
+  --color-on-accent: #111411;
+  --color-lime: #b6f03c;
+  --color-on-lime: #111411;
+  --color-ring: #b6f03c;
+  --color-logo-dot: #b6f03c;
 
-  --color-ok: #7cc493;
-  --color-ok-soft: #1c2e22;
-  --color-warn: #e0bf6e;
-  --color-warn-soft: #2f2817;
-  --color-danger: #e08b8b;
-  --color-danger-soft: #331d1d;
+  --color-ok: #b6f03c;
+  --color-ok-soft: #26321a;
+  --color-warn: #f0c45c;
+  --color-warn-soft: #332a14;
+  --color-danger: #ff7a66;
+  --color-danger-soft: #3a1d18;
   --color-shadow: rgb(0 0 0 / 0.5);
+  --color-zone-stage: #e08a70;
+  --color-zone-room: #7fa2d8;
+  --color-zone-food: #e0bc6a;
+  --color-zone-registration: #8cbcac;
+  --color-zone-lounge: #b39ad6;
+  --color-zone-other: #a4a4ac;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-bg: #0e0e10;
-    --color-surface: #18181b;
-    --color-surface-2: #222226;
-    --color-ink: #f4f4f5;
-    --color-ink-2: #c4c4c9;
-    --color-ink-3: #8e8e96;
-    --color-line: #2a2a2f;
+    --color-bg: #111411;
+    --color-surface: #2a2e29;
+    --color-surface-2: #353a34;
+    --color-card: #1a1d19;
+    --color-ink: #f3f5f0;
+    --color-ink-2: #c9cfc3;
+    --color-ink-3: #a9b0a4;
+    --color-line: #353a34;
+    --color-field: #5e645b;
 
-    --color-accent: #d4d4d8;
-    --color-accent-ink: #fafafa;
-    --color-accent-soft: #2a2a2f;
-    --color-on-accent: #111113;
+    --color-accent: #b6f03c;
+    --color-accent-ink: #b6f03c;
+    --color-accent-soft: #2a2e29;
+    --color-on-accent: #111411;
+    --color-lime: #b6f03c;
+    --color-on-lime: #111411;
+    --color-ring: #b6f03c;
+    --color-logo-dot: #b6f03c;
 
-    --color-ok: #7cc493;
-    --color-ok-soft: #1c2e22;
-    --color-warn: #e0bf6e;
-    --color-warn-soft: #2f2817;
-    --color-danger: #e08b8b;
-    --color-danger-soft: #331d1d;
+    --color-ok: #b6f03c;
+    --color-ok-soft: #26321a;
+    --color-warn: #f0c45c;
+    --color-warn-soft: #332a14;
+    --color-danger: #ff7a66;
+    --color-danger-soft: #3a1d18;
     --color-shadow: rgb(0 0 0 / 0.5);
+    --color-zone-stage: #e08a70;
+    --color-zone-room: #7fa2d8;
+    --color-zone-food: #e0bc6a;
+    --color-zone-registration: #8cbcac;
+    --color-zone-lounge: #b39ad6;
+    --color-zone-other: #a4a4ac;
   }
 }

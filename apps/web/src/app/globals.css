@@ -21,6 +21,12 @@
   --color-danger: var(--color-danger);
   --color-danger-soft: var(--color-danger-soft);
   --color-shadow: var(--color-shadow);
+  --color-zone-stage: var(--color-zone-stage);
+  --color-zone-room: var(--color-zone-room);
+  --color-zone-food: var(--color-zone-food);
+  --color-zone-registration: var(--color-zone-registration);
+  --color-zone-lounge: var(--color-zone-lounge);
+  --color-zone-other: var(--color-zone-other);
   --font-sans: var(--font-app), ui-sans-serif, system-ui, sans-serif;
 }
 
