@@ -24,6 +24,12 @@ export class EventsService {
     return event;
   }
 
+  async requireBySlug(slug: string): Promise<Event> {
+    const event = await this.events.findBySlug(slug);
+    if (!event) throw new EventNotFoundError();
+    return event;
+  }
+
   async create(input: CreateEventInput): Promise<Event> {
     const event = await this.events.create(input);
     if (!event) throw new SlugTakenError(input.slug);
