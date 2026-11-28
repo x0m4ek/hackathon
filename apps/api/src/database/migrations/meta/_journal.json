@@ -71,6 +71,20 @@
       "when": 1795904006813,
       "tag": "0009_flaky_gunslinger",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795905486583,
+      "tag": "0010_steep_squadron_sinister",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795906425858,
+      "tag": "0011_tan_marauders",
+      "breakpoints": true
     }
   ]
 }

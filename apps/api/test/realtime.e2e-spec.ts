@@ -31,6 +31,7 @@ describe('realtime gateway', () => {
       eventId: EVENT_X,
       message: { en: 'Lunch moved', sk: '' },
       level: 'info',
+      sessionId: null,
       createdAt: new Date().toISOString(),
     };
 

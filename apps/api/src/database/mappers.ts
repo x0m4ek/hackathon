@@ -18,7 +18,6 @@ import type {
 } from './schema';
 
 const iso = (date: Date): string => date.toISOString();
-const isoOrNull = (date: Date | null): string | null => (date ? date.toISOString() : null);
 
 /** Row → API shape mappers, shared by every module's infrastructure layer. */
 export const toEvent = (row: EventRow): Event => ({
@@ -36,8 +35,6 @@ export const toEvent = (row: EventRow): Event => ({
   logoUrl: row.logoUrl,
   categoryId: row.categoryId,
   published: row.published,
-  simulatedNow: isoOrNull(row.simulatedNow),
-  simulatedSetAt: isoOrNull(row.simulatedSetAt),
   createdAt: iso(row.createdAt),
   updatedAt: iso(row.updatedAt),
 });
@@ -99,6 +96,7 @@ export const toAnnouncement = (row: AnnouncementRow): Announcement => ({
   eventId: row.eventId,
   message: row.message,
   level: row.level,
+  sessionId: row.sessionId,
   createdAt: iso(row.createdAt),
 });
 

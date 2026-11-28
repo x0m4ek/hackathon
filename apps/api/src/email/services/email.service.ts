@@ -217,6 +217,8 @@ export class EmailService {
     eventId: string,
     message: LocalizedText,
     level: AnnouncementLevel,
+    /** Set when the announcement is about one session: it names the session in the subject. */
+    sessionTitle: LocalizedText | null = null,
   ): Promise<number> {
     try {
       const event = await this.requireEvent(eventId);
@@ -229,10 +231,7 @@ export class EmailService {
           userId: user.id,
           to: user,
           event,
-          subject:
-            level === 'warning'
-              ? { en: 'Important: {{eventName}}', sk: 'Dôležité: {{eventName}}' }
-              : { en: 'Update from {{eventName}}', sk: 'Novinka z {{eventName}}' },
+          subject: announcementSubject(level, sessionTitle),
           body: message,
         });
         if (ok) sent++;
@@ -339,6 +338,22 @@ export class EmailService {
     if (!event) throw new EventNotFoundError();
     return event;
   }
+}
+
+/** "Important: Lunch · DT IT Hackathon" for a session, "Update from DT IT Hackathon" otherwise. */
+function announcementSubject(
+  level: AnnouncementLevel,
+  session: LocalizedText | null,
+): LocalizedText {
+  const [en, sk] = level === 'warning' ? ['Important', 'Dôležité'] : ['Update', 'Novinka'];
+  if (session)
+    return {
+      en: `${en}: ${session.en} · {{eventName}}`,
+      sk: `${sk}: ${session.sk || session.en} · {{eventName}}`,
+    };
+  return level === 'warning'
+    ? { en: 'Important: {{eventName}}', sk: 'Dôležité: {{eventName}}' }
+    : { en: 'Update from {{eventName}}', sk: 'Novinka z {{eventName}}' };
 }
 
 const toAutomation = ({ sent, ...a }: AutomationRecord, event: EmailEvent): EmailAutomation => ({

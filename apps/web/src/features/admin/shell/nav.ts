@@ -5,7 +5,6 @@ import {
   LayoutDashboard,
   Mail,
   Map,
-  Megaphone,
   Mic2,
   QrCode,
   Radio,
@@ -20,7 +19,6 @@ export type EventPageId =
   | 'sessions'
   | 'rooms'
   | 'speakers'
-  | 'announcements'
   | 'map'
   | 'share'
   | 'photos'
@@ -41,7 +39,6 @@ export const EVENT_NAV: { title: string; items: NavItem[] }[] = [
     items: [
       { id: 'overview', label: 'Overview', icon: LayoutDashboard },
       { id: 'live', label: 'Live control', icon: Radio },
-      { id: 'announcements', label: 'Announcements', icon: Megaphone },
     ],
   },
   {

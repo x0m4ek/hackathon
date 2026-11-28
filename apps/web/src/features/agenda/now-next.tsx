@@ -20,6 +20,7 @@ import { Link } from '@/i18n/navigation';
 import { formatDay, formatRange, formatTime } from '@/lib/format';
 import { useEvent } from '../event/event-context';
 import { WelcomeHero } from '../event/welcome-hero';
+import { AnnouncementAbout } from '../event/announcement-about';
 import { EventMaterials } from '../materials/event-materials';
 import { useSchedule } from '../schedule/use-schedule';
 import { SessionList } from './session-list';
@@ -182,6 +183,7 @@ function Announcements() {
               />
               <div className="min-w-0">
                 <p className="text-sm leading-relaxed font-semibold">{localize(a.message)}</p>
+                <AnnouncementAbout announcement={a} />
                 <p className="mt-1 font-mono text-[11px] font-bold text-ink-3">
                   {formatTime(a.createdAt, timeZone, locale)}
                 </p>
