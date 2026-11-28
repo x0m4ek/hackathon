@@ -46,3 +46,26 @@ export async function createRoom(
     .expect(201);
   return res.body as { id: string; key: string };
 }
+
+export async function createSpeaker(
+  app: NestFastifyApplication,
+  token: string,
+  eventId: string,
+  name = 'Jane Doe',
+): Promise<{ id: string; key: string }> {
+  const res = await request(app.getHttpServer())
+    .post(`/admin/events/${eventId}/speakers`)
+    .set('Authorization', `Bearer ${token}`)
+    .send({ name })
+    .expect(201);
+  return res.body as { id: string; key: string };
+}
+
+export const sessionInput = (roomId: string, overrides: Record<string, unknown> = {}) => ({
+  roomId,
+  title: { en: 'Breakout room session 1', sk: 'Breakout sekcia 1' },
+  kind: 'breakout',
+  startsAt: '2027-05-12T11:00:00+02:00',
+  endsAt: '2027-05-12T12:00:00+02:00',
+  ...overrides,
+});

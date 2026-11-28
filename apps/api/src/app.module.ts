@@ -9,6 +9,7 @@ import { HttpExceptionFilter } from './errors';
 import { EventsModule } from './events';
 import { HealthModule } from './health/health.module';
 import { RealtimeModule } from './realtime';
+import { SessionsModule } from './sessions';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { RealtimeModule } from './realtime';
     HealthModule,
     AdminAuthModule,
     EventsModule,
+    SessionsModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },
