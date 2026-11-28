@@ -8,7 +8,8 @@ import { CorsIoAdapter } from './realtime';
 export function configureApp(app: INestApplication): void {
   const config = app.get<AppConfig>(APP_CONFIG);
   const origins = config.WEB_ORIGIN.split(',');
-  app.enableCors({ origin: origins });
+  // Fastify's CORS allows only GET/HEAD/POST by default; the admin also edits with PATCH/PUT/DELETE.
+  app.enableCors({ origin: origins, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'] });
   app.useWebSocketAdapter(new CorsIoAdapter(app, origins));
   app.enableShutdownHooks();
 
