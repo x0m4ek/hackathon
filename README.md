@@ -18,16 +18,22 @@ phone updates within a second. A whole new event is **one JSON file**.
 - **Session page**: room, building, floor, speakers, description
 - **My schedule**: star sessions; stored per device through an anonymous token
 - **Live updates** over WebSocket: moved or cancelled sessions and announcements
+- **3D venue map**: the floor plan becomes a 3D scene with every room and zone; tap one to see what's on
+  there now and next, or jump from a session straight to its room ("Show on map"). Phones without WebGL
+  get the same map in 2D.
 - **EN / SK** for the interface _and_ the content; Slovak falls back to English when missing
 - Times are always shown in the **event's time zone**, whatever the phone's setting is
 
-**Organizers** (`/admin`)
+**Organizers** (`/admin`, personal accounts)
 
-- Create and edit events, rooms, speakers and sessions
-- Move, cancel or restore a session live; send announcements
-- **Demo clock**: jump the event to any moment ("11:05 on event day") for rehearsals and demos
-- **Import a whole event from JSON**; re-importing updates it and keeps attendees' saved sessions
-- QR code and link for the entrance screen
+- **Overview**: attendees, people online right now, what is running in every room, most-saved sessions
+- **Live control**: `+5 / +10 min`, move room, cancel or restore with one tap; announcements; demo clock
+- **Sessions** as a searchable table or a **rooms × time grid** that highlights overlaps
+- Rooms & zones, speakers, announcements, event settings — all bilingual
+- **Venue map editor**: upload a floor plan, drag each room into place, preview in 3D
+- **Import & export** the whole event as one JSON file; re-importing keeps attendees' saved sessions
+- **Share**: QR code, link and a printable entrance card
+- **Admins**: add colleagues, each with their own password
 
 ## Architecture
 
@@ -38,7 +44,8 @@ apps/
 packages/
   shared/     zod schemas, types, socket contract, pure time logic (used by both apps)
 events/
-  tech-forward-2027.json   demo event (bilingual)
+  dt-it-hackathon-2026.json   this hackathon: real public schedule + ground-floor zones
+  tech-forward-2027.json      conference example from the challenge brief
 ```
 
 - **One contract, both sides.** Every entity and input is a zod schema in `packages/shared`.
@@ -59,8 +66,13 @@ events/
           /errors        domain errors → { error: { code, message } }
   ```
 
-  Modules: `events` (+ rooms, import, public read model, demo clock), `sessions` (+ speakers),
-  `announcements`, `attendees` (anonymous identity + schedule), `realtime`, `admin-auth`.
+  Modules: `events` (+ rooms, floors, import/export, stats, public read model, demo clock),
+  `sessions` (+ speakers), `announcements`, `attendees` (anonymous identity + schedule), `assets`
+  (floor plan images), `realtime`, `admins` (accounts, scrypt-hashed passwords, JWT).
+
+- **3D from data, not a hand-made model.** A floor is a plan image; a room is a rectangle on it in
+  normalized coordinates. The attendee app extrudes those into a react-three-fiber scene, so any venue
+  works after one upload and a few drags in the editor.
 
 - **Time is injected.** Services never call `new Date()` for "now"; they use a `Clock` port, and the
   attendee view uses the shared `effectiveNow()`. That is what makes the demo clock possible.
@@ -71,28 +83,31 @@ Requirements: Node 22+, pnpm 10 (`corepack enable`), Docker.
 
 ```bash
 pnpm install
-cp .env.example .env            # API settings; admin password is "admin"
+cp .env.example .env            # API settings, incl. the first admin's ADMIN_EMAIL / ADMIN_PASSWORD
 pnpm db:up                      # Postgres on localhost:5433 (+ test database)
 pnpm db:migrate
-pnpm db:seed                    # imports events/tech-forward-2027.json
+pnpm db:seed                    # imports both demo events
 pnpm dev                        # API :4000 · web :3000
 ```
 
-- Attendee view: http://localhost:3000/en/e/tech-forward-2027
-- Organizer: http://localhost:3000/en/admin (password from `ADMIN_PASSWORD`)
+- Attendee view: http://localhost:3000/en/e/dt-it-hackathon-2026 (and `/en/e/tech-forward-2027`)
+- Organizer: http://localhost:3000/en/admin — on first start the API creates an admin from
+  `ADMIN_EMAIL` / `ADMIN_PASSWORD`; add more people under **Admins**.
 - API docs (Swagger): http://localhost:4000/docs
 
 The web app reads `NEXT_PUBLIC_API_URL` (default `http://localhost:4000`).
 
 ## Demo script (2 minutes)
 
-1. Open the organizer view on the laptop and the attendee view on a phone (scan the QR code under **Share**).
-2. **Clock** → jump to `12 May 2027, 10:30`: the phone shows the keynote live, with both breakouts next.
-3. **Sessions** → move _Breakout session 1_ to _G.0.31_: the card on the phone changes instantly.
-4. Cancel _Breakout session 2_: it is struck through on every phone.
-5. **Announcements** → send a warning: a banner appears for everyone.
-6. Switch the phone to **SK**: the interface and the content are in Slovak.
-7. **Import**: paste `events/tech-forward-2027.json` with a changed title and re-import. Starred sessions stay.
+1. Open **DT IT Hackathon 2026** in the organizer view on the laptop and scan the QR code under
+   **Share** with a phone. It is the real schedule, so _Hacking time_ is running right now.
+2. Phone → **Map**: the building you are standing in, in 3D. Tap _Catering_ — dinner is next.
+3. Laptop → **Live control** → `+10 min` on dinner: the phone updates within a second.
+4. **Announcements** → send a warning: a banner appears on every phone.
+5. Laptop → **Venue map**: drag _Relax room_ somewhere else; the phone's 3D map follows.
+6. **Live control** → demo clock to Sunday 13:05: four semifinals run in parallel on the side stages.
+7. Switch the phone to **SK**: interface and content are in Slovak.
+8. **Import & export** → download the event, change the title, import it back. Starred sessions stay.
 
 ## Reusing it for the next event
 
@@ -115,6 +130,8 @@ pnpm typecheck
 
 ## Known limitations
 
-- One shared organizer password (JWT, 12 h). No multi-tenant organizer accounts.
+- All admins have the same rights; no roles or password reset by email yet. Sessions are 12 h JWTs.
 - No offline mode or push notifications yet: live updates need an open tab.
-- Room map, `.ics` export and live Q&A are designed but not built yet.
+- The 3D map shows zones on top of the plan image; walls and stairs are not modeled.
+- Exported JSON references plan images by URL; uploaded plans stay on the API they were uploaded to.
+- `.ics` export and live Q&A are designed but not built yet.
