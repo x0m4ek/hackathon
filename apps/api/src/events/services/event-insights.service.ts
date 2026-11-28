@@ -1,7 +1,6 @@
-import type { EventConfig, EventStats } from '@eventloop/shared';
+import type { EventStats } from '@eventloop/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { REALTIME_PUBLISHER, type RealtimePublisher } from '../../realtime';
-import { EventNotFoundError } from '../errors/event.errors';
 import { EVENT_INSIGHTS_READER, type EventInsightsReader } from '../ports/event-insights.reader';
 import { EventsService } from './events.service';
 
@@ -21,11 +20,5 @@ export class EventInsightsService {
       this.reader.starCounts(eventId),
     ]);
     return { attendees, online, stars };
-  }
-
-  async export(eventId: string): Promise<EventConfig> {
-    const config = await this.reader.exportConfig(eventId);
-    if (!config) throw new EventNotFoundError();
-    return config;
   }
 }

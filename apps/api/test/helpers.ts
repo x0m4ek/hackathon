@@ -1,6 +1,16 @@
-import type { CreateEventInput, Event } from '@eventloop/shared';
+import { type CreateEventInput, type Event, EventConfigSchema } from '@eventloop/shared';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import request from 'supertest';
+import { EventImportService } from '../src/events';
+import type { ImportResult } from '../src/events/ports/event-import.repository';
+
+/** Creates or updates a whole event from a config file, like the seed script does. */
+export async function importEvent(
+  app: NestFastifyApplication,
+  config: unknown,
+): Promise<ImportResult> {
+  return app.get(EventImportService).import(EventConfigSchema.parse(config));
+}
 
 export async function adminToken(app: NestFastifyApplication): Promise<string> {
   const res = await request(app.getHttpServer())

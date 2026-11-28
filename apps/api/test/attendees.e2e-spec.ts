@@ -6,7 +6,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from './app';
 import { createTestDb, resetDb } from './db';
-import { adminToken } from './helpers';
+import { importEvent } from './helpers';
 
 const loadConfig = (): EventConfig =>
   JSON.parse(
@@ -15,13 +15,11 @@ const loadConfig = (): EventConfig =>
 
 describe('attendees and personal schedule', () => {
   let app: NestFastifyApplication;
-  let admin: string;
   let sessionIds: Record<string, string>;
   const testDb = createTestDb();
 
   beforeAll(async () => {
     app = await createTestApp();
-    admin = await adminToken(app);
   });
   beforeEach(async () => {
     await resetDb(testDb.db);
@@ -37,12 +35,7 @@ describe('attendees and personal schedule', () => {
   });
 
   const http = () => request(app.getHttpServer());
-  const importConfig = (config: object) =>
-    http()
-      .post('/admin/events/import')
-      .set('Authorization', `Bearer ${admin}`)
-      .send(config)
-      .expect(200);
+  const importConfig = (config: object) => importEvent(app, config);
   const newAttendee = async (slug = 'tech-forward-2027') =>
     (await http().post(`/events/${slug}/attendees`).expect(201)).body as {
       attendeeId: string;

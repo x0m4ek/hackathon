@@ -1,4 +1,4 @@
-import { type EventConfig, EventConfigSchema } from '@eventloop/shared';
+import type { EventConfig } from '@eventloop/shared';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -6,7 +6,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from './app';
 import { createTestDb, resetDb } from './db';
-import { adminToken } from './helpers';
+import { adminToken, importEvent } from './helpers';
 import { joinEvent } from './socket';
 
 const loadConfig = (): EventConfig =>
@@ -28,8 +28,7 @@ describe('admin insights', () => {
   });
   beforeEach(async () => {
     await resetDb(testDb.db);
-    eventId = (await http().post('/admin/events/import').set(auth()).send(loadConfig()).expect(200))
-      .body.eventId;
+    eventId = (await importEvent(app, loadConfig())).eventId;
     const event = (await http().get('/events/tech-forward-2027').expect(200)).body;
     ids = Object.fromEntries(event.sessions.map((s: { key: string; id: string }) => [s.key, s.id]));
   });
@@ -65,30 +64,6 @@ describe('admin insights', () => {
         { sessionId: ids['lunch'], count: 1 },
       ],
     });
-  });
-
-  it('exports the event as a config that matches the imported file', async () => {
-    const res = await http().get(`/admin/events/${eventId}/export`).set(auth()).expect(200);
-    expect(res.headers['content-disposition']).toContain('tech-forward-2027.json');
-    const normalize = (config: unknown) => {
-      const parsed = EventConfigSchema.parse(config);
-      const byKey = <T extends { key: string }>(items: T[]) =>
-        [...items].sort((a, b) => a.key.localeCompare(b.key));
-      return {
-        ...parsed,
-        startsAt: Date.parse(parsed.startsAt),
-        endsAt: Date.parse(parsed.endsAt),
-        rooms: byKey(parsed.rooms),
-        speakers: byKey(parsed.speakers),
-        sessions: byKey(parsed.sessions).map((s) => ({
-          ...s,
-          speakerKeys: [...s.speakerKeys].sort(),
-          startsAt: Date.parse(s.startsAt),
-          endsAt: Date.parse(s.endsAt),
-        })),
-      };
-    };
-    expect(normalize(res.body)).toEqual(normalize(loadConfig()));
   });
 
   it('requires an admin', async () => {

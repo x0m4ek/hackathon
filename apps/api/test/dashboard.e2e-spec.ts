@@ -8,7 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { attendees } from '../src/database/schema';
 import { createTestApp } from './app';
 import { createTestDb, resetDb } from './db';
-import { adminToken } from './helpers';
+import { adminToken, importEvent } from './helpers';
 
 const config = (slug: string): EventConfig => ({
   ...(JSON.parse(
@@ -52,8 +52,7 @@ describe('admin dashboard', () => {
     await resetDb(testDb.db);
     eventIds = {};
     for (const slug of ['alpha', 'beta']) {
-      const res = await http().post('/admin/events/import').set(auth()).send(config(slug));
-      eventIds[slug] = res.body.eventId;
+      eventIds[slug] = (await importEvent(app, config(slug))).eventId;
     }
     const pub = (await http().get('/events/alpha').expect(200)).body;
     sessionIds = Object.fromEntries(

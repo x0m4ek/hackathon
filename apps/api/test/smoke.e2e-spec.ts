@@ -5,6 +5,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp } from './app';
 import { createTestDb, resetDb } from './db';
+import { importEvent } from './helpers';
 import { joinEvent, nextMessage } from './socket';
 
 describe('smoke: organizer moves a session, attendees see it live', () => {
@@ -33,13 +34,7 @@ describe('smoke: organizer moves a session, attendees see it live', () => {
     const config = JSON.parse(
       readFileSync(resolve(__dirname, '../../../events/tech-forward-2027.json'), 'utf8'),
     );
-    const { eventId } = (
-      await request(app.getHttpServer())
-        .post('/admin/events/import')
-        .set(auth)
-        .send(config)
-        .expect(200)
-    ).body;
+    const { eventId } = await importEvent(app, config);
 
     const before = (await request(app.getHttpServer()).get('/events/tech-forward-2027').expect(200))
       .body;

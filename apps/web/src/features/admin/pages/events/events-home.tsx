@@ -14,11 +14,11 @@ import {
   CalendarPlus,
   Clock,
   ExternalLink,
-  FileJson,
   MapPin,
   Radio,
   Search,
   Shapes,
+  Trash2,
   Users,
 } from 'lucide-react';
 import { useLocale } from 'next-intl';
@@ -31,14 +31,14 @@ import { formatTime } from '@/lib/format';
 import { CATEGORY_ICON } from '@/lib/category-icon';
 import { eventCover } from '@/lib/session-photo';
 import { EventForm } from '../../event-form';
-import { ImportPanel } from '../../import-panel';
 import { useCategories } from '../categories/use-categories';
 import { EmptyState } from '../../ui/empty-state';
 import { PageHeader } from '../../ui/page-header';
 import { Button, ErrorNote } from '../../ui/primitives';
 import { SidePanel } from '../../ui/side-panel';
 import { Skeleton } from '../../ui/skeleton';
-import { Badge, DataTable, MediaCell, Stat, Thumb } from '../../ui/table';
+import { useConfirm } from '../../ui/confirm';
+import { Badge, DataTable, IconButton, MediaCell, Stat, Thumb } from '../../ui/table';
 import { useToast } from '../../ui/toast';
 import { useAdminApi } from '../../use-admin-api';
 
@@ -48,7 +48,6 @@ export function EventsHome() {
   const toast = useToast();
   const queryClient = useQueryClient();
   const [creating, setCreating] = useState(false);
-  const [importing, setImporting] = useState(false);
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [now] = useState(() => Date.now());
@@ -68,6 +67,25 @@ export function EventsHome() {
       router.push(`/admin/e/${event.id}`);
     },
   });
+  const confirm = useConfirm();
+  const remove = useMutation({
+    mutationFn: (event: Event) => adminApi(`/admin/events/${event.id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin'] });
+      toast.success('Event deleted');
+    },
+    onError: (error) => toast.error(error),
+  });
+  async function askDelete(event: Event) {
+    const ok = await confirm({
+      title: `Delete ${localize(event.name)}?`,
+      body: 'Removes the event with all rooms, sessions, speakers, announcements and saved schedules. This cannot be undone.',
+      confirmLabel: 'Delete event',
+      tone: 'danger',
+      typeToConfirm: event.slug,
+    });
+    if (ok) remove.mutate(event);
+  }
   const byId = new Map(categories.data?.map((c) => [c.id, c]));
   const used = categories.data?.filter((c) => events.data?.some((e) => e.categoryId === c.id));
   const q = query.trim().toLowerCase();
@@ -90,9 +108,6 @@ export function EventsHome() {
         description="Everything you run with LinkUp. Open an event to manage its program, live changes and venue map."
         actions={
           <>
-            <Button onClick={() => setImporting(true)}>
-              <FileJson className="size-4" aria-hidden /> Import JSON
-            </Button>
             <Button variant="primary" onClick={() => setCreating(true)}>
               <CalendarPlus className="size-4" aria-hidden /> New event
             </Button>
@@ -243,16 +258,25 @@ export function EventsHome() {
                 },
               ]}
               actions={(e) => (
-                <a
-                  href={`/e/${e.slug}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  title="Attendee view"
-                  aria-label={`Open ${localize(e.name)} attendee view`}
-                  className="grid size-9 place-items-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
-                >
-                  <ExternalLink className="size-4" aria-hidden />
-                </a>
+                <span className="flex items-center gap-1">
+                  <a
+                    href={`/e/${e.slug}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="Attendee view"
+                    aria-label={`Open ${localize(e.name)} attendee view`}
+                    className="grid size-9 place-items-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
+                  >
+                    <ExternalLink className="size-4" aria-hidden />
+                  </a>
+                  <IconButton
+                    label={`Delete ${localize(e.name)}`}
+                    tone="danger"
+                    onClick={() => void askDelete(e)}
+                  >
+                    <Trash2 className="size-4" aria-hidden />
+                  </IconButton>
+                </span>
               )}
             />
           )}
@@ -270,22 +294,6 @@ export function EventsHome() {
           pending={create.isPending}
           error={create.error}
           onSubmit={(input) => create.mutate(input)}
-        />
-      </SidePanel>
-
-      <SidePanel
-        open={importing}
-        onClose={() => setImporting(false)}
-        title="Import an event"
-        description="One JSON file describes the whole event: rooms, speakers and sessions. Re-importing updates it and keeps attendees' saved sessions."
-      >
-        <ImportPanel
-          onImported={(r) => {
-            toast.success(
-              `Imported: ${r.created} created, ${r.updated} updated, ${r.deleted} removed`,
-            );
-            router.push(`/admin/e/${r.eventId}`);
-          }}
         />
       </SidePanel>
     </>

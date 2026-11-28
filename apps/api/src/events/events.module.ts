@@ -3,7 +3,6 @@ import { CategoriesModule } from '../categories';
 import { AdminEventInsightsController } from './controllers/admin-event-insights.controller';
 import { AdminFloorsController } from './controllers/admin-floors.controller';
 import { AdminEventsController } from './controllers/admin-events.controller';
-import { AdminImportController } from './controllers/admin-import.controller';
 import { AdminRoomsController } from './controllers/admin-rooms.controller';
 import { PublicEventsController } from './controllers/public-events.controller';
 import { DrizzleEventInsightsReader } from './infrastructure/drizzle-event-insights.reader';
@@ -27,9 +26,7 @@ import { RoomsService } from './services/rooms.service';
 
 @Module({
   imports: [CategoriesModule],
-  // AdminImportController first: its static path must win over `admin/events/:id`.
   controllers: [
-    AdminImportController,
     PublicEventsController,
     AdminEventsController,
     AdminRoomsController,

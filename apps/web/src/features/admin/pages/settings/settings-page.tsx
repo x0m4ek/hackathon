@@ -58,7 +58,7 @@ export function SettingsPage() {
           <h2 className="text-base font-medium text-danger">Delete event</h2>
           <p className="mt-1 max-w-2xl text-sm text-ink-2">
             Removes the event with all rooms, sessions, speakers, announcements and attendees&apos;
-            saved schedules. Export it first if you might need it again.
+            saved schedules. This cannot be undone.
           </p>
           <Button
             variant="danger-solid"
