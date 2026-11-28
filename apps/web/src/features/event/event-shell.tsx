@@ -73,8 +73,17 @@ export function EventShell({ slug, children }: { slug: string; children: ReactNo
               <h1 className="truncate text-[22px] leading-tight font-extrabold tracking-[-0.02em] transition-colors group-hover:text-accent-ink lg:text-lg">
                 {localize(data.event.name)}
               </h1>
-              <p className="mt-1 flex items-center gap-2 text-sm font-medium whitespace-nowrap text-ink-3 lg:mt-0 lg:text-[13px]">
-                <span className="first-letter:uppercase">
+              <p className="mt-1 flex min-w-0 items-center gap-2 overflow-hidden text-sm font-medium whitespace-nowrap text-ink-3 lg:mt-0 lg:text-[13px]">
+                {/* Phones get the short date so the status never runs under the language switch. */}
+                <span className="truncate first-letter:uppercase sm:hidden">
+                  {new Intl.DateTimeFormat(locale, {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    timeZone: data.event.timezone,
+                  }).format(Date.parse(data.event.startsAt))}
+                </span>
+                <span className="hidden truncate first-letter:uppercase sm:inline">
                   {formatDay(data.event.startsAt, data.event.timezone, locale)}
                 </span>
                 <span aria-hidden>·</span>

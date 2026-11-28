@@ -4,7 +4,7 @@ import type { Bucket, Dashboard } from '@eventloop/shared';
 import { useEffect, useRef, useState } from 'react';
 
 const SERIES = [
-  { key: 'attendees', label: 'Attendees joined', color: 'var(--color-chart-1)' },
+  { key: 'attendees', label: 'Page visitors', color: 'var(--color-chart-1)' },
   { key: 'stars', label: 'Schedule saves', color: 'var(--color-chart-2)' },
 ] as const;
 
@@ -98,7 +98,7 @@ export function TrendChart({
             width={width}
             height={HEIGHT}
             role="img"
-            aria-label={`Attendees joined and schedule saves per ${bucket}`}
+            aria-label={`Page visitors and schedule saves per ${bucket}`}
             className="touch-none select-none"
             onPointerMove={(e) => {
               const left = e.currentTarget.getBoundingClientRect().left;

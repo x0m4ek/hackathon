@@ -99,12 +99,16 @@ export function SessionsGrid({
 
           {layout.cells.map(({ session, column, rowStart, rowSpan, overlaps }) => {
             const cancelled = session.status === 'cancelled';
+            // Short blocks (≤ 30 min) are too low for two lines: title and time share one row.
+            const compact = rowSpan * layout.slotMinutes <= 30;
             return (
               <button
                 key={session.id}
                 type="button"
                 onClick={() => onEdit(session)}
-                className={`relative z-[1] m-0.5 flex flex-col justify-start overflow-hidden rounded-sm border p-2 text-left text-xs transition-[box-shadow,transform] duration-200 hover:z-[2] hover:shadow-lg hover:shadow-shadow focus-visible:z-[2] ${
+                className={`relative z-[1] m-0.5 flex overflow-hidden rounded-sm border text-left text-xs ${
+                  compact ? 'flex-row items-center gap-2 px-2 py-0.5' : 'flex-col justify-start p-2'
+                } transition-[box-shadow,transform] duration-200 hover:z-[2] hover:shadow-lg hover:shadow-shadow focus-visible:z-[2] ${
                   overlaps
                     ? 'border-danger bg-danger-soft'
                     : cancelled
@@ -115,11 +119,13 @@ export function SessionsGrid({
                 title={localize(session.title)}
               >
                 <span
-                  className={`block font-medium leading-snug text-ink ${cancelled ? 'line-through' : ''}`}
+                  className={`block min-w-0 font-medium leading-snug text-ink ${compact ? 'flex-1 truncate' : ''} ${cancelled ? 'line-through' : ''}`}
                 >
                   {localize(session.title)}
                 </span>
-                <span className="mt-0.5 block text-ink-3 tabular-nums">
+                <span
+                  className={`block shrink-0 text-ink-3 tabular-nums ${compact ? '' : 'mt-0.5'}`}
+                >
                   {formatRange(session.startsAt, session.endsAt, tz, locale)}
                 </span>
               </button>

@@ -3,6 +3,7 @@
 import type { CreateEventInput, Event, LocalizedText } from '@eventloop/shared';
 import { useState } from 'react';
 import { useLocalize } from '@/i18n/use-localize';
+import { eventPhoto, photoUrl } from '@/lib/session-photo';
 import { toSlug } from '@/lib/slug';
 import { fromZonedInput, toZonedInput } from '@/lib/zoned-time';
 import { LocalizedField, emptyText } from './localized-field';
@@ -232,6 +233,8 @@ export function EventForm({
         hint="Wide photo, 16:9. Without one, LinkUp picks a stock photo."
         value={value.coverUrl}
         onChange={(v) => set('coverUrl', v)}
+        // The stock photo attendees see until a cover is uploaded (picked by slug, like the site).
+        placeholder={value.slug ? photoUrl(eventPhoto(value.slug)) : undefined}
       />
       <ImageUpload
         label="Logo"

@@ -57,12 +57,6 @@ export function OverviewPage() {
             <Link href={`/admin/e/${event.id}/live`} className={buttonClass('primary', 'md')}>
               <Radio className="size-4" aria-hidden /> Live control
             </Link>
-            <Link
-              href={`/admin/e/${event.id}/announcements`}
-              className={buttonClass('secondary', 'md')}
-            >
-              <Megaphone className="size-4" aria-hidden /> Announce
-            </Link>
             <Link href={`/admin/e/${event.id}/share`} className={buttonClass('secondary', 'md')}>
               <QrCode className="size-4" aria-hidden /> QR
             </Link>
@@ -108,10 +102,11 @@ export function OverviewPage() {
         </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Kpi
-          label="Attendees"
+          label="Page visitors"
           value={stats.data?.attendees}
+          note="Devices that opened the event"
           chart={
             d && (
               <Sparkline values={d.series.map((p) => p.attendees)} color="var(--color-chart-1)" />
@@ -136,16 +131,19 @@ export function OverviewPage() {
           }
         />
         <Kpi
-          label="Checked in"
+          label="Going"
+          value={checkIn.isError ? '—' : going}
+          note="Said “I’m going” and haven’t checked in yet"
+        />
+        <Kpi
+          label="Attended (QR)"
           value={checkIn.isError ? '—' : attended}
           note={
-            going === undefined
-              ? checkIn.isError
-                ? 'Check-in unavailable'
-                : undefined
-              : going
-                ? `${going} said “I’m going” · ${Math.round(((attended ?? 0) / going) * 100)}% showed up`
-                : 'Nobody said “I’m going” yet'
+            checkIn.isError
+              ? 'Check-in unavailable'
+              : going || attended
+                ? `Scanned the entrance QR · ${Math.round(((attended ?? 0) / ((going ?? 0) + (attended ?? 0) || 1)) * 100)}% of sign-ups came`
+                : 'Scanned the entrance QR'
           }
         />
       </div>
@@ -202,7 +200,7 @@ export function OverviewPage() {
           title="Announcements"
           actions={
             <Link
-              href={`/admin/e/${event.id}/announcements`}
+              href={`/admin/e/${event.id}/live`}
               className="text-sm font-bold text-ink-2 underline-offset-4 hover:text-ink hover:underline"
             >
               Send

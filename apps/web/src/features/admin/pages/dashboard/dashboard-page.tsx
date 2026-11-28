@@ -104,7 +104,7 @@ export function DashboardPage() {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi
-          label="Attendees joined"
+          label="Page visitors"
           value={d?.totals.attendees}
           change={d ? delta(d.totals.attendees, d.previous?.attendees ?? null) : null}
           chart={

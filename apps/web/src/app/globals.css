@@ -88,27 +88,40 @@ input:not([type='checkbox'], [type='radio'], [type='file']):focus-visible {
   outline-offset: 2px;
 }
 
-/* Modals (native <dialog>): fade + lift in, backdrop fades. Entry only — close is instant. */
+/*
+ * Modals (native <dialog>): fade + lift in, backdrop fades. Entry only — close is instant.
+ * Keyframes, not a transition from @starting-style: iOS Safari paints the final frame first with
+ * the latter, so the modal visibly jumped. The page behind doesn't scroll while one is open.
+ */
 dialog[open] {
-  transition:
-    opacity 220ms var(--ease-smooth),
-    transform 220ms var(--ease-smooth);
+  animation: dialog-in 220ms var(--ease-smooth) both;
 }
-@starting-style {
-  dialog[open] {
+dialog[open]::backdrop {
+  background: rgb(17 20 17 / 0.45);
+  animation: backdrop-in 220ms var(--ease-smooth) both;
+}
+/* Blur only where it's cheap; animating it flickers on iOS. */
+@media (hover: hover) and (pointer: fine) {
+  dialog[open]::backdrop {
+    backdrop-filter: blur(2px);
+  }
+}
+@keyframes dialog-in {
+  from {
     opacity: 0;
     transform: translateY(12px) scale(0.98);
   }
 }
-dialog::backdrop {
-  background: rgb(17 20 17 / 0.45);
-  backdrop-filter: blur(2px);
-  transition: opacity 220ms var(--ease-smooth);
-}
-@starting-style {
-  dialog[open]::backdrop {
+@keyframes backdrop-in {
+  from {
     opacity: 0;
   }
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  overscroll-behavior: contain;
 }
 
 @media (prefers-reduced-motion: reduce) {

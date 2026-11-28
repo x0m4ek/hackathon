@@ -2,13 +2,14 @@
 
 import type { Locale, Room, Session } from '@eventloop/shared';
 import { useLocale } from 'next-intl';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocalize } from '@/i18n/use-localize';
 import { Link } from '@/i18n/navigation';
 import { formatRange, formatTime } from '@/lib/format';
 import { KIND_COLOR } from '../dashboard/widgets';
 
-const HOUR_PX = 64;
+/** Minimum width of one hour; short events stretch wider to fill the card. */
+const MIN_HOUR_PX = 64;
 const ROW_PX = 44;
 const HOUR = 3_600_000;
 
@@ -39,10 +40,22 @@ export function ProgramTimeline({
   const from = Math.floor(Date.parse(startsAt) / HOUR) * HOUR;
   const to = Math.ceil(Date.parse(endsAt) / HOUR) * HOUR;
   const hours = Math.max(1, (to - from) / HOUR);
-  const x = (ms: number) => ((ms - from) / HOUR) * HOUR_PX;
+  const [hourPx, setHourPx] = useState(MIN_HOUR_PX);
+  const x = (ms: number) => ((ms - from) / HOUR) * hourPx;
   const t = now.getTime();
   const nowVisible = t >= from && t <= to;
   const used = rooms.filter((r) => sessions.some((s) => s.roomId === r.id));
+
+  // A 4-hour meetup filled a third of the card and its bars read "D." — fit the hours to the width.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) =>
+      setHourPx(Math.max(MIN_HOUR_PX, Math.floor(entry.contentRect.width / hours))),
+    );
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [hours]);
 
   useEffect(() => {
     if (scroller.current && nowVisible) scroller.current.scrollLeft = Math.max(0, x(t) - 160);
@@ -77,13 +90,13 @@ export function ProgramTimeline({
       <div ref={scroller} className="min-w-0 flex-1 overflow-x-auto">
         <div
           className="relative"
-          style={{ width: hours * HOUR_PX, height: 28 + used.length * ROW_PX }}
+          style={{ width: hours * hourPx, height: 28 + used.length * ROW_PX }}
         >
           {Array.from({ length: hours + 1 }, (_, i) => (
             <div
               key={i}
               className="absolute top-0 bottom-0 border-l border-dashed border-line"
-              style={{ left: i * HOUR_PX }}
+              style={{ left: i * hourPx }}
             >
               {i < hours && (
                 <span className="absolute top-1 left-1.5 font-mono text-[11px] text-ink-3">
