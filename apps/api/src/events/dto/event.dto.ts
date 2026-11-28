@@ -1,0 +1,21 @@
+import {
+  CreateEventInput,
+  CreateRoomInput,
+  EventSchema,
+  PublicEventSchema,
+  RoomSchema,
+  SetClockInput,
+  UpdateEventInput,
+  UpdateRoomInput,
+} from '@eventloop/shared';
+import { createZodDto } from 'nestjs-zod';
+
+export class CreateEventDto extends createZodDto(CreateEventInput) {}
+export class UpdateEventDto extends createZodDto(UpdateEventInput) {}
+export class SetClockDto extends createZodDto(SetClockInput) {}
+export class EventDto extends createZodDto(EventSchema) {}
+export class PublicEventDto extends createZodDto(PublicEventSchema) {}
+
+export class CreateRoomDto extends createZodDto(CreateRoomInput) {}
+export class UpdateRoomDto extends createZodDto(UpdateRoomInput) {}
+export class RoomDto extends createZodDto(RoomSchema) {}

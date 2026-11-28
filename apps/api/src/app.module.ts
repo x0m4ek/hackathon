@@ -6,11 +6,20 @@ import { ClockModule } from './common/clock';
 import { ConfigModule } from './config';
 import { DbModule } from './database';
 import { HttpExceptionFilter } from './errors';
+import { EventsModule } from './events';
 import { HealthModule } from './health/health.module';
 import { RealtimeModule } from './realtime';
 
 @Module({
-  imports: [ConfigModule, DbModule, ClockModule, RealtimeModule, HealthModule, AdminAuthModule],
+  imports: [
+    ConfigModule,
+    DbModule,
+    ClockModule,
+    RealtimeModule,
+    HealthModule,
+    AdminAuthModule,
+    EventsModule,
+  ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },
     { provide: APP_FILTER, useClass: HttpExceptionFilter },
