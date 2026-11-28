@@ -248,6 +248,44 @@ describe('user accounts', () => {
       .expect(404);
   });
 
+  it('lets admins list, inspect and delete users', async () => {
+    const token = await userToken();
+    const event = await createEvent(app, admin);
+    const hidden = await createEvent(app, admin, { slug: 'hidden', published: false });
+    await http().put(`/events/${event.slug}/rsvp`).set(bearer(token)).expect(200);
+    await http().put(`/me/favorites/${hidden.id}`).set(bearer(token)).expect(204);
+
+    await http().get('/admin/users').set(bearer(token)).expect(401);
+    const list = (await http().get('/admin/users').set(bearer(admin)).expect(200)).body;
+    expect(list).toEqual([
+      expect.objectContaining({
+        email: 'ada@example.com',
+        google: false,
+        going: 1,
+        attended: 0,
+        favorites: 1,
+      }),
+    ]);
+
+    const detail = (await http().get(`/admin/users/${list[0].id}`).set(bearer(admin)).expect(200))
+      .body;
+    expect(detail.events).toEqual([
+      { event: expect.objectContaining({ id: event.id }), status: 'going' },
+    ]);
+    // Unpublished events still show for admins.
+    expect(detail.favorites).toEqual([
+      { event: expect.objectContaining({ id: hidden.id }), status: null },
+    ]);
+
+    await http().delete(`/admin/users/${list[0].id}`).set(bearer(admin)).expect(204);
+    await http().delete(`/admin/users/${list[0].id}`).set(bearer(admin)).expect(404);
+    expect((await http().get('/admin/users').set(bearer(admin)).expect(200)).body).toEqual([]);
+    const counts = (
+      await http().get(`/admin/events/${event.id}/check-in`).set(bearer(admin)).expect(200)
+    ).body;
+    expect(counts.going).toBe(0);
+  });
+
   it('does not accept admin tokens as user tokens or vice versa', async () => {
     const token = await userToken();
     const event = await createEvent(app, admin);

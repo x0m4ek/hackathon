@@ -10,6 +10,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useSyncExternalStore } from 'react';
 import { z } from 'zod';
+import { useRouter } from '@/i18n/navigation';
 import {
   clearUserSession,
   getStoredUser,
@@ -51,11 +52,14 @@ export function useUser(): { signedIn: boolean | null; user: User | null } {
   };
 }
 
+/** Signs out and goes to the home page (private pages like /me make no sense signed out). */
 export function useSignOut() {
   const client = useQueryClient();
+  const router = useRouter();
   return () => {
     clearUserSession();
     client.removeQueries({ queryKey: ME });
+    router.push('/');
   };
 }
 

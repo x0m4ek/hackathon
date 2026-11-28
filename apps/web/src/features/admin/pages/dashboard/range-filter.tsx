@@ -2,6 +2,7 @@
 
 import type { DatePreset } from '@eventloop/shared';
 import { ArrowRight, X } from 'lucide-react';
+import { DateTimePicker } from '../../ui/date-time-picker';
 
 export type RangeValue = { preset: DatePreset } | { from: string; to: string };
 
@@ -16,7 +17,7 @@ const PRESETS: { value: DatePreset; label: string }[] = [
 ];
 
 const dateInput =
-  'h-9 w-[8.5rem] min-w-0 rounded-full bg-transparent px-3 font-mono text-sm text-ink tabular-nums outline-none transition-colors hover:bg-surface focus-visible:bg-surface focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-calendar-picker-indicator]:opacity-50';
+  'flex h-9 cursor-pointer items-center gap-2 rounded-full bg-transparent px-3 text-sm font-semibold whitespace-nowrap text-ink tabular-nums transition-colors hover:bg-surface aria-expanded:bg-surface focus-visible:bg-surface';
 
 /**
  * One row: presets as a segmented control, then a custom start → end range.
@@ -73,22 +74,24 @@ export function RangeFilter({
           active === null ? 'border-ink' : 'border-transparent bg-surface'
         }`}
       >
-        <input
-          type="date"
+        <DateTimePicker
+          mode="date"
           aria-label="Start date"
+          placeholder="Start"
           value={draft.from}
           max={draft.to || undefined}
-          onChange={(e) => setDate('from', e.target.value)}
-          className={dateInput}
+          onChange={(v) => setDate('from', v)}
+          triggerClassName={dateInput}
         />
         <ArrowRight className="size-4 shrink-0 text-ink-3" aria-hidden />
-        <input
-          type="date"
+        <DateTimePicker
+          mode="date"
           aria-label="End date"
+          placeholder="End"
           value={draft.to}
           min={draft.from || undefined}
-          onChange={(e) => setDate('to', e.target.value)}
-          className={dateInput}
+          onChange={(v) => setDate('to', v)}
+          triggerClassName={dateInput}
         />
         {active === null ? (
           <button

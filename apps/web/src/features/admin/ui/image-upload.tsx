@@ -71,7 +71,7 @@ export function ImageUpload({
   return (
     <div className="space-y-2">
       <FieldLabel label={label} tip={tip} />
-      <div className={`flex gap-4 ${shape === 'cover' ? 'flex-col' : 'items-center'}`}>
+      <div className={`relative flex gap-4 ${shape === 'cover' ? 'flex-col' : 'items-center'}`}>
         <input
           id={id}
           type="file"

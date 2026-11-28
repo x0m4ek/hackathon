@@ -199,5 +199,14 @@
     "statAttended": "{count, plural, =0 {Zatiaľ bez odbavenia} one {Navštívil(a) # podujatie} few {Navštívil(a) # podujatia} other {Navštívil(a) # podujatí}}",
     "events": "Podujatia",
     "noPublicEvents": "Zatiaľ žiadne podujatia."
+  },
+  "notFound": {
+    "code": "Chyba 404",
+    "title": "Táto stránka sa zatúlala",
+    "lead": "Odkaz môže byť starý alebo sa podujatie presťahovalo na inú adresu. Vráťme sa tam, kde sa niečo deje.",
+    "home": "Späť domov",
+    "events": "Prehľad podujatí",
+    "tip": "Naskenovali ste QR kód? Požiadajte organizátorov o nový.",
+    "eventTitle": "Toto podujatie sme nenašli"
   }
 }

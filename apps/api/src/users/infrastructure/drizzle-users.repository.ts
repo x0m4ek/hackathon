@@ -12,6 +12,7 @@ import { eventAttendance, events, favorites, users } from '../../database/schema
 import type {
   NewUser,
   ParticipationEvent,
+  UserActivity,
   UserPatch,
   UserRecord,
   UsersRepository,
@@ -194,5 +195,69 @@ export class DrizzleUsersRepository implements UsersRepository {
       .where(eq(eventAttendance.eventId, eventId))
       .orderBy(desc(eventAttendance.updatedAt))
       .limit(limit);
+  }
+
+  async listWithActivity(): Promise<Array<UserRecord & UserActivity>> {
+    const rows = await this.db
+      .select({
+        user: users,
+        going: sql<number>`(select count(*)::int from ${eventAttendance} where ${eventAttendance.userId} = ${users.id} and ${eventAttendance.status} = 'going')`,
+        attended: sql<number>`(select count(*)::int from ${eventAttendance} where ${eventAttendance.userId} = ${users.id} and ${eventAttendance.status} = 'attended')`,
+        favorites: sql<number>`(select count(*)::int from ${favorites} where ${favorites.userId} = ${users.id})`,
+      })
+      .from(users)
+      .orderBy(desc(users.createdAt));
+    return rows.map((r) => ({
+      ...r.user,
+      going: r.going,
+      attended: r.attended,
+      favorites: r.favorites,
+    }));
+  }
+
+  async activity(userId: string): Promise<UserActivity> {
+    const rows = await this.db
+      .select({ status: eventAttendance.status, n: count() })
+      .from(eventAttendance)
+      .where(eq(eventAttendance.userId, userId))
+      .groupBy(eventAttendance.status);
+    const [fav] = await this.db
+      .select({ n: count() })
+      .from(favorites)
+      .where(eq(favorites.userId, userId));
+    const of = (status: AttendanceStatus) => rows.find((r) => r.status === status)?.n ?? 0;
+    return { going: of('going'), attended: of('attended'), favorites: fav?.n ?? 0 };
+  }
+
+  async allAttendance(userId: string): Promise<UserEvent[]> {
+    const rows = await this.db
+      .select({ event: events, status: eventAttendance.status })
+      .from(eventAttendance)
+      .innerJoin(events, eq(events.id, eventAttendance.eventId))
+      .where(eq(eventAttendance.userId, userId))
+      .orderBy(desc(events.startsAt));
+    return rows.map((r) => ({ event: toEvent(r.event), status: r.status }));
+  }
+
+  async allFavorites(userId: string): Promise<UserEvent[]> {
+    const rows = await this.db
+      .select({ event: events, status: eventAttendance.status })
+      .from(favorites)
+      .innerJoin(events, eq(events.id, favorites.eventId))
+      .leftJoin(
+        eventAttendance,
+        and(eq(eventAttendance.userId, userId), eq(eventAttendance.eventId, events.id)),
+      )
+      .where(eq(favorites.userId, userId))
+      .orderBy(desc(favorites.createdAt));
+    return rows.map((r) => ({ event: toEvent(r.event), status: r.status ?? null }));
+  }
+
+  async remove(userId: string): Promise<boolean> {
+    const deleted = await this.db
+      .delete(users)
+      .where(eq(users.id, userId))
+      .returning({ id: users.id });
+    return deleted.length > 0;
   }
 }

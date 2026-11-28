@@ -1,4 +1,6 @@
 import {
+  AdminUserDetailSchema,
+  AdminUserSchema,
   CheckInInput,
   EventCheckInAdminSchema,
   EventParticipantsSchema,
@@ -25,4 +27,6 @@ export class MyEventStateDto extends createZodDto(MyEventStateSchema) {}
 export class CheckInDto extends createZodDto(CheckInInput) {}
 export class EventParticipantsDto extends createZodDto(EventParticipantsSchema) {}
 export class PublicProfileDto extends createZodDto(PublicProfileSchema) {}
+export class AdminUserDto extends createZodDto(AdminUserSchema) {}
+export class AdminUserDetailDto extends createZodDto(AdminUserDetailSchema) {}
 export class EventCheckInAdminDto extends createZodDto(EventCheckInAdminSchema) {}

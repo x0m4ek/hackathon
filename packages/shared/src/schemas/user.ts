@@ -116,3 +116,21 @@ export type EventCheckInAdmin = z.infer<typeof EventCheckInAdminSchema>;
 
 /** Hours before the start when QR check-in already counts. */
 export const CHECK_IN_EARLY_HOURS = 2;
+
+/** Admin list row: the full user record plus activity counts. */
+export const AdminUserSchema = UserSchema.extend({
+  /** Signed in with Google at least once. */
+  google: z.boolean(),
+  going: z.number().int(),
+  attended: z.number().int(),
+  favorites: z.number().int(),
+});
+export type AdminUser = z.infer<typeof AdminUserSchema>;
+
+/** Admin detail: the row plus every event relation (unpublished events included). */
+export const AdminUserDetailSchema = z.object({
+  user: AdminUserSchema,
+  events: z.array(UserEventSchema),
+  favorites: z.array(UserEventSchema),
+});
+export type AdminUserDetail = z.infer<typeof AdminUserDetailSchema>;

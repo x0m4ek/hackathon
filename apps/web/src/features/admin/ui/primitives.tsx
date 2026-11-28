@@ -91,7 +91,8 @@ export function Field({
     // derived from the name) clear their error too.
     const onInput = () =>
       requestAnimationFrame(() => {
-        if (!el.checkValidity()) return;
+        // validity.valid, not checkValidity(): the latter fires `invalid` and would steal focus.
+        if (!el.validity.valid) return;
         el.removeAttribute('aria-invalid');
         setError('');
       });

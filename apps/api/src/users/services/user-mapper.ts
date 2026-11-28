@@ -1,5 +1,5 @@
-import type { PublicUser, User } from '@eventloop/shared';
-import type { UserRecord } from '../ports/users.repository';
+import type { AdminUser, PublicUser, User } from '@eventloop/shared';
+import type { UserActivity, UserRecord } from '../ports/users.repository';
 
 export const toPublicUser = (r: UserRecord): PublicUser => ({
   id: r.id,
@@ -14,4 +14,10 @@ export const toUser = (r: UserRecord): User => ({
   email: r.email,
   hasPassword: r.passwordHash !== null,
   createdAt: r.createdAt.toISOString(),
+});
+
+export const toAdminUser = (r: UserRecord, a: UserActivity): AdminUser => ({
+  ...toUser(r),
+  google: r.googleSub !== null,
+  ...a,
 });

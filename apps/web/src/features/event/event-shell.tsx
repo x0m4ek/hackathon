@@ -4,6 +4,7 @@ import { type Locale } from '@eventloop/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { Suspense, type ReactNode } from 'react';
 import { LogoMark } from '@/components/logo';
+import { NotFoundView } from '@/components/not-found-view';
 import { buttonClass } from '@/components/ui';
 import { Link, usePathname } from '@/i18n/navigation';
 import { useLocalize } from '@/i18n/use-localize';
@@ -32,6 +33,17 @@ export function EventShell({ slug, children }: { slug: string; children: ReactNo
   }
   if (query.isError && !query.data) {
     const notFound = query.error instanceof ApiError && query.error.status === 404;
+    if (notFound)
+      return (
+        <div className="relative flex min-h-dvh flex-col overflow-hidden">
+          <header className="mx-auto flex w-full max-w-6xl items-center px-4 py-4 sm:px-6">
+            <Link href="/" aria-label="LinkUp">
+              <LogoMark size={32} className="text-ink" />
+            </Link>
+          </header>
+          <NotFoundView event />
+        </div>
+      );
     return (
       <CenteredMessage>
         <p>{notFound ? t('common.notFound') : t('common.offline')}</p>

@@ -3,6 +3,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { AssetsModule } from '../assets';
 import { APP_CONFIG, type AppConfig } from '../config';
 import { AdminCheckInController } from './controllers/admin-check-in.controller';
+import { AdminUsersController } from './controllers/admin-users.controller';
 import { EventParticipationController } from './controllers/event-participation.controller';
 import { MeController } from './controllers/me.controller';
 import { PublicUsersController } from './controllers/public-users.controller';
@@ -28,6 +29,7 @@ import { UsersService } from './services/users.service';
     EventParticipationController,
     PublicUsersController,
     AdminCheckInController,
+    AdminUsersController,
   ],
   providers: [
     UserAuthService,

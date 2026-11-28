@@ -1,4 +1,6 @@
 import {
+  type AdminUser,
+  type AdminUserDetail,
   CHECK_IN_EARLY_HOURS,
   effectiveNow,
   type EventCheckInAdmin,
@@ -19,7 +21,7 @@ import {
   USERS_REPOSITORY,
   type UsersRepository,
 } from '../ports/users.repository';
-import { toPublicUser, toUser } from './user-mapper';
+import { toAdminUser, toPublicUser, toUser } from './user-mapper';
 
 const PARTICIPANTS_LIMIT = 24;
 const HOUR_MS = 60 * 60 * 1000;
@@ -121,6 +123,28 @@ export class UsersService {
     const event = await this.users.findEventById(eventId);
     if (!event) throw new EventNotFoundError();
     return { code: event.checkinCode, ...(await this.users.attendanceCounts(eventId)) };
+  }
+
+  async adminList(): Promise<AdminUser[]> {
+    const rows = await this.users.listWithActivity();
+    return rows.map(({ going, attended, favorites, ...user }) =>
+      toAdminUser(user, { going, attended, favorites }),
+    );
+  }
+
+  async adminDetail(userId: string): Promise<AdminUserDetail> {
+    const user = await this.users.findById(userId);
+    if (!user) throw new UserNotFoundError();
+    const [activity, events, favorites] = await Promise.all([
+      this.users.activity(userId),
+      this.users.allAttendance(userId),
+      this.users.allFavorites(userId),
+    ]);
+    return { user: toAdminUser(user, activity), events, favorites };
+  }
+
+  async adminRemove(userId: string): Promise<void> {
+    if (!(await this.users.remove(userId))) throw new UserNotFoundError();
   }
 
   /** New secret for the entrance QR; printed codes stop working. */

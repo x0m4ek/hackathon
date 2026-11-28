@@ -11,10 +11,11 @@ type Parts = { y: number; m: number; d: number; h: number; min: number };
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const parse = (v: string): Parts | null => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v);
-  return m ? { y: +m[1], m: +m[2] - 1, d: +m[3], h: +m[4], min: +m[5] } : null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(v);
+  return m ? { y: +m[1], m: +m[2] - 1, d: +m[3], h: +(m[4] ?? 0), min: +(m[5] ?? 0) } : null;
 };
-const format = (p: Parts) => `${p.y}-${pad(p.m + 1)}-${pad(p.d)}T${pad(p.h)}:${pad(p.min)}`;
+const format = (p: Parts, dateOnly: boolean) =>
+  `${p.y}-${pad(p.m + 1)}-${pad(p.d)}` + (dateOnly ? '' : `T${pad(p.h)}:${pad(p.min)}`);
 /** Wall-clock parts as a UTC instant, so Intl formatting never shifts them. */
 const utc = (y: number, m: number, d: number, h = 0, min = 0) =>
   new Date(Date.UTC(y, m, d, h, min));
@@ -25,6 +26,8 @@ const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5);
 /**
  * Brand date + time picker replacing `<input type="datetime-local">`: month grid, hour and minute
  * columns. A hidden input keeps `required` and the Field error state working.
+ * `mode="date"` replaces `<input type="date">`: value "2026-11-28", no time columns, picking a
+ * day closes it. `min`/`max` (same format as the value) grey out days outside the range.
  */
 export function DateTimePicker({
   id,
@@ -33,6 +36,11 @@ export function DateTimePicker({
   required,
   className = '',
   'aria-label': ariaLabel,
+  mode = 'datetime',
+  min,
+  max,
+  placeholder,
+  triggerClassName,
 }: {
   id?: string;
   value: string;
@@ -40,7 +48,14 @@ export function DateTimePicker({
   required?: boolean;
   className?: string;
   'aria-label'?: string;
+  mode?: 'datetime' | 'date';
+  min?: string;
+  max?: string;
+  placeholder?: string;
+  /** Replaces the default field look (e.g. a compact pill). */
+  triggerClassName?: string;
 }) {
+  const dateOnly = mode === 'date';
   const locale = useLocale();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const hiddenRef = useRef<HTMLInputElement>(null);
@@ -72,7 +87,7 @@ export function DateTimePicker({
   }
 
   function emit(next: Parts) {
-    onChange(format(next));
+    onChange(format(next, dateOnly));
     // Lets the surrounding Field re-check validity and clear its error.
     requestAnimationFrame(() =>
       hiddenRef.current?.dispatchEvent(new Event('input', { bubbles: true })),
@@ -129,18 +144,16 @@ export function DateTimePicker({
         day: 'numeric',
         month: 'short',
         year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23',
+        ...(dateOnly ? {} : { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
         timeZone: 'UTC',
       }).format(utc(parts.y, parts.m, parts.d, parts.h, parts.min))
-    : 'Pick date and time';
+    : (placeholder ?? (dateOnly ? 'Pick a date' : 'Pick date and time'));
 
-  // Monday-first month grid.
+  // Monday-first month grid, always 6 weeks so the popover keeps one height across months.
   const first = utc(view.y, view.m, 1);
   const offset = (first.getUTCDay() + 6) % 7;
   const daysIn = new Date(Date.UTC(view.y, view.m + 1, 0)).getUTCDate();
-  const cells = Array.from({ length: Math.ceil((offset + daysIn) / 7) * 7 }, (_, i) => {
+  const cells = Array.from({ length: 42 }, (_, i) => {
     const d = i - offset + 1;
     return d >= 1 && d <= daysIn ? d : null;
   });
@@ -164,6 +177,9 @@ export function DateTimePicker({
 
   const isToday = (d: number) =>
     view.y === today.getFullYear() && view.m === today.getMonth() && d === today.getDate();
+  const key = (d: number) => `${view.y}-${pad(view.m + 1)}-${pad(d)}`;
+  const outside = (d: number) =>
+    (!!min && key(d) < min.slice(0, 10)) || (!!max && key(d) > max.slice(0, 10));
   const isSel = (d: number) => parts?.y === view.y && parts.m === view.m && parts.d === d;
 
   return (
@@ -187,7 +203,10 @@ export function DateTimePicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => (open ? setOpen(false) : show())}
-        className={`flex h-11 cursor-pointer items-center gap-2.5 text-left peer-aria-invalid:border-danger ${controlClass} ${open ? 'border-ink' : ''}`}
+        className={
+          triggerClassName ??
+          `flex h-11 cursor-pointer items-center gap-2.5 text-left peer-aria-invalid:border-danger ${controlClass} ${open ? 'border-ink' : ''}`
+        }
       >
         <CalendarDays className="size-4 shrink-0 text-ink-3" aria-hidden />
         <span className={`truncate first-letter:uppercase ${parts ? '' : 'text-ink-3'}`}>
@@ -237,9 +256,16 @@ export function DateTimePicker({
                     <button
                       key={i}
                       type="button"
-                      onClick={() => emit({ ...base, y: view.y, m: view.m, d })}
+                      disabled={outside(d)}
+                      onClick={() => {
+                        emit({ ...base, y: view.y, m: view.m, d });
+                        if (dateOnly) {
+                          setOpen(false);
+                          triggerRef.current?.focus();
+                        }
+                      }}
                       aria-pressed={isSel(d)}
-                      className={`grid h-9 place-items-center rounded-full text-sm font-semibold tabular-nums transition-colors ${
+                      className={`grid h-9 place-items-center rounded-full text-sm font-semibold tabular-nums transition-colors disabled:pointer-events-none disabled:opacity-30 ${
                         isSel(d)
                           ? 'bg-accent text-on-accent'
                           : isToday(d)
@@ -283,42 +309,44 @@ export function DateTimePicker({
               </div>
             </div>
 
-            <div className="flex shrink-0 gap-1 border-l border-line pl-2 sm:pl-3">
-              {(
-                [
-                  ['Hr', HOURS, 'h'],
-                  ['Min', minutes, 'min'],
-                ] as const
-              ).map(([name, list, field]) => (
-                <div key={name} className="flex w-11 flex-col sm:w-12">
-                  <p className="pb-1 text-center font-mono text-[10px] font-bold text-ink-3 uppercase">
-                    {name}
-                  </p>
-                  <div
-                    role="listbox"
-                    aria-label={field === 'h' ? 'Hour' : 'Minute'}
-                    className="h-[17rem] space-y-0.5 overflow-y-auto [scrollbar-width:none]"
-                  >
-                    {list.map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        role="option"
-                        aria-selected={!!parts && n === base[field]}
-                        onClick={() => emit({ ...base, [field]: n })}
-                        className={`block h-8 w-full rounded-[8px] text-sm font-semibold tabular-nums transition-colors ${
-                          parts && n === base[field]
-                            ? 'bg-accent text-on-accent'
-                            : 'hover:bg-surface'
-                        }`}
-                      >
-                        {pad(n)}
-                      </button>
-                    ))}
+            {!dateOnly && (
+              <div className="flex shrink-0 gap-1 border-l border-line pl-2 sm:pl-3">
+                {(
+                  [
+                    ['Hr', HOURS, 'h'],
+                    ['Min', minutes, 'min'],
+                  ] as const
+                ).map(([name, list, field]) => (
+                  <div key={name} className="flex w-11 flex-col sm:w-12">
+                    <p className="pb-1 text-center font-mono text-[10px] font-bold text-ink-3 uppercase">
+                      {name}
+                    </p>
+                    <div
+                      role="listbox"
+                      aria-label={field === 'h' ? 'Hour' : 'Minute'}
+                      className="h-[17rem] space-y-0.5 overflow-y-auto [scrollbar-width:none]"
+                    >
+                      {list.map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          role="option"
+                          aria-selected={!!parts && n === base[field]}
+                          onClick={() => emit({ ...base, [field]: n })}
+                          className={`block h-8 w-full rounded-[8px] text-sm font-semibold tabular-nums transition-colors ${
+                            parts && n === base[field]
+                              ? 'bg-accent text-on-accent'
+                              : 'hover:bg-surface'
+                          }`}
+                        >
+                          {pad(n)}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>,
           host,
         )}

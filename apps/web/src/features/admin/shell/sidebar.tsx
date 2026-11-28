@@ -1,6 +1,6 @@
 'use client';
 
-import { Gauge, Layers, Shapes, Users } from 'lucide-react';
+import { Contact, Gauge, Layers, Shapes, Users } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { LogoMark } from '@/components/logo';
@@ -63,6 +63,7 @@ export function Sidebar() {
               Shapes,
               pathname.startsWith('/admin/categories'),
             )}
+            {item('/admin/users', 'Users', Contact, pathname.startsWith('/admin/users'))}
             {item('/admin/admins', 'Admins', Users, pathname.startsWith('/admin/admins'))}
           </div>
           {eventId &&

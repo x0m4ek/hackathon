@@ -1,5 +1,11 @@
 import type { AttendanceStatus, PublicUser, UserEvent } from '@eventloop/shared';
 
+export interface UserActivity {
+  going: number;
+  attended: number;
+  favorites: number;
+}
+
 export const USERS_REPOSITORY = Symbol('USERS_REPOSITORY');
 
 export interface UserRecord {
@@ -65,4 +71,13 @@ export interface UsersRepository {
     eventId: string,
     limit: number,
   ): Promise<Array<PublicUser & { status: AttendanceStatus }>>;
+
+  /** Admin: every user, newest first, with activity counts. */
+  listWithActivity(): Promise<Array<UserRecord & UserActivity>>;
+  activity(userId: string): Promise<UserActivity>;
+  /** Admin: like attendedEvents / favoriteEvents but unpublished events included. */
+  allAttendance(userId: string): Promise<UserEvent[]>;
+  allFavorites(userId: string): Promise<UserEvent[]>;
+  /** Returns false when the user does not exist. */
+  remove(userId: string): Promise<boolean>;
 }
