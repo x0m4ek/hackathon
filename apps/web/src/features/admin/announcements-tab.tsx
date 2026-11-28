@@ -4,7 +4,7 @@ import type { AnnouncementLevel, LocalizedText, PublicEvent } from '@eventloop/s
 import { useState } from 'react';
 import { useLocalize } from '@/i18n/use-localize';
 import { LocalizedField, emptyText } from './localized-field';
-import { Button, Card, ErrorNote, Field, SelectInput } from './ui';
+import { Button, Card, ErrorNote, Field, SelectInput } from './ui/primitives';
 import { useAdminApi } from './use-admin-api';
 import { useEventMutation } from './use-event-mutation';
 

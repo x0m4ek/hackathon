@@ -15,25 +15,46 @@ import {
 const control =
   'w-full rounded-sm border border-line bg-bg px-3 py-2 text-sm text-ink placeholder:text-ink-3 focus:border-ink-3 focus:outline-none disabled:opacity-60';
 
-type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
+type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'danger-solid' | 'ghost';
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-on-accent hover:opacity-90',
+  primary: 'bg-accent text-on-accent hover:bg-accent-ink',
   secondary: 'border border-line bg-bg text-ink hover:bg-surface',
-  danger: 'bg-danger-soft text-danger hover:opacity-90',
+  danger: 'text-danger hover:bg-danger-soft',
+  'danger-solid': 'bg-danger text-on-accent hover:opacity-90',
   ghost: 'text-ink-2 hover:bg-surface hover:text-ink',
 };
+const buttonSizes = { sm: 'h-8 px-3 text-xs', md: 'h-10 px-4 text-sm' } as const;
 
+/** Covers default · hover · focus-visible · active · disabled · loading. */
 export function Button({
   variant = 'secondary',
+  size = 'md',
+  loading = false,
   className = '',
+  children,
+  disabled,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: ButtonVariant;
+  size?: keyof typeof buttonSizes;
+  loading?: boolean;
+}) {
   return (
     <button
       type="button"
       {...props}
-      className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-[opacity,background-color,transform] duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 ${buttonVariants[variant]} ${className}`}
-    />
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-[background-color,color,opacity,transform] duration-200 ease-smooth active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 ${buttonSizes[size]} ${buttonVariants[variant]} ${className}`}
+    >
+      {loading && (
+        <span
+          className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
+          aria-hidden
+        />
+      )}
+      {children}
+    </button>
   );
 }
 
@@ -80,7 +101,7 @@ export function Card({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-md border border-line bg-bg p-5">
+    <section className="rounded-md border border-line bg-bg p-5 sm:p-6">
       {(title || actions) && (
         <div className="mb-4 flex items-center justify-between gap-3">
           {title && <h2 className="text-base font-medium">{title}</h2>}

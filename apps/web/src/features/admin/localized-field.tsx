@@ -1,7 +1,7 @@
 'use client';
 
 import type { LocalizedText } from '@eventloop/shared';
-import { Field, TextArea, TextInput } from './ui';
+import { Field, TextArea, TextInput } from './ui/primitives';
 
 /** Two inputs for bilingual content: English required, Slovak optional (falls back to English). */
 export function LocalizedField({

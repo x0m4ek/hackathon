@@ -2,7 +2,7 @@
 
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
-import { Button, Card } from './ui';
+import { Button, Card } from './ui/primitives';
 
 /** QR code to the attendee view — put it on the entrance screen and badges. */
 export function ShareCard({ slug }: { slug: string }) {

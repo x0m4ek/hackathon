@@ -23,6 +23,7 @@
   --color-warn-soft: #f3ecd9;
   --color-danger: #9b3b3b;
   --color-danger-soft: #f3e1e1;
+  --color-shadow: rgb(17 17 19 / 0.08);
 }
 
 :root[data-theme='dark'] {
@@ -45,6 +46,7 @@
   --color-warn-soft: #2f2817;
   --color-danger: #e08b8b;
   --color-danger-soft: #331d1d;
+  --color-shadow: rgb(0 0 0 / 0.5);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -68,5 +70,6 @@
     --color-warn-soft: #2f2817;
     --color-danger: #e08b8b;
     --color-danger-soft: #331d1d;
+    --color-shadow: rgb(0 0 0 / 0.5);
   }
 }

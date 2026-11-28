@@ -20,6 +20,7 @@
   --color-warn-soft: var(--color-warn-soft);
   --color-danger: var(--color-danger);
   --color-danger-soft: var(--color-danger-soft);
+  --color-shadow: var(--color-shadow);
   --font-sans: var(--font-app), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -69,5 +70,19 @@ body {
   *::after {
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes panel-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
   }
 }

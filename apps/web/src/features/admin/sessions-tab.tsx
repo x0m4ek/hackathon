@@ -15,7 +15,7 @@ import { useLocalize } from '@/i18n/use-localize';
 import { formatRange } from '@/lib/format';
 import { fromZonedInput, toZonedInput } from '@/lib/zoned-time';
 import { LocalizedField, emptyText } from './localized-field';
-import { Button, Card, ErrorNote, Field, Modal, SelectInput, TextInput } from './ui';
+import { Button, Card, ErrorNote, Field, Modal, SelectInput, TextInput } from './ui/primitives';
 import { useAdminApi } from './use-admin-api';
 import { useEventMutation } from './use-event-mutation';
 

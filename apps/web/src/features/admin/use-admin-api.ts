@@ -7,7 +7,7 @@ import { clearAdminToken, getAdminToken } from '@/lib/admin-session';
 
 type ApiArgs<T> = Parameters<typeof api<T>>;
 
-/** `api()` with the admin token attached; an expired session sends the organizer back to login. */
+/** `api()` with the admin token attached; an expired or revoked session sends the organizer back to login. */
 export function useAdminApi() {
   const router = useRouter();
   return useCallback(

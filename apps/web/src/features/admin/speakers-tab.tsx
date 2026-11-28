@@ -4,7 +4,7 @@ import type { CreateSpeakerInput, LocalizedText, PublicEvent, Speaker } from '@e
 import { useState } from 'react';
 import { useLocalize } from '@/i18n/use-localize';
 import { LocalizedField, emptyText } from './localized-field';
-import { Button, Card, ErrorNote, Field, Modal, TextInput } from './ui';
+import { Button, Card, ErrorNote, Field, Modal, TextInput } from './ui/primitives';
 import { useAdminApi } from './use-admin-api';
 import { useEventMutation } from './use-event-mutation';
 

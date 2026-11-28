@@ -5,7 +5,7 @@ import { useLocale } from 'next-intl';
 import { useState } from 'react';
 import { formatDay, formatTime } from '@/lib/format';
 import { fromZonedInput, toZonedInput } from '@/lib/zoned-time';
-import { Button, Card, ErrorNote, Field, TextInput } from './ui';
+import { Button, Card, ErrorNote, Field, TextInput } from './ui/primitives';
 import { useAdminApi } from './use-admin-api';
 import { useEventMutation } from './use-event-mutation';
 

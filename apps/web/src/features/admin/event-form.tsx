@@ -4,7 +4,7 @@ import type { CreateEventInput, Event, LocalizedText } from '@eventloop/shared';
 import { useState } from 'react';
 import { fromZonedInput, toZonedInput } from '@/lib/zoned-time';
 import { LocalizedField, emptyText } from './localized-field';
-import { Button, ErrorNote, Field, SelectInput, TextInput } from './ui';
+import { Button, ErrorNote, Field, SelectInput, TextInput } from './ui/primitives';
 
 const DEFAULT_TZ = 'Europe/Bratislava';
 

@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { useAdminApi } from './use-admin-api';
-import { Button, ErrorNote, TextArea } from './ui';
+import { Button, ErrorNote, TextArea } from './ui/primitives';
 
 interface ImportResult {
   eventId: string;
