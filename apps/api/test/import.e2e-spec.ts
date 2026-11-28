@@ -28,7 +28,7 @@ describe('event import', () => {
     await testDb.close();
   });
 
-  const importConfig = (config: unknown) =>
+  const importConfig = (config: object) =>
     request(app.getHttpServer())
       .post('/admin/events/import')
       .set('Authorization', `Bearer ${token}`)
