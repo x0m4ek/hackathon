@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, api } from './api';
+import { ApiError, api, describeError } from './api';
 
 function mockFetch(status: number, body: unknown) {
   const fetchMock = vi.fn().mockResolvedValue(
@@ -48,5 +48,37 @@ describe('api', () => {
   it('reports network failures as an ApiError', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
     await expect(api('/health')).rejects.toMatchObject({ code: 'NETWORK_ERROR', status: 0 });
+  });
+});
+
+describe('validation errors', () => {
+  it('keeps the field-level issues from the API', async () => {
+    mockFetch(400, {
+      error: {
+        code: 'VALIDATION_FAILED',
+        message: 'Request validation failed',
+        issues: [{ path: ['sessions', 0, 'roomKey'], message: 'Unknown room "nowhere"' }],
+      },
+    });
+    const error = await api('/admin/events/import', { method: 'POST', body: {} }).catch(
+      (e: unknown) => e,
+    );
+    expect(describeError(error)).toEqual(['sessions.0.roomKey: Unknown room "nowhere"']);
+  });
+
+  it('describes an error without issues by its message', () => {
+    expect(describeError(new ApiError('SLUG_TAKEN', 'Slug taken', 409))).toEqual(['Slug taken']);
+  });
+
+  it('shows at most ten issues', () => {
+    const issues = Array.from({ length: 15 }, (_, i) => ({
+      path: ['rooms', i, 'key'],
+      message: 'Duplicate key',
+    }));
+    const lines = describeError(
+      new ApiError('VALIDATION_FAILED', 'Request validation failed', 400, issues),
+    );
+    expect(lines).toHaveLength(11);
+    expect(lines.at(-1)).toBe('…and 5 more');
   });
 });

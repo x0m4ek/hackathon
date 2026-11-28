@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '@/lib/api';
 import {
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
@@ -93,11 +94,19 @@ export function Card({
 
 export function ErrorNote({ error }: { error: unknown }) {
   if (!error) return null;
-  const message = error instanceof Error ? error.message : 'Something went wrong';
+  const lines = describeError(error);
   return (
-    <p role="alert" className="rounded-sm bg-danger-soft px-3 py-2 text-sm text-danger">
-      {message}
-    </p>
+    <div role="alert" className="rounded-sm bg-danger-soft px-3 py-2 text-sm text-danger">
+      {lines.length === 1 ? (
+        <p>{lines[0]}</p>
+      ) : (
+        <ul className="list-disc space-y-0.5 pl-4">
+          {lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 

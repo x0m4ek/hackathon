@@ -144,7 +144,12 @@ function SessionForm({
   const [track, setTrack] = useState(session?.track ?? '');
   const [roomId, setRoomId] = useState(session?.roomId ?? data.rooms[0]?.id ?? '');
   const [start, setStart] = useState(toZonedInput(session?.startsAt ?? data.event.startsAt, tz));
-  const [end, setEnd] = useState(toZonedInput(session?.endsAt ?? data.event.startsAt, tz));
+  const [end, setEnd] = useState(
+    toZonedInput(
+      session?.endsAt ?? new Date(Date.parse(data.event.startsAt) + 60 * 60_000).toISOString(),
+      tz,
+    ),
+  );
   const [speakerIds, setSpeakerIds] = useState<string[]>(session?.speakerIds ?? []);
 
   return (
