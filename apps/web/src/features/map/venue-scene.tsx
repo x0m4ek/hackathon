@@ -1,11 +1,29 @@
 'use client';
 
 import type { Floor, Room, ZoneKind } from '@eventloop/shared';
-import { Edges, Html, OrbitControls, useTexture } from '@react-three/drei';
+import { Edges, Html, OrbitControls, useGLTF, useTexture } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { SRGBColorSpace, Vector3, type Mesh } from 'three';
-import { resolvePlanUrl } from './plan-url';
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  Box3,
+  Color,
+  Mesh,
+  type Material,
+  type MeshStandardMaterial,
+  type Object3D,
+  SRGBColorSpace,
+  Vector3,
+} from 'three';
+import { imageSrc } from '@/lib/image-url';
+import { findRoomKey, fitToPlan, normalizeNodeName, planBounds } from './model-binding';
 import { type FloorLayout, zoneLayout } from './zone-layout';
 
 export interface VenueSceneProps {
@@ -18,7 +36,7 @@ export interface VenueSceneProps {
   label: (room: Room) => { name: string; now?: string };
 }
 
-const CAMERA_OFFSET = new Vector3(0, 14, 15);
+const CAMERA_OFFSET = new Vector3(-6, 12, 11);
 
 /** The part of drei's OrbitControls the camera rig needs. */
 interface ControlsHandle {
@@ -29,9 +47,24 @@ interface ControlsHandle {
 /** Procedural 3D venue: plan images as floors, rooms as translucent blocks. Client-only (WebGL). */
 export default function VenueScene(props: VenueSceneProps) {
   return (
-    <Canvas camera={{ position: [0, 20, 22], fov: 40 }} dpr={[1, 2]} className="touch-none">
-      <ambientLight intensity={1.4} />
-      <directionalLight position={[10, 20, 8]} intensity={1.2} />
+    <Canvas
+      shadows
+      camera={{ position: [-9, 13, 15], fov: 35 }}
+      dpr={[1, 2]}
+      className="touch-none"
+    >
+      <hemisphereLight args={['#ffffff', '#cfe3bd', 1.3]} />
+      <directionalLight
+        position={[-14, 26, 12]}
+        intensity={1.6}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-30}
+        shadow-camera-right={30}
+        shadow-camera-top={30}
+        shadow-camera-bottom={-30}
+        shadow-bias={-0.0005}
+      />
       <Suspense fallback={null}>
         <Venue {...props} />
       </Suspense>
@@ -42,7 +75,17 @@ export default function VenueScene(props: VenueSceneProps) {
 function Venue({ floors, rooms, colors, selectedKey, onSelect, label }: VenueSceneProps) {
   const layout = useMemo(() => zoneLayout(floors, rooms), [floors, rooms]);
   const controls = useRef<ControlsHandle>(null);
-  const selected = layout.zones.find((z) => z.room.key === selectedKey);
+  const roomKeys = useMemo(() => new Set(rooms.map((r) => r.key)), [rooms]);
+  /** Rooms found as named nodes in a floor's GLB model → top-center of that node, in scene units. */
+  const [bound, setBound] = useState<Map<string, [number, number, number]>>(new Map());
+  const onBound = useCallback(
+    (found: Map<string, [number, number, number]>) =>
+      setBound((prev) => new Map([...prev, ...found])),
+    [],
+  );
+  const selectedZone = layout.zones.find((z) => z.room.key === selectedKey);
+  const selectedPoint = selectedKey ? (bound.get(selectedKey) ?? selectedZone?.center) : undefined;
+  const roomsByKey = useMemo(() => new Map(rooms.map((r) => [r.key, r])), [rooms]);
 
   return (
     <>
@@ -52,15 +95,41 @@ function Venue({ floors, rooms, colors, selectedKey, onSelect, label }: VenueSce
         enableDamping
         dampingFactor={0.08}
         minDistance={8}
-        maxDistance={48}
+        maxDistance={70}
         maxPolarAngle={1.25}
         target={[0, 0, 0]}
       />
-      <CameraRig target={selected ? new Vector3(...selected.center) : null} controls={controls} />
-      {layout.floors.map((f) => (
-        <FloorPlane key={f.floor.id} layout={f} onClick={() => onSelect(null)} />
-      ))}
+      <CameraRig
+        target={selectedPoint ? new Vector3(...selectedPoint) : null}
+        controls={controls}
+      />
+      {layout.floors.map((f) =>
+        f.floor.modelUrl ? (
+          <FloorModel
+            key={f.floor.id}
+            url={imageSrc(f.floor.modelUrl)}
+            layout={f}
+            roomKeys={roomKeys}
+            selectedKey={selectedKey}
+            highlight={selectedKey ? colors[roomsByKey.get(selectedKey)?.zone ?? 'other'] : null}
+            onSelect={onSelect}
+            onBound={onBound}
+          />
+        ) : (
+          <FloorPlane key={f.floor.id} layout={f} onClick={() => onSelect(null)} />
+        ),
+      )}
+      {[...bound].map(([key, top]) => {
+        const room = roomsByKey.get(key);
+        if (!room) return null;
+        return (
+          <group key={room.id} position={top}>
+            <ZoneLabel text={label(room)} selected={key === selectedKey} height={0.4} />
+          </group>
+        );
+      })}
       {layout.zones.map((zone) => {
+        if (bound.has(zone.room.key)) return null;
         const isSelected = zone.room.key === selectedKey;
         const text = label(zone.room);
         return (
@@ -72,27 +141,126 @@ function Venue({ floors, rooms, colors, selectedKey, onSelect, label }: VenueSce
               dimmed={Boolean(selectedKey) && !isSelected}
               onClick={() => onSelect(zone.room.key)}
             />
-            <Html
-              center
-              position={[0, zone.size[1] / 2 + 0.35, 0]}
-              zIndexRange={[20, 0]}
-              style={{ pointerEvents: 'none' }}
-            >
-              <div
-                className={`rounded-full border px-2.5 py-1 text-center text-[11px] leading-tight whitespace-nowrap shadow-sm transition-transform duration-300 ${
-                  isSelected
-                    ? 'scale-110 border-ink bg-ink text-bg'
-                    : 'border-line bg-bg/90 text-ink backdrop-blur'
-                }`}
-              >
-                <span className="font-medium">{text.name}</span>
-                {text.now && <span className="block opacity-70">{text.now}</span>}
-              </div>
-            </Html>
+            <ZoneLabel text={text} selected={isSelected} height={zone.size[1] / 2 + 0.35} />
           </group>
         );
       })}
     </>
+  );
+}
+
+function ZoneLabel({
+  text,
+  selected,
+  height,
+}: {
+  text: { name: string; now?: string };
+  selected: boolean;
+  height: number;
+}) {
+  return (
+    <Html center position={[0, height, 0]} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+      <div
+        className={`rounded-full border px-2.5 py-1 text-center text-[11px] leading-tight whitespace-nowrap shadow-sm transition-transform duration-300 ${
+          selected
+            ? 'scale-110 border-ink bg-ink text-bg'
+            : 'border-line bg-bg/90 text-ink backdrop-blur'
+        }`}
+      >
+        <span className="font-medium">{text.name}</span>
+        {text.now && <span className="block opacity-70">{text.now}</span>}
+      </div>
+    </Html>
+  );
+}
+
+/**
+ * A floor's GLB model, fitted to the plan footprint. Nodes named after room keys become clickable
+ * rooms: they glow when selected and report their position so labels and the camera can find them.
+ */
+function FloorModel({
+  url,
+  layout,
+  roomKeys,
+  selectedKey,
+  highlight,
+  onSelect,
+  onBound,
+}: {
+  url: string;
+  layout: FloorLayout;
+  roomKeys: ReadonlySet<string>;
+  selectedKey: string | null;
+  highlight: string | null;
+  onSelect: (roomKey: string | null) => void;
+  onBound: (found: Map<string, [number, number, number]>) => void;
+}) {
+  const { scene } = useGLTF(url, true);
+  const group = useRef<Object3D>(null);
+
+  // Own copy with own materials, so highlighting one room never tints shared materials.
+  const model = useMemo(() => {
+    const copy = scene.clone(true);
+    copy.traverse((o) => {
+      if (o instanceof Mesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+      }
+      if (o instanceof Mesh)
+        o.material = Array.isArray(o.material)
+          ? o.material.map((m: Material) => m.clone())
+          : (o.material as Material).clone();
+    });
+    return copy;
+  }, [scene]);
+
+  const fit = useMemo(() => {
+    const box = new Box3().setFromObject(model);
+    return fitToPlan(
+      planBounds(model.userData) ?? { min: box.min.toArray(), max: box.max.toArray() },
+      layout.width,
+      layout.depth,
+    );
+  }, [model, layout.width, layout.depth]);
+
+  useLayoutEffect(() => {
+    group.current?.updateMatrixWorld(true);
+    const found = new Map<string, [number, number, number]>();
+    model.traverse((o) => {
+      const key = normalizeNodeName(o.name);
+      if (!roomKeys.has(key) || found.has(key)) return;
+      const box = new Box3().setFromObject(o);
+      const center = box.getCenter(new Vector3());
+      found.set(key, [center.x, box.max.y, center.z]);
+    });
+    onBound(found);
+  }, [model, fit, roomKeys, onBound]);
+
+  useEffect(() => {
+    const glow = new Color(highlight ?? '#000000');
+    model.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      const lit = selectedKey !== null && findRoomKey(o, roomKeys) === selectedKey;
+      for (const m of [o.material].flat() as MeshStandardMaterial[]) {
+        if (!m.emissive) continue;
+        m.emissive.copy(lit ? glow : new Color(0));
+        m.emissiveIntensity = lit ? 0.6 : 0;
+      }
+    });
+  }, [model, selectedKey, highlight, roomKeys]);
+
+  return (
+    <group position={[0, layout.y, 0]}>
+      <group ref={group} scale={fit.scale} position={fit.position}>
+        <primitive
+          object={model}
+          onClick={(e: { object: Object3D; stopPropagation: () => void }) => {
+            e.stopPropagation();
+            onSelect(findRoomKey(e.object, roomKeys));
+          }}
+        />
+      </group>
+    </group>
   );
 }
 
@@ -101,7 +269,7 @@ function FloorPlane({ layout, onClick }: { layout: FloorLayout; onClick: () => v
     <group position={[0, layout.y, 0]}>
       {layout.floor.planUrl ? (
         <PlanTexture
-          url={resolvePlanUrl(layout.floor.planUrl)}
+          url={imageSrc(layout.floor.planUrl)}
           width={layout.width}
           depth={layout.depth}
           onClick={onClick}

@@ -1,9 +1,9 @@
 import type { LocalizedText, SessionKind } from '@eventloop/shared';
+import { imageSrc } from './image-url';
 
 /**
- * Stock photos in /public/photos (see CREDITS.md). Sessions have no image field yet, so we pick a
- * fitting photo from the title and room name, falling back to the session kind.
- * ponytail: keyword heuristic; swap for a real `coverUrl` on sessions once the API has one.
+ * Stock photos in /public/photos (see CREDITS.md), used when an organizer has not uploaded a cover:
+ * we pick a fitting photo from the title and room name, falling back to the session kind.
  */
 export type Photo =
   | 'mic'
@@ -61,9 +61,6 @@ export function sessionPhoto(input: { id: string; kind: SessionKind; text: strin
 export const photoUrl = (photo: Photo, size: 'sm' | 'lg' = 'lg') =>
   size === 'sm' ? `/photos/sm/${photo}.jpg` : `/photos/${photo}.jpg`;
 
-/** Event cover until events get their own image. */
-export const EVENT_COVER: Photo = 'team-laptops';
-
 /** Convenience for components: title and room name in every language feed the keyword match. */
 export function photoForSession(
   session: { id: string; kind: SessionKind; title: LocalizedText },
@@ -72,3 +69,26 @@ export function photoForSession(
   const text = [...Object.values(session.title), ...Object.values(room?.name ?? {})].join(' ');
   return sessionPhoto({ id: session.id, kind: session.kind, text });
 }
+
+const EVENT_COVERS: Photo[] = [
+  'team-laptops',
+  'audience',
+  'hack-floor',
+  'stage',
+  'friends',
+  'loft',
+];
+
+/** Stable stock cover per event (by slug) for events without their own image. */
+export const eventPhoto = (slug: string): Photo => pick(EVENT_COVERS, slug);
+
+/** The organizer's cover if set, else a stock photo. */
+export const eventCover = (event: { slug: string; coverUrl: string | null }) =>
+  event.coverUrl ? imageSrc(event.coverUrl) : photoUrl(eventPhoto(event.slug));
+
+export const sessionCover = (
+  session: { id: string; kind: SessionKind; title: LocalizedText; coverUrl: string | null },
+  room?: { name: LocalizedText },
+  size: 'sm' | 'lg' = 'lg',
+) =>
+  session.coverUrl ? imageSrc(session.coverUrl) : photoUrl(photoForSession(session, room), size);

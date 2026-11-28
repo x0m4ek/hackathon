@@ -1,9 +1,16 @@
 'use client';
 
-import { segmentClass, segmentTrackClass } from '@/components/ui';
+import { buttonClass, segmentClass, segmentTrackClass } from '@/components/ui';
+import { Link } from '@/i18n/navigation';
 import type { CreateSessionInput, Locale, Session } from '@eventloop/shared';
 import {
+  Activity,
   Ban,
+  Clock,
+  DoorOpen,
+  Mic,
+  Radio,
+  Users,
   CalendarDays,
   LayoutGrid,
   List,
@@ -22,9 +29,11 @@ import { useAdminEvent } from '../../shell/admin-event-context';
 import { useConfirm } from '../../ui/confirm';
 import { EmptyState } from '../../ui/empty-state';
 import { PageHeader } from '../../ui/page-header';
-import { Button, SelectInput, TextInput } from '../../ui/primitives';
+import { Button, TextInput } from '../../ui/primitives';
+import { Select } from '../../ui/select';
 import { SidePanel } from '../../ui/side-panel';
-import { IconButton, Table, Td, Th, Tr } from '../../ui/table';
+import { Avatar, Badge, DataTable, IconButton, MediaCell, Stat, Thumb } from '../../ui/table';
+import { sessionCover } from '@/lib/session-photo';
 import { useAdminApi } from '../../use-admin-api';
 import { useEventAction } from '../../use-event-action';
 import { useEventStats } from '../../use-event-stats';
@@ -35,7 +44,8 @@ import { SessionsGrid } from './sessions-grid';
 type StatusFilter = 'all' | 'scheduled' | 'cancelled';
 
 export function SessionsPage() {
-  const { event, data } = useAdminEvent();
+  const { event, data, now: clock } = useAdminEvent();
+  const now = clock.getTime();
   const adminApi = useAdminApi();
   const confirm = useConfirm();
   const localize = useLocalize();
@@ -82,20 +92,26 @@ export function SessionsPage() {
     'Session deleted',
   );
 
+  // Sessions live in rooms, so an event without rooms starts there.
+  const addRoom = (
+    <Link href={`/admin/e/${event.id}/rooms`} className={buttonClass('primary')}>
+      <DoorOpen className="size-4" aria-hidden /> Add a room first
+    </Link>
+  );
+
   return (
     <>
       <PageHeader
         title="Sessions"
         description="Everything on the program. Edits reach attendees' phones the moment you save."
         actions={
-          <Button
-            variant="primary"
-            onClick={() => setEditing('new')}
-            disabled={data.rooms.length === 0}
-            title={data.rooms.length ? undefined : 'Add a room first'}
-          >
-            <Plus className="size-4" aria-hidden /> New session
-          </Button>
+          data.rooms.length ? (
+            <Button variant="primary" onClick={() => setEditing('new')}>
+              <Plus className="size-4" aria-hidden /> New session
+            </Button>
+          ) : (
+            addRoom
+          )
         }
       />
 
@@ -113,29 +129,27 @@ export function SessionsPage() {
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
-        <SelectInput
+        <Select
           aria-label="Room"
-          className="w-auto! sm:min-w-44"
+          className="sm:min-w-44"
           value={roomId}
-          onChange={(e) => setRoomId(e.target.value)}
-        >
-          <option value="">All rooms</option>
-          {data.rooms.map((r) => (
-            <option key={r.id} value={r.id}>
-              {localize(r.name)}
-            </option>
-          ))}
-        </SelectInput>
-        <SelectInput
+          onChange={setRoomId}
+          options={[
+            { value: '', label: 'All rooms' },
+            ...data.rooms.map((r) => ({ value: r.id, label: localize(r.name) })),
+          ]}
+        />
+        <Select<StatusFilter>
           aria-label="Status"
-          className="w-auto! sm:min-w-36"
+          className="sm:min-w-36"
           value={status}
-          onChange={(e) => setStatus(e.target.value as StatusFilter)}
-        >
-          <option value="all">Any status</option>
-          <option value="scheduled">Scheduled</option>
-          <option value="cancelled">Cancelled</option>
-        </SelectInput>
+          onChange={setStatus}
+          options={[
+            { value: 'all', label: 'Any status' },
+            { value: 'scheduled', label: 'Scheduled' },
+            { value: 'cancelled', label: 'Cancelled' },
+          ]}
+        />
         <div className={segmentTrackClass} role="group" aria-label="View">
           {(
             [
@@ -170,7 +184,9 @@ export function SessionsPage() {
               <Button variant="primary" onClick={() => setEditing('new')}>
                 Add a session
               </Button>
-            ) : undefined
+            ) : (
+              addRoom
+            )
           }
         />
       ) : visible.length === 0 ? (
@@ -193,96 +209,154 @@ export function SessionsPage() {
       ) : view === 'grid' ? (
         <SessionsGrid data={{ ...data, sessions: visible }} onEdit={(s) => setEditing(s)} />
       ) : (
-        <Table label="Sessions">
-          <thead>
-            <tr>
-              <Th>When</Th>
-              <Th>Session</Th>
-              <Th>Room</Th>
-              <Th className="text-right">Stars</Th>
-              <Th>
-                <span className="sr-only">Actions</span>
-              </Th>
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((s) => {
-              const cancelled = s.status === 'cancelled';
-              const room = rooms.get(s.roomId);
-              const names = s.speakerIds
-                .map((id) => speakers.get(id)?.name)
-                .filter(Boolean)
-                .join(', ');
-              return (
-                <Tr key={s.id} muted={cancelled}>
-                  <Td className="whitespace-nowrap tabular-nums">
-                    <span className="block text-ink">
-                      {formatRange(s.startsAt, s.endsAt, event.timezone, locale)}
-                    </span>
-                    <span className="block text-xs text-ink-3 first-letter:uppercase">
-                      {formatDay(s.startsAt, event.timezone, locale)}
-                    </span>
-                  </Td>
-                  <Td>
-                    <span
-                      className={`block font-medium ${cancelled ? 'line-through' : 'text-ink'}`}
-                    >
-                      {localize(s.title)}
-                    </span>
-                    <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-3">
+        <DataTable
+          label="Sessions"
+          rows={visible}
+          rowKey={(s) => s.id}
+          onRowClick={(s) => setEditing(s)}
+          rowMuted={(s) => s.status === 'cancelled'}
+          footer={`${visible.length} of ${data.sessions.length} sessions`}
+          columns={[
+            {
+              key: 'session',
+              header: 'Session',
+              icon: Mic,
+              className: 'max-w-72',
+              cell: (s) => (
+                <MediaCell
+                  media={<Thumb src={sessionCover(s, rooms.get(s.roomId), 'sm')} />}
+                  title={localize(s.title)}
+                  strike={s.status === 'cancelled'}
+                  subtitle={
+                    <span className="flex items-center gap-1.5">
                       <span className="capitalize">{s.kind}</span>
                       {s.track && <span>· {s.track}</span>}
-                      {names && <span>· {names}</span>}
-                      {cancelled && (
-                        <span className="rounded-full bg-danger-soft px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-danger">
-                          Cancelled
-                        </span>
-                      )}
                     </span>
-                  </Td>
-                  <Td className="whitespace-nowrap">{room ? localize(room.name) : '—'}</Td>
-                  <Td className="text-right tabular-nums">
-                    <span className="inline-flex items-center gap-1 text-ink-2">
-                      <Star className="size-3.5" aria-hidden /> {stars.get(s.id) ?? 0}
-                    </span>
-                  </Td>
-                  <Td>
-                    <div className="flex justify-end gap-0.5">
-                      <IconButton label="Edit" onClick={() => setEditing(s)}>
-                        <Pencil className="size-4" aria-hidden />
-                      </IconButton>
-                      <IconButton
-                        label={cancelled ? 'Restore' : 'Cancel session'}
-                        onClick={() => toggle.mutate(s)}
-                      >
-                        {cancelled ? (
-                          <RotateCcw className="size-4" aria-hidden />
-                        ) : (
-                          <Ban className="size-4" aria-hidden />
-                        )}
-                      </IconButton>
-                      <IconButton
-                        label="Delete"
-                        tone="danger"
-                        onClick={async () => {
-                          const ok = await confirm({
-                            title: 'Delete this session?',
-                            body: `"${localize(s.title)}" disappears from every attendee's agenda and saved schedule. To keep it visible as cancelled, use Cancel instead.`,
-                            confirmLabel: 'Delete session',
-                            tone: 'danger',
-                          });
-                          if (ok) remove.mutate(s);
-                        }}
-                      >
-                        <Trash2 className="size-4" aria-hidden />
-                      </IconButton>
-                    </div>
-                  </Td>
-                </Tr>
-              );
-            })}
-          </tbody>
-        </Table>
+                  }
+                />
+              ),
+            },
+            {
+              key: 'when',
+              header: 'When',
+              icon: Clock,
+              className: 'whitespace-nowrap',
+              cell: (s) => (
+                <>
+                  <p className="font-semibold text-ink tabular-nums">
+                    {formatRange(s.startsAt, s.endsAt, event.timezone, locale)}
+                  </p>
+                  <p className="text-xs text-ink-3 first-letter:uppercase">
+                    {formatDay(s.startsAt, event.timezone, locale)}
+                  </p>
+                </>
+              ),
+            },
+            {
+              key: 'room',
+              header: 'Room',
+              icon: DoorOpen,
+              cell: (s) => {
+                const room = rooms.get(s.roomId);
+                return room ? (
+                  <span className="inline-flex items-center gap-2 text-ink-2">
+                    <span
+                      aria-hidden
+                      className="size-2.5 rounded-full"
+                      style={{ background: `var(--color-zone-${room.zone})` }}
+                    />
+                    {localize(room.name)}
+                  </span>
+                ) : (
+                  '—'
+                );
+              },
+            },
+            {
+              key: 'speakers',
+              header: 'Speakers',
+              icon: Users,
+              cell: (s) => {
+                const list = s.speakerIds.flatMap((id) => speakers.get(id) ?? []);
+                if (!list.length) return <span className="text-ink-3">—</span>;
+                return (
+                  <span className="flex items-center" title={list.map((p) => p.name).join(', ')}>
+                    {list.slice(0, 3).map((p) => (
+                      <span key={p.id} className="-ml-2 first:ml-0">
+                        <Avatar name={p.name} photoUrl={p.photoUrl} />
+                      </span>
+                    ))}
+                    {list.length > 3 && (
+                      <span className="ml-1.5 text-xs font-bold text-ink-3">
+                        +{list.length - 3}
+                      </span>
+                    )}
+                  </span>
+                );
+              },
+            },
+            {
+              key: 'status',
+              header: 'Status',
+              icon: Activity,
+              cell: (s) =>
+                s.status === 'cancelled' ? (
+                  <Badge tone="danger" icon={Ban}>
+                    Cancelled
+                  </Badge>
+                ) : now >= Date.parse(s.endsAt) ? (
+                  <Badge tone="muted">Ended</Badge>
+                ) : now >= Date.parse(s.startsAt) ? (
+                  <Badge tone="accent" icon={Radio}>
+                    Live
+                  </Badge>
+                ) : (
+                  <Badge>Scheduled</Badge>
+                ),
+            },
+            {
+              key: 'stars',
+              header: 'Stars',
+              align: 'right',
+              cell: (s) => <Stat icon={Star}>{stars.get(s.id) ?? 0}</Stat>,
+            },
+          ]}
+          actions={(s) => {
+            const cancelled = s.status === 'cancelled';
+            return (
+              <>
+                <IconButton label="Edit" onClick={() => setEditing(s)}>
+                  <Pencil className="size-4" aria-hidden />
+                </IconButton>
+                <IconButton
+                  label={cancelled ? 'Restore' : 'Cancel session'}
+                  onClick={() => toggle.mutate(s)}
+                >
+                  {cancelled ? (
+                    <RotateCcw className="size-4" aria-hidden />
+                  ) : (
+                    <Ban className="size-4" aria-hidden />
+                  )}
+                </IconButton>
+                <IconButton
+                  label="Delete"
+                  tone="danger"
+                  onClick={async () => {
+                    const ok = await confirm({
+                      title: 'Delete this session?',
+                      body: `"${localize(s.title)}" disappears from every attendee's agenda and saved schedule. To keep it visible as cancelled, use Cancel instead.`,
+                      confirmLabel: 'Delete session',
+                      tone: 'danger',
+                    });
+                    if (ok) remove.mutate(s);
+                  }}
+                >
+                  <Trash2 className="size-4" aria-hidden />
+                </IconButton>
+              </>
+            );
+          }}
+        />
       )}
 
       <SidePanel

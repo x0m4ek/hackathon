@@ -3,6 +3,7 @@ import { LocaleSchema, LocalizedTextSchema, OptionalLocalizedTextSchema } from '
 import {
   IdSchema,
   IsoDateTimeSchema,
+  OptionalImageUrlSchema,
   SlugSchema,
   TimeZoneSchema,
   partialUpdate,
@@ -20,6 +21,13 @@ export const EventSchema = z.object({
   venueName: z.string(),
   venueAddress: z.string(),
   defaultLocale: LocaleSchema,
+  /** Wide cover photo on the event page and in the directory; null = the web app picks a stock photo. */
+  coverUrl: z.string().nullable(),
+  /** Square logo shown on the event page; null = LinkUp mark. */
+  logoUrl: z.string().nullable(),
+  categoryId: IdSchema.nullable(),
+  /** Unpublished events are left out of the public directory (still reachable by direct link). */
+  published: z.boolean(),
   simulatedNow: IsoDateTimeSchema.nullable(),
   simulatedSetAt: IsoDateTimeSchema.nullable(),
   createdAt: IsoDateTimeSchema,
@@ -37,6 +45,10 @@ const EventFields = z.object({
   venueName: z.string().trim().min(1),
   venueAddress: z.string().trim().default(''),
   defaultLocale: LocaleSchema.default('en'),
+  coverUrl: OptionalImageUrlSchema,
+  logoUrl: OptionalImageUrlSchema,
+  categoryId: IdSchema.nullish().transform((v) => v ?? null),
+  published: z.boolean().default(true),
 });
 
 const EVENT_RANGE = 'Event must end after it starts';

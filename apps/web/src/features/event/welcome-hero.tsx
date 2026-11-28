@@ -2,7 +2,9 @@
 
 import { type Locale } from '@eventloop/shared';
 import {
+  ArrowLeft,
   CalendarDays,
+  Clock,
   DoorOpen,
   type LucideIcon,
   Map,
@@ -19,162 +21,172 @@ import { buttonClass } from '@/components/ui';
 import { useLocalize } from '@/i18n/use-localize';
 import { Link } from '@/i18n/navigation';
 import { dayKey, formatDay, formatTime } from '@/lib/format';
-import { EVENT_COVER, photoForSession, photoUrl } from '@/lib/session-photo';
+import { imageSrc } from '@/lib/image-url';
+import { eventCover } from '@/lib/session-photo';
+import { FavoriteButton, GoingButton, WhoIsGoing } from '../account/event-actions';
 import { useSchedule } from '../schedule/use-schedule';
 import { useEvent } from './event-context';
 
-/** Position and tilt of the three collage cards (rotation is read by the float keyframes). */
-const COLLAGE_SLOTS = [
-  'top-0 left-6 h-56 w-72 [--tilt:-4deg]',
-  'top-40 right-0 h-48 w-60 [--tilt:5deg]',
-  'bottom-0 left-0 h-44 w-56 [--tilt:-2deg]',
-];
-
-/** Greeting at the top of the event home: what, where, when, and the three ways in. */
+/** Event page header in the Luma style: wide cover, logo tile overlapping it, then the facts. */
 export function WelcomeHero() {
   const t = useTranslations('event');
   const locale = useLocale() as Locale;
   const localize = useLocalize();
-  const { slug, data, now, timeZone, roomsById } = useEvent();
+  const { slug, data, now, timeZone } = useEvent();
   const schedule = useSchedule(slug);
   const { event } = data;
   const description = localize(event.description);
 
   const start = Date.parse(event.startsAt);
   const end = Date.parse(event.endsAt);
+  const live = now.getTime() >= start && now.getTime() < end;
   const status =
     now.getTime() < start
       ? t('notStarted', {
           day: formatDay(event.startsAt, timeZone, locale),
           time: formatTime(event.startsAt, timeZone, locale),
         })
-      : now.getTime() < end
+      : live
         ? t('liveUntil', {
             day: formatDay(event.endsAt, timeZone, locale),
             time: formatTime(event.endsAt, timeZone, locale),
           })
         : t('over');
-  const live = now.getTime() >= start && now.getTime() < end;
 
   const days =
     dayKey(event.startsAt, timeZone) === dayKey(event.endsAt, timeZone)
       ? formatDay(event.startsAt, timeZone, locale)
       : `${formatDay(event.startsAt, timeZone, locale)} – ${formatDay(event.endsAt, timeZone, locale)}`;
+  const zone =
+    new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: 'short' })
+      .formatToParts(now)
+      .find((p) => p.type === 'timeZoneName')?.value ?? timeZone;
 
-  const stats: { Icon: LucideIcon; value: number; label: string }[] = [
+  const stats: { Icon: LucideIcon; label: string }[] = [
     {
       Icon: Mic,
-      value: data.sessions.filter((s) => s.status !== 'cancelled').length,
-      label: t('statSessions'),
+      label: t('countSessions', {
+        count: data.sessions.filter((s) => s.status !== 'cancelled').length,
+      }),
     },
-    { Icon: DoorOpen, value: data.rooms.length, label: t('statRooms') },
+    { Icon: DoorOpen, label: t('countRooms', { count: data.rooms.length }) },
     ...(data.speakers.length
-      ? [{ Icon: Users, value: data.speakers.length, label: t('statSpeakers') }]
+      ? [{ Icon: Users, label: t('countSpeakers', { count: data.speakers.length }) }]
       : []),
-    { Icon: Star, value: schedule.sessionIds.size, label: t('statSaved') },
+    { Icon: Star, label: t('countSaved', { count: schedule.sessionIds.size }) },
   ];
 
-  // Unique photos of this event's sessions, cover first.
-  const collage = [
-    ...new Set([
-      EVENT_COVER,
-      ...data.sessions.map((s) => photoForSession(s, roomsById.get(s.roomId))),
-    ]),
-  ].slice(0, 3);
+  const actions = (
+    <>
+      <GoingButton slug={slug} over={now.getTime() >= end} />
+      <Link href={`/e/${slug}/agenda`} className={buttonClass('secondary')}>
+        <CalendarDays className="size-4" aria-hidden /> {t('browseAgenda')}
+      </Link>
+      <Link href={`/e/${slug}/map`} className={buttonClass('secondary')}>
+        <Map className="size-4" aria-hidden /> {t('findWay')}
+      </Link>
+      <FavoriteButton slug={slug} eventId={event.id} />
+    </>
+  );
 
   return (
-    <section
-      aria-labelledby="welcome-title"
-      className="relative mx-[calc(50%-50vw)] overflow-hidden border-y-[1.5px] border-accent/40 bg-accent-soft lg:-mt-8 lg:border-t-0"
-    >
-      <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:px-8 lg:py-14">
-        {/* Phones: one wide cover photo above the text. */}
-        {/* eslint-disable-next-line @next/next/no-img-element -- static stock photo */}
+    <section aria-labelledby="welcome-title" className="border-b border-line pb-8 lg:pb-10">
+      <Link
+        href="/events"
+        className="-ml-3 mb-3 inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+      >
+        <ArrowLeft className="size-4" aria-hidden /> {t('allEvents')}
+      </Link>
+      <div className="relative">
+        {/* eslint-disable-next-line @next/next/no-img-element -- uploaded or stock cover */}
         <img
-          src={photoUrl(collage[0])}
+          src={eventCover(event)}
           alt=""
-          className="aspect-[16/8] w-full rounded-md object-cover lg:hidden"
+          className="h-48 w-full rounded-lg bg-surface object-cover sm:h-64 lg:h-80"
         />
+        <div
+          aria-hidden
+          className="absolute inset-0 rounded-lg bg-gradient-to-t from-[#111411]/50 via-transparent to-transparent"
+        />
+      </div>
 
-        <div className="relative min-w-0">
-          <p className="inline-flex items-center gap-2 rounded-full bg-card px-3 py-1.5 font-mono text-[11px] font-bold tracking-[0.06em] text-accent-ink uppercase">
+      {/* Logo tile overlaps the cover's bottom edge, like an avatar; actions sit on the same line. */}
+      <div className="-mt-12 flex items-end justify-between gap-4 px-4 sm:-mt-14 sm:px-6">
+        <Link
+          href="/"
+          aria-label="LinkUp"
+          className="relative grid size-24 shrink-0 place-items-center rounded-md border-[1.5px] border-line bg-card shadow-[0_16px_32px_-16px_rgb(17_20_17/0.35)] transition-transform duration-200 ease-smooth hover:-translate-y-0.5 sm:size-28"
+        >
+          {event.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- organizer's uploaded logo
+            <img
+              src={imageSrc(event.logoUrl)}
+              alt=""
+              className="size-full rounded-[inherit] object-contain p-2"
+            />
+          ) : (
+            <LogoMark size={64} className="text-ink" />
+          )}
+        </Link>
+        <div className="hidden gap-2 sm:flex">{actions}</div>
+      </div>
+
+      <div className="mt-5 max-w-3xl">
+        <h2
+          id="welcome-title"
+          className="text-[32px] leading-[1.05] font-extrabold tracking-[-0.035em] sm:text-[42px]"
+        >
+          {localize(event.name)}
+        </h2>
+
+        <ul className="mt-3 space-y-1.5 text-[15px] font-semibold text-ink-2">
+          <li className={`flex items-center gap-2 ${live ? 'text-accent-ink' : ''}`}>
             {live ? (
-              <Radio className="size-3.5" aria-hidden />
+              <Radio className="size-4 shrink-0" aria-hidden />
             ) : (
-              <Sparkles className="size-3.5" aria-hidden />
+              <Sparkles className="size-4 shrink-0 text-ink-3" aria-hidden />
             )}
             {status}
-          </p>
-          <h2
-            id="welcome-title"
-            className="mt-4 text-[32px] leading-[1.05] font-extrabold tracking-[-0.035em] sm:text-[44px]"
-          >
-            {t('welcome', { name: localize(event.name) })}
-          </h2>
-          {description && (
-            <p className="mt-3 text-[17px] leading-relaxed font-medium text-ink-2">{description}</p>
-          )}
-
-          <ul className="mt-5 flex flex-col gap-2 text-sm font-semibold text-ink-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
-            <li className="inline-flex items-center gap-2 first-letter:uppercase">
-              <CalendarDays className="size-4 shrink-0 text-accent-ink" aria-hidden />
+          </li>
+          {/* While live, the status line above already says until when. */}
+          {!live && (
+            <li className="flex items-center gap-2">
+              <CalendarDays className="size-4 shrink-0 text-ink-3" aria-hidden />
               <span className="first-letter:uppercase">{days}</span>
             </li>
-            <li className="inline-flex items-center gap-2">
-              <MapPin className="size-4 shrink-0 text-accent-ink" aria-hidden />
-              {[event.venueName, event.venueAddress].filter(Boolean).join(', ')}
+          )}
+          <li className="flex items-center gap-2">
+            <Clock className="size-4 shrink-0 text-ink-3" aria-hidden />
+            <span>
+              {t('timesIn', { zone })}
+              <span className="text-ink-3">
+                {' '}
+                — {formatTime(now.toISOString(), timeZone, locale)}
+              </span>
+            </span>
+          </li>
+          <li className="flex items-start gap-2">
+            <MapPin className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />
+            {[event.venueName, event.venueAddress].filter(Boolean).join(', ')}
+          </li>
+        </ul>
+
+        {description && (
+          <p className="mt-4 text-base leading-relaxed font-medium text-ink-2">{description}</p>
+        )}
+
+        <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-ink-3">
+          {stats.map(({ Icon, label }) => (
+            <li key={label} className="inline-flex items-center gap-1.5">
+              <Icon className="size-4" aria-hidden /> {label}
             </li>
-          </ul>
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            <Link href={`/e/${slug}/agenda`} className={buttonClass('primary', 'lg')}>
-              <CalendarDays className="size-4" aria-hidden /> {t('browseAgenda')}
-            </Link>
-            <Link href={`/e/${slug}/map`} className={buttonClass('secondary', 'lg')}>
-              <Map className="size-4" aria-hidden /> {t('findWay')}
-            </Link>
-            <Link href={`/e/${slug}/my`} className={`max-sm:hidden ${buttonClass('ghost', 'lg')}`}>
-              <Star className="size-4" aria-hidden /> {t('nav.my')}
-            </Link>
-          </div>
-
-          <dl className="relative mt-8 grid auto-cols-fr grid-flow-col gap-2 sm:gap-3">
-            {stats.map(({ Icon, value, label }) => (
-              <div
-                key={label}
-                className="flex min-w-0 flex-col items-start gap-2 rounded-md bg-card p-3 sm:flex-row sm:items-center sm:gap-3 sm:p-4"
-              >
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-ink sm:size-10">
-                  <Icon className="size-5" aria-hidden />
-                </span>
-                <div className="flex min-w-0 flex-col-reverse">
-                  <dt className="mt-1 truncate text-xs font-semibold text-ink-3">{label}</dt>
-                  <dd className="font-mono text-2xl leading-none font-bold tabular-nums">
-                    {value}
-                  </dd>
-                </div>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        {/* Desktop: a small floating collage of this event's own session photos. */}
-        <div className="relative hidden lg:block" aria-hidden>
-          {collage.map((photo, i) => (
-            <div
-              key={photo}
-              className={`absolute overflow-hidden rounded-lg border-4 border-card bg-card shadow-[0_24px_48px_-20px_rgb(17_20_17/0.45)] [animation:float_7s_ease-in-out_infinite] ${COLLAGE_SLOTS[i]}`}
-              style={{ animationDelay: `${i * -2.3}s` }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element -- static stock photo */}
-              <img src={photoUrl(photo)} alt="" className="size-full object-cover" />
-            </div>
           ))}
-          <LogoMark
-            size={56}
-            className="absolute right-2 bottom-4 rotate-6 rounded-2xl bg-card p-2 text-ink shadow-lg"
-          />
-        </div>
+        </ul>
+
+        <WhoIsGoing slug={slug} />
+
+        {/* Phones: actions under the text. */}
+        <div className="mt-5 flex flex-wrap gap-2 sm:hidden">{actions}</div>
       </div>
     </section>
   );

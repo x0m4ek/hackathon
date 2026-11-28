@@ -1,7 +1,7 @@
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from '@eventloop/shared';
 
-/** Reads an image file into what the API accepts, plus its aspect ratio for the 3D floor. */
-export async function readPlanImage(
+/** Checks and reads an image file into what `POST /admin/assets` accepts, plus its aspect ratio. */
+export async function readImage(
   file: File,
 ): Promise<{ mime: string; data: string; aspect: number }> {
   if (!(ALLOWED_IMAGE_TYPES as readonly string[]).includes(file.type))

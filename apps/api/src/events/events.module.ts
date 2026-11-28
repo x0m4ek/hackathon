@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { CategoriesModule } from '../categories';
 import { AdminEventInsightsController } from './controllers/admin-event-insights.controller';
 import { AdminFloorsController } from './controllers/admin-floors.controller';
 import { AdminEventsController } from './controllers/admin-events.controller';
@@ -25,6 +26,7 @@ import { PublicEventService } from './services/public-event.service';
 import { RoomsService } from './services/rooms.service';
 
 @Module({
+  imports: [CategoriesModule],
   // AdminImportController first: its static path must win over `admin/events/:id`.
   controllers: [
     AdminImportController,

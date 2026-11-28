@@ -1,2 +1,2 @@
 export { APP_CONFIG, ConfigModule } from './config.module';
-export type { AppConfig } from './env.schema';
+export { type AppConfig, type R2Config, r2Config } from './env.schema';

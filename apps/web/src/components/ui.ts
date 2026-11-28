@@ -39,7 +39,7 @@ export const iconButtonClass =
 
 /** Text field / select / textarea: label above, darker edge on hover, thicker red edge on error. */
 export const controlClass =
-  'w-full rounded-sm border-[1.5px] border-field bg-card px-3.5 text-[15px] font-medium text-ink placeholder:text-ink-3 transition-colors duration-[120ms] hover:border-ink focus-visible:border-ink aria-invalid:border-2 aria-invalid:border-danger disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 disabled:text-ink-3';
+  'w-full rounded-sm border-[1.5px] border-field bg-card px-3.5 text-[15px] font-medium text-ink placeholder:text-ink-3 transition-colors duration-[120ms] hover:border-ink focus-visible:border-ink aria-invalid:border-danger aria-invalid:focus-visible:border-danger disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 disabled:text-ink-3';
 
 export const labelClass = 'block text-sm font-bold text-ink';
 export const hintClass = 'text-[13px] font-medium text-ink-3';

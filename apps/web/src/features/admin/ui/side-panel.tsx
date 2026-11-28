@@ -2,9 +2,9 @@
 
 import { X } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { iconButtonClass } from '@/components/ui';
+import { dialogClass, iconButtonClass } from '@/components/ui';
 
-/** Right-hand drawer for create/edit forms; keeps the table visible behind it. Native <dialog> for focus + Esc. */
+/** Centered modal for create/edit forms. Native <dialog> for focus + Esc; the body scrolls, header stays. */
 export function SidePanel({
   open,
   onClose,
@@ -19,10 +19,15 @@ export function SidePanel({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      // Start on the body, not the close button (which would show a focus ring).
+      body.current?.focus();
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
@@ -31,9 +36,9 @@ export function SidePanel({
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="drawer fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(100%,34rem)] max-w-none border-l-[1.5px] border-line bg-card p-0 text-ink shadow-2xl shadow-shadow"
+      className={`${dialogClass} max-h-[calc(100dvh-2rem)] max-w-none sm:w-[min(100%-2rem,40rem)]`}
     >
-      <div className="flex h-full flex-col">
+      <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
         <header className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
           <div>
             <h2 className="text-xl font-extrabold tracking-[-0.02em]">{title}</h2>
@@ -48,7 +53,13 @@ export function SidePanel({
             <X className="size-5" aria-hidden />
           </button>
         </header>
-        <div className="flex-1 overflow-y-auto px-6 py-5">{open && children}</div>
+        <div
+          ref={body}
+          tabIndex={-1}
+          className="min-h-0 flex-1 overflow-y-auto px-6 py-5 outline-none"
+        >
+          {open && children}
+        </div>
       </div>
     </dialog>
   );

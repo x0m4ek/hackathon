@@ -5,7 +5,8 @@ import { ArrowLeft, Check, MapPin, Plus, Users } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { buttonClass, cardClass } from '@/components/ui';
 import { useLocalize } from '@/i18n/use-localize';
-import { photoForSession, photoUrl } from '@/lib/session-photo';
+import { imageSrc } from '@/lib/image-url';
+import { sessionCover } from '@/lib/session-photo';
 import { Link, useRouter } from '@/i18n/navigation';
 import { formatDay, formatRange, minutesLeft, progress, formatDuration } from '@/lib/format';
 import { sessionState } from '../agenda/session-state';
@@ -59,9 +60,9 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
       </div>
 
       <div className="space-y-6 lg:col-start-1 lg:row-start-2">
-        {/* eslint-disable-next-line @next/next/no-img-element -- static stock cover from /public */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- uploaded or stock cover */}
         <img
-          src={photoUrl(photoForSession(session, room))}
+          src={sessionCover(session, room)}
           alt=""
           className={`aspect-[16/9] w-full rounded-lg bg-surface object-cover shadow-[0_20px_40px_-24px_rgb(17_20_17/0.45)] ${state === 'cancelled' ? 'grayscale' : ''}`}
         />
@@ -224,7 +225,7 @@ export function Avatar({
     return (
       // eslint-disable-next-line @next/next/no-img-element -- speaker photos come from arbitrary hosts
       <img
-        src={photoUrl}
+        src={imageSrc(photoUrl)}
         alt=""
         loading="lazy"
         className={`${box} shrink-0 rounded-full bg-surface object-cover`}

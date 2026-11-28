@@ -4,6 +4,7 @@ import { and, asc, count, desc, eq, inArray } from 'drizzle-orm';
 import { DB, type Database } from '../../database';
 import {
   attendees,
+  categories,
   events,
   floors,
   rooms,
@@ -37,8 +38,13 @@ export class DrizzleEventInsightsReader implements EventInsightsReader {
   }
 
   async exportConfig(eventId: string): Promise<EventConfig | null> {
-    const [event] = await this.db.select().from(events).where(eq(events.id, eventId));
-    if (!event) return null;
+    const [found] = await this.db
+      .select({ event: events, categorySlug: categories.slug })
+      .from(events)
+      .leftJoin(categories, eq(categories.id, events.categoryId))
+      .where(eq(events.id, eventId));
+    if (!found) return null;
+    const { event, categorySlug } = found;
 
     const [floorRows, roomRows, speakerRows, sessionRows] = await Promise.all([
       this.db
@@ -85,6 +91,10 @@ export class DrizzleEventInsightsReader implements EventInsightsReader {
       venueName: event.venueName,
       venueAddress: event.venueAddress,
       defaultLocale: event.defaultLocale,
+      coverUrl: event.coverUrl,
+      logoUrl: event.logoUrl,
+      categorySlug,
+      published: event.published,
       rooms: roomRows.map(({ key, name, building, floor, capacity, zone, floorId, area }) => ({
         key,
         name,
@@ -96,11 +106,12 @@ export class DrizzleEventInsightsReader implements EventInsightsReader {
         // An area only means something on a floor; never export one the importer would reject.
         area: floorId && floorKeyById.has(floorId) ? area : null,
       })),
-      floors: floorRows.map(({ key, name, level, planUrl, aspect }) => ({
+      floors: floorRows.map(({ key, name, level, planUrl, modelUrl, aspect }) => ({
         key,
         name,
         level,
         planUrl,
+        modelUrl,
         aspect,
       })),
       speakers: speakerRows.map(({ key, name, title, company, bio, photoUrl }) => ({
@@ -122,6 +133,7 @@ export class DrizzleEventInsightsReader implements EventInsightsReader {
         status: s.status,
         startsAt: s.startsAt.toISOString(),
         endsAt: s.endsAt.toISOString(),
+        coverUrl: s.coverUrl,
       })),
     };
   }

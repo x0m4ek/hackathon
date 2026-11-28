@@ -14,15 +14,17 @@ export function StatTile({
   icon: LucideIcon;
 }) {
   return (
-    <div className="rounded-md border-[1.5px] border-line bg-card p-5">
-      <div className="flex items-center justify-between text-ink-3">
-        <span className="font-mono text-xs font-bold tracking-[0.06em] uppercase">{label}</span>
-        <Icon className="size-4" aria-hidden />
+    <div className="min-w-0 rounded-md border-[1.5px] border-line bg-card p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-2 text-ink-3">
+        <span className="font-mono text-[11px] font-bold tracking-[0.06em] uppercase sm:text-xs">
+          {label}
+        </span>
+        <Icon className="size-4 shrink-0" aria-hidden />
       </div>
       {value === null ? (
         <div className="mt-3 h-9 w-16 animate-pulse rounded-sm bg-surface" aria-label="Loading" />
       ) : (
-        <p className="mt-2 font-mono text-[34px] leading-none font-bold tracking-[-0.03em] tabular-nums">
+        <p className="mt-2 font-mono text-[28px] leading-none sm:text-[34px] font-bold tracking-[-0.03em] tabular-nums">
           {value}
         </p>
       )}

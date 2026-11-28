@@ -57,6 +57,19 @@ describe('sessions and speakers', () => {
     });
   });
 
+  it('stores and clears a session cover', async () => {
+    const session = await createSession({ coverUrl: 'https://cdn.example.com/talk.jpg' });
+    expect(session.coverUrl).toBe('https://cdn.example.com/talk.jpg');
+    const pub = await http().get('/events/tech-forward-2027').expect(200);
+    expect(pub.body.sessions[0].coverUrl).toBe('https://cdn.example.com/talk.jpg');
+    const res = await http()
+      .patch(`${sessionsUrl()}/${session.id}`)
+      .set(auth())
+      .send({ coverUrl: null })
+      .expect(200);
+    expect(res.body.coverUrl).toBeNull();
+  });
+
   it('keeps speakers and description when only the time changes', async () => {
     const speaker = await createSpeaker(app, token, event.id);
     const session = await createSession({

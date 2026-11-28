@@ -1,0 +1,2 @@
+ALTER TABLE "schedule_items" ADD COLUMN "created_at" timestamp with time zone DEFAULT now() NOT NULL;--> statement-breakpoint
+CREATE INDEX "schedule_items_created_at_index" ON "schedule_items" USING btree ("created_at");

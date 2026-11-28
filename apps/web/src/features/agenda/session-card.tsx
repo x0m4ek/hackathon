@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useLocalize } from '@/i18n/use-localize';
 import { MapPin, Users } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { photoForSession, photoUrl } from '@/lib/session-photo';
+import { sessionCover } from '@/lib/session-photo';
 import { formatRange, minutesLeft, minutesUntil, progress, formatDuration } from '@/lib/format';
 import { useEvent } from '../event/event-context';
 import { StarButton } from '../schedule/star-button';
@@ -87,9 +87,9 @@ export function SessionCard({
           </span>
         </div>
         <div className="relative shrink-0">
-          {/* eslint-disable-next-line @next/next/no-img-element -- static stock thumbnail from /public */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- uploaded or stock thumbnail */}
           <img
-            src={photoUrl(photoForSession(session, room), 'sm')}
+            src={sessionCover(session, room, 'sm')}
             alt=""
             loading="lazy"
             className={`size-24 rounded-sm bg-surface object-cover sm:size-28 ${cancelled ? 'grayscale' : ''}`}

@@ -1,6 +1,6 @@
 'use client';
 
-import { Layers, Users } from 'lucide-react';
+import { Gauge, Layers, Shapes, Users } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { LogoMark } from '@/components/logo';
@@ -55,7 +55,15 @@ export function Sidebar() {
 
         <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-2">
           <div className="space-y-0.5">
+            {item('/admin/dashboard', 'Dashboard', Gauge, pathname.startsWith('/admin/dashboard'))}
             {item('/admin', 'All events', Layers, pathname === '/admin')}
+            {item(
+              '/admin/categories',
+              'Categories',
+              Shapes,
+              pathname.startsWith('/admin/categories'),
+            )}
+            {item('/admin/admins', 'Admins', Users, pathname.startsWith('/admin/admins'))}
           </div>
           {eventId &&
             EVENT_NAV.map((group) => (
@@ -74,10 +82,6 @@ export function Sidebar() {
               </div>
             ))}
         </nav>
-
-        <div className="border-t border-line px-3 py-3">
-          {item('/admin/admins', 'Admins', Users, pathname.startsWith('/admin/admins'))}
-        </div>
       </aside>
     </>
   );

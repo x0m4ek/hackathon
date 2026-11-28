@@ -7,6 +7,23 @@ export const SlugSchema = z
   .max(80)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, digits and dashes');
 
+/**
+ * Where an uploaded or linked image lives: an absolute http(s) URL (R2 public bucket, CDN, any host)
+ * or a path served by this API (`/assets/<id>`, used when R2 is not configured).
+ */
+export const ImageUrlSchema = z
+  .string()
+  .trim()
+  .max(2048)
+  .refine(
+    (v) => /^https?:\/\//.test(v) || v.startsWith('/assets/'),
+    'Upload an image or paste an http(s) link',
+  );
+/** Optional image field for create/update bodies: '' and null both mean "no image". */
+export const OptionalImageUrlSchema = ImageUrlSchema.or(z.literal(''))
+  .nullish()
+  .transform((v) => v || null);
+
 export const TimeZoneSchema = z.string().refine(isValidTimeZone, 'Unknown IANA time zone');
 
 function isValidTimeZone(timeZone: string): boolean {

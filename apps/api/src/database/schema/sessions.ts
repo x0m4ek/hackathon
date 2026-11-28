@@ -27,6 +27,7 @@ export const sessions = pgTable(
     status: sessionStatus().notNull().default('scheduled'),
     startsAt: tstz().notNull(),
     endsAt: tstz().notNull(),
+    coverUrl: text(),
     updatedAt: tstz()
       .notNull()
       .defaultNow()

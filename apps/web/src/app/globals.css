@@ -73,12 +73,22 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-:focus-visible {
+/* Containers focused from code (tabindex=-1) never show a ring. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Text fields show focus with their dark border instead of the ring (or the browser's blue one). */
+textarea:focus-visible,
+input:not([type='checkbox'], [type='radio'], [type='file']):focus-visible {
+  outline: none;
+}
+:focus-visible:not(textarea, input:not([type='checkbox'], [type='radio'], [type='file'])) {
   outline: 3px solid var(--color-ring);
   outline-offset: 2px;
 }
 
-/* Modals and drawers (native <dialog>): fade + lift in, backdrop fades. Entry only — close is instant. */
+/* Modals (native <dialog>): fade + lift in, backdrop fades. Entry only — close is instant. */
 dialog[open] {
   transition:
     opacity 220ms var(--ease-smooth),
@@ -88,9 +98,6 @@ dialog[open] {
   dialog[open] {
     opacity: 0;
     transform: translateY(12px) scale(0.98);
-  }
-  dialog[open].drawer {
-    transform: translateX(32px);
   }
 }
 dialog::backdrop {
@@ -128,5 +135,16 @@ dialog::backdrop {
   from {
     opacity: 0;
     transform: translateY(8px);
+  }
+}
+
+/* Dropdown list of the admin <Select>. */
+.select-pop {
+  animation: select-pop 140ms var(--ease-smooth);
+}
+@keyframes select-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
   }
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import type { CreateRoomInput, Room } from '@eventloop/shared';
-import { DoorOpen, Pencil, Plus, Trash2 } from 'lucide-react';
+import { CalendarDays, DoorOpen, MapPin, Pencil, Plus, Shapes, Trash2, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useLocalize } from '@/i18n/use-localize';
 import { useAdminEvent } from '../../shell/admin-event-context';
@@ -10,10 +10,10 @@ import { EmptyState } from '../../ui/empty-state';
 import { PageHeader } from '../../ui/page-header';
 import { Button } from '../../ui/primitives';
 import { SidePanel } from '../../ui/side-panel';
-import { IconButton, Table, Td, Th, Tr } from '../../ui/table';
+import { DataTable, IconButton, IconTile, MediaCell, Stat } from '../../ui/table';
 import { useAdminApi } from '../../use-admin-api';
 import { useEventAction } from '../../use-event-action';
-import { RoomForm } from './room-form';
+import { RoomForm, ZONE_LABELS } from './room-form';
 
 export function RoomsPage() {
   const { event, data } = useAdminEvent();
@@ -58,63 +58,95 @@ export function RoomsPage() {
           }
         />
       ) : (
-        <Table label="Rooms">
-          <thead>
-            <tr>
-              <Th>Name</Th>
-              <Th>Where</Th>
-              <Th className="text-right">Capacity</Th>
-              <Th className="text-right">Sessions</Th>
-              <Th>
-                <span className="sr-only">Actions</span>
-              </Th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.rooms.map((room) => {
-              const sessionCount = data.sessions.filter((s) => s.roomId === room.id).length;
-              return (
-                <Tr key={room.id}>
-                  <Td>
-                    <span className="block font-medium text-ink">{localize(room.name)}</span>
-                    {room.name.sk && room.name.sk !== room.name.en && (
-                      <span className="text-xs text-ink-3">SK: {room.name.sk}</span>
-                    )}
-                  </Td>
-                  <Td className="text-ink-2">
-                    {[room.building, room.floor].filter(Boolean).join(' · ') || '—'}
-                  </Td>
-                  <Td className="text-right tabular-nums">{room.capacity ?? '—'}</Td>
-                  <Td className="text-right tabular-nums">{sessionCount}</Td>
-                  <Td>
-                    <div className="flex justify-end gap-0.5">
-                      <IconButton label="Edit" onClick={() => setEditing(room)}>
-                        <Pencil className="size-4" aria-hidden />
-                      </IconButton>
-                      <IconButton
-                        label="Delete"
-                        tone="danger"
-                        onClick={async () => {
-                          const ok = await confirm({
-                            title: `Delete ${localize(room.name)}?`,
-                            body: sessionCount
-                              ? `It still hosts ${sessionCount} session(s); move them first.`
-                              : 'This cannot be undone.',
-                            confirmLabel: 'Delete room',
-                            tone: 'danger',
-                          });
-                          if (ok) remove.mutate(room);
-                        }}
-                      >
-                        <Trash2 className="size-4" aria-hidden />
-                      </IconButton>
-                    </div>
-                  </Td>
-                </Tr>
-              );
-            })}
-          </tbody>
-        </Table>
+        <DataTable
+          label="Rooms"
+          rows={data.rooms}
+          rowKey={(r) => r.id}
+          onRowClick={(r) => setEditing(r)}
+          footer={`${data.rooms.length} room${data.rooms.length === 1 ? '' : 's'}`}
+          columns={[
+            {
+              key: 'name',
+              header: 'Name',
+              icon: DoorOpen,
+              cell: (r) => (
+                <MediaCell
+                  media={<IconTile icon={DoorOpen} color={`var(--color-zone-${r.zone})`} />}
+                  title={localize(r.name)}
+                  subtitle={r.name.sk && r.name.sk !== r.name.en ? `SK: ${r.name.sk}` : undefined}
+                />
+              ),
+            },
+            {
+              key: 'kind',
+              header: 'Kind',
+              icon: Shapes,
+              cell: (r) => (
+                <span className="inline-flex items-center gap-2 text-ink-2">
+                  <span
+                    aria-hidden
+                    className="size-2.5 rounded-full"
+                    style={{ background: `var(--color-zone-${r.zone})` }}
+                  />
+                  {ZONE_LABELS[r.zone]}
+                </span>
+              ),
+            },
+            {
+              key: 'where',
+              header: 'Where',
+              icon: MapPin,
+              cell: (r) => (
+                <span className="text-ink-2">
+                  {[r.building, r.floor].filter(Boolean).join(' · ') || '—'}
+                </span>
+              ),
+            },
+            {
+              key: 'capacity',
+              header: 'Capacity',
+              align: 'right',
+              cell: (r) => <Stat icon={Users}>{r.capacity ?? '—'}</Stat>,
+            },
+            {
+              key: 'sessions',
+              header: 'Sessions',
+              align: 'right',
+              cell: (r) => (
+                <Stat icon={CalendarDays}>
+                  {data.sessions.filter((s) => s.roomId === r.id).length}
+                </Stat>
+              ),
+            },
+          ]}
+          actions={(room) => {
+            const sessionCount = data.sessions.filter((s) => s.roomId === room.id).length;
+            return (
+              <>
+                <IconButton label="Edit" onClick={() => setEditing(room)}>
+                  <Pencil className="size-4" aria-hidden />
+                </IconButton>
+                <IconButton
+                  label="Delete"
+                  tone="danger"
+                  onClick={async () => {
+                    const ok = await confirm({
+                      title: `Delete ${localize(room.name)}?`,
+                      body: sessionCount
+                        ? `It still hosts ${sessionCount} session(s); move them first.`
+                        : 'This cannot be undone.',
+                      confirmLabel: 'Delete room',
+                      tone: 'danger',
+                    });
+                    if (ok) remove.mutate(room);
+                  }}
+                >
+                  <Trash2 className="size-4" aria-hidden />
+                </IconButton>
+              </>
+            );
+          }}
+        />
       )}
       <SidePanel
         open={editing !== null}

@@ -5,14 +5,17 @@ import { AdminsModule } from './admins';
 import { AnnouncementsModule } from './announcements';
 import { AssetsModule } from './assets';
 import { AttendeesModule } from './attendees';
+import { CategoriesModule } from './categories';
 import { ClockModule } from './common/clock';
 import { ConfigModule } from './config';
+import { DashboardModule } from './dashboard';
 import { DbModule } from './database';
 import { HttpExceptionFilter } from './errors';
 import { EventsModule } from './events';
 import { HealthModule } from './health/health.module';
 import { RealtimeModule } from './realtime';
 import { SessionsModule } from './sessions';
+import { UsersModule } from './users';
 
 @Module({
   imports: [
@@ -22,11 +25,14 @@ import { SessionsModule } from './sessions';
     RealtimeModule,
     HealthModule,
     AdminsModule,
+    CategoriesModule,
     EventsModule,
     SessionsModule,
     AnnouncementsModule,
     AttendeesModule,
     AssetsModule,
+    DashboardModule,
+    UsersModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },

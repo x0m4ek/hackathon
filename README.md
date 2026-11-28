@@ -68,7 +68,8 @@ events/
 
   Modules: `events` (+ rooms, floors, import/export, stats, public read model, demo clock),
   `sessions` (+ speakers), `announcements`, `attendees` (anonymous identity + schedule), `assets`
-  (floor plan images), `realtime`, `admins` (accounts, scrypt-hashed passwords, JWT).
+  (uploaded images: floor plans, covers, logos, speaker photos), `categories` (global event
+  categories for the directory), `realtime`, `admins` (accounts, scrypt-hashed passwords, JWT).
 
 - **3D from data, not a hand-made model.** A floor is a plan image; a room is a rectangle on it in
   normalized coordinates. The attendee app extrudes those into a react-three-fiber scene, so any venue
@@ -96,6 +97,52 @@ pnpm dev                        # API :4000 · web :3000
 - API docs (Swagger): http://localhost:4000/docs
 
 The web app reads `NEXT_PUBLIC_API_URL` (default `http://localhost:4000`).
+
+### Image storage (optional Cloudflare R2)
+
+Uploads (`POST /admin/assets`, PNG/JPEG/WebP ≤ 8 MB) are stored in Postgres and served at
+`/assets/<id>` by default. To store them in R2 instead, set all five in `.env` (setting only some
+stops the API at boot):
+
+| Variable               | Value                                                            |
+| ---------------------- | ---------------------------------------------------------------- |
+| `R2_ACCOUNT_ID`        | Cloudflare account id (the `<id>.r2.cloudflarestorage.com` host) |
+| `R2_ACCESS_KEY_ID`     | R2 API token access key (Object Read & Write on the bucket)      |
+| `R2_SECRET_ACCESS_KEY` | its secret                                                       |
+| `R2_BUCKET`            | bucket name                                                      |
+| `R2_PUBLIC_URL`        | the bucket's public URL (r2.dev subdomain or custom domain)      |
+
+Files land under `uploads/<uuid>.<ext>` and the API returns `${R2_PUBLIC_URL}/uploads/…`, which is
+what events, sessions and speakers store. Images uploaded earlier to Postgres keep working.
+
+### User accounts
+
+Attendees can create an account (email + password, or Google) to save favorites, say "I'm going"
+and check in at the venue. Accounts are separate from admins: own `users` table, own JWT
+(`typ: 'user'`, 30 days, same `JWT_SECRET`); an admin token is refused on user routes and vice versa.
+
+- **Google sign-in (optional):** create an OAuth *Web application* client in Google Cloud Console,
+  add `http://localhost:3000` (and your production origin) to *Authorized JavaScript origins*, then
+  set `GOOGLE_CLIENT_ID` (API) and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (web) to the client id. The API
+  verifies the ID token via Google's `tokeninfo` endpoint (`aud` must match, email verified).
+  Unset = no Google button and `POST /auth/google` answers 503 `GOOGLE_DISABLED`.
+- **QR check-in:** every event has a secret `checkin_code`; the entrance QR links to
+  `/e/<slug>?checkin=<code>`. It counts from 2 h before the start until the end, in event time (so
+  the simulated clock applies). Admins see the code and counts at
+  `GET /admin/events/:id/check-in` and can regenerate it (`POST …/check-in/rotate`), which
+  invalidates printed codes.
+
+| Endpoint                                   | Auth   | Notes                                                    |
+| ------------------------------------------ | ------ | -------------------------------------------------------- |
+| `POST /auth/register` · `/auth/login`      | –      | 409 `EMAIL_TAKEN` · 401 `INVALID_CREDENTIALS`            |
+| `POST /auth/google` `{ credential }`       | –      | 503 `GOOGLE_DISABLED` · 401 `INVALID_GOOGLE_TOKEN`       |
+| `GET`/`PATCH /me`, `POST /me/assets`       | user   | profile; photo upload (images only)                      |
+| `GET /me/favorites`, `PUT`/`DELETE /me/favorites/:eventId` | user | favorites are private                       |
+| `GET /me/events`                           | user   | going / attended                                         |
+| `GET /events/:slug/me`, `PUT`/`DELETE /events/:slug/rsvp` | user | favorite + attendance state                  |
+| `POST /events/:slug/check-in` `{ code }`   | user   | 400 `CHECKIN_INVALID` / `CHECKIN_CLOSED`                 |
+| `GET /events/:slug/participants`           | public | counts + 24 most recent people                           |
+| `GET /users/:id`                           | public | profile without email; published events only             |
 
 ## Demo script (2 minutes)
 

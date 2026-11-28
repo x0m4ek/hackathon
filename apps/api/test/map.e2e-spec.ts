@@ -10,6 +10,9 @@ import { adminToken, createEvent, createRoom } from './helpers';
 const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
+// Smallest valid GLB header: magic "glTF", version 2, total length 12.
+const GLB_HEADER = Buffer.from([0x67, 0x6c, 0x54, 0x46, 2, 0, 0, 0, 12, 0, 0, 0]).toString('base64');
+
 describe('venue map', () => {
   let app: NestFastifyApplication;
   let token: string;
@@ -58,6 +61,60 @@ describe('venue map', () => {
       .send({ mime: 'image/png', data })
       .expect(400);
     expect(res.body.error.code).toBe('IMAGE_TOO_LARGE');
+  });
+
+  it('stores an uploaded GLB model', async () => {
+    const res = await http()
+      .post('/admin/assets')
+      .set(auth())
+      .send({ mime: 'model/gltf-binary', data: GLB_HEADER })
+      .expect(201);
+    const model = await http().get(res.body.url).buffer(true).expect(200);
+    expect(model.headers['content-type']).toBe('model/gltf-binary');
+  });
+
+  it('rejects a GLB upload that is not a GLB file', async () => {
+    const res = await http()
+      .post('/admin/assets')
+      .set(auth())
+      .send({ mime: 'model/gltf-binary', data: PNG_1PX })
+      .expect(400);
+    expect(res.body.error.code).toBe('UNSUPPORTED_MODEL');
+  });
+
+  it('rejects models larger than 25 MB', async () => {
+    const bytes = Buffer.alloc(26 * 1024 * 1024);
+    Buffer.from(GLB_HEADER, 'base64').copy(bytes);
+    const res = await http()
+      .post('/admin/assets')
+      .set(auth())
+      .send({ mime: 'model/gltf-binary', data: bytes.toString('base64') })
+      .expect(400);
+    expect(res.body.error.code).toBe('MODEL_TOO_LARGE');
+  });
+
+  it('sets and clears a 3D model on a floor', async () => {
+    const event = await createEvent(app, token);
+    const floor = await http()
+      .post(`/admin/events/${event.id}/floors`)
+      .set(auth())
+      .send({ name: { en: 'Ground floor' } })
+      .expect(201);
+    expect(floor.body.modelUrl).toBeNull();
+    await http()
+      .patch(`/admin/events/${event.id}/floors/${floor.body.id}`)
+      .set(auth())
+      .send({ modelUrl: '/models/ground.glb' })
+      .expect(200);
+    let pub = (await http().get('/events/tech-forward-2027').expect(200)).body;
+    expect(pub.floors[0].modelUrl).toBe('/models/ground.glb');
+    await http()
+      .patch(`/admin/events/${event.id}/floors/${floor.body.id}`)
+      .set(auth())
+      .send({ modelUrl: null })
+      .expect(200);
+    pub = (await http().get('/events/tech-forward-2027').expect(200)).body;
+    expect(pub.floors[0].modelUrl).toBeNull();
   });
 
   it('places a room on a floor', async () => {
@@ -116,6 +173,7 @@ describe('venue map', () => {
           name: { en: 'Ground floor' },
           level: 0,
           planUrl: '/maps/ground.png',
+          modelUrl: '/models/ground.glb',
           aspect: 1.6,
         },
       ],

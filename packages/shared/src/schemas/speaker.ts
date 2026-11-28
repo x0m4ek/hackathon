@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { OptionalLocalizedTextSchema } from '../i18n.js';
-import { IdSchema, partialUpdate } from './common.js';
+import { IdSchema, OptionalImageUrlSchema, partialUpdate } from './common.js';
 
 export const SpeakerSchema = z.object({
   id: IdSchema,
@@ -23,10 +23,7 @@ export const CreateSpeakerInput = z.object({
     .nullish()
     .transform((v) => v || null),
   bio: OptionalLocalizedTextSchema,
-  photoUrl: z
-    .url()
-    .nullish()
-    .transform((v) => v || null),
+  photoUrl: OptionalImageUrlSchema,
 });
 export type CreateSpeakerInput = z.infer<typeof CreateSpeakerInput>;
 export const UpdateSpeakerInput = partialUpdate(CreateSpeakerInput);

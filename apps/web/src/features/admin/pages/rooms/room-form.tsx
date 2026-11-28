@@ -9,7 +9,8 @@ import {
 } from '@eventloop/shared';
 import { useState } from 'react';
 import { LocalizedField, emptyText } from '../../localized-field';
-import { Button, ErrorNote, Field, SelectInput, TextInput } from '../../ui/primitives';
+import { Button, ErrorNote, Field, TextInput } from '../../ui/primitives';
+import { Select } from '../../ui/select';
 
 export const ZONE_LABELS: Record<ZoneKind, string> = {
   stage: 'Stage',
@@ -53,28 +54,37 @@ export function RoomForm({
         });
       }}
     >
-      <LocalizedField label="Name" required value={name} onChange={setName} />
-      <Field label="Kind of place" hint="Sets its color and icon on the venue map">
+      <LocalizedField
+        label="Name"
+        tip="Room name as attendees see it in the agenda and on the map."
+        required
+        value={name}
+        onChange={setName}
+      />
+      <Field
+        label="Kind of place"
+        tip="Sets the color and icon of this room on the venue map."
+        hint="Sets its color and icon on the venue map"
+      >
         {(id) => (
-          <SelectInput id={id} value={zone} onChange={(e) => setZone(e.target.value as ZoneKind)}>
-            {ZONE_KINDS.map((kind) => (
-              <option key={kind} value={kind}>
-                {ZONE_LABELS[kind]}
-              </option>
-            ))}
-          </SelectInput>
+          <Select
+            id={id}
+            value={zone}
+            onChange={setZone}
+            options={ZONE_KINDS.map((k) => ({ value: k, label: ZONE_LABELS[k] }))}
+          />
         )}
       </Field>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Field label="Building">
+        <Field label="Building" tip="Building it is in, if the venue has several. Optional.">
           {(id) => (
             <TextInput id={id} value={building} onChange={(e) => setBuilding(e.target.value)} />
           )}
         </Field>
-        <Field label="Floor">
+        <Field label="Floor" tip="Floor label, e.g. “2nd floor”. Optional.">
           {(id) => <TextInput id={id} value={floor} onChange={(e) => setFloor(e.target.value)} />}
         </Field>
-        <Field label="Capacity">
+        <Field label="Capacity" tip="How many people fit. Optional, shown on session pages.">
           {(id) => (
             <TextInput
               id={id}

@@ -44,7 +44,7 @@ export function AccountPage() {
               change.mutate();
             }}
           >
-            <Field label="Current password">
+            <Field label="Current password" tip="Needed to confirm it is you.">
               {(id) => (
                 <TextInput
                   id={id}
@@ -56,7 +56,7 @@ export function AccountPage() {
                 />
               )}
             </Field>
-            <Field label="New password" hint="At least 8 characters">
+            <Field label="New password" tip="At least 8 characters." hint="At least 8 characters">
               {(id) => (
                 <TextInput
                   id={id}

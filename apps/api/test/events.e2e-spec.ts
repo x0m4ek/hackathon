@@ -33,6 +33,79 @@ describe('events', () => {
     expect(res.body).toMatchObject({ rooms: [], speakers: [], sessions: [], announcements: [] });
   });
 
+  it('lists events publicly without a token', async () => {
+    await createEvent(app, token);
+    const res = await http().get('/events').expect(200);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0]).toMatchObject({ slug: 'tech-forward-2027' });
+  });
+
+  it('leaves unpublished events out of the directory but serves them by slug', async () => {
+    await createEvent(app, token);
+    await createEvent(app, token, { slug: 'draft-event', published: false });
+    const res = await http().get('/events').expect(200);
+    expect(res.body.map((e: { slug: string }) => e.slug)).toEqual(['tech-forward-2027']);
+    await http().get('/events/draft-event').expect(200);
+    const admin = await http().get('/admin/events').set(auth()).expect(200);
+    expect(admin.body).toHaveLength(2);
+  });
+
+  it('stores cover, logo, category and published', async () => {
+    const [hackathon] = (await http().get('/categories').expect(200)).body;
+    const created = await createEvent(app, token);
+    expect(created).toMatchObject({
+      coverUrl: null,
+      logoUrl: null,
+      categoryId: null,
+      published: true,
+    });
+
+    const res = await http()
+      .patch(`/admin/events/${created.id}`)
+      .set(auth())
+      .send({
+        coverUrl: 'https://cdn.example.com/cover.jpg',
+        logoUrl: '/assets/00000000-0000-4000-8000-000000000000',
+        categoryId: hackathon.id,
+        published: false,
+      })
+      .expect(200);
+    expect(res.body).toMatchObject({
+      coverUrl: 'https://cdn.example.com/cover.jpg',
+      logoUrl: '/assets/00000000-0000-4000-8000-000000000000',
+      categoryId: hackathon.id,
+      published: false,
+    });
+    const pub = await http().get('/events/tech-forward-2027').expect(200);
+    expect(pub.body.event).toMatchObject({ categoryId: hackathon.id, published: false });
+
+    const cleared = await http()
+      .patch(`/admin/events/${created.id}`)
+      .set(auth())
+      .send({ coverUrl: '', categoryId: null })
+      .expect(200);
+    expect(cleared.body).toMatchObject({
+      coverUrl: null,
+      categoryId: null,
+      logoUrl: expect.any(String),
+    });
+  });
+
+  it('rejects an unknown category and a non-image URL', async () => {
+    const res = await http()
+      .post('/admin/events')
+      .set(auth())
+      .send(eventInput({ categoryId: '00000000-0000-4000-8000-000000000000' }))
+      .expect(400);
+    expect(res.body.error.code).toBe('UNKNOWN_CATEGORY');
+    const bad = await http()
+      .post('/admin/events')
+      .set(auth())
+      .send(eventInput({ coverUrl: 'javascript:alert(1)' }))
+      .expect(400);
+    expect(bad.body.error.code).toBe('VALIDATION_FAILED');
+  });
+
   it('returns 404 for an unknown slug', async () => {
     const res = await http().get('/events/nope').expect(404);
     expect(res.body.error.code).toBe('EVENT_NOT_FOUND');

@@ -22,6 +22,7 @@ function session(
     startsAt: `${day}T${start}:00.000Z`,
     endsAt: `${day}T${end}:00.000Z`,
     speakerIds: [],
+    coverUrl: null,
     updatedAt: `${day}T00:00:00.000Z`,
   };
 }

@@ -3,11 +3,12 @@
 import {
   type Floor,
   type LocalizedText,
+  MAX_MODEL_BYTES,
+  MODEL_MIME,
   type MapArea,
   type Room,
   type UploadAssetResult,
   ZONE_KINDS,
-  type ZoneKind,
 } from '@eventloop/shared';
 import { Box, ImageUp, Layers, MapPinOff, Plus, Trash2 } from 'lucide-react';
 import dynamic from 'next/dynamic';
@@ -21,14 +22,15 @@ import { useAdminEvent } from '../../shell/admin-event-context';
 import { useConfirm } from '../../ui/confirm';
 import { EmptyState } from '../../ui/empty-state';
 import { PageHeader } from '../../ui/page-header';
-import { Button, Card, ErrorNote, Field, SelectInput, TextInput } from '../../ui/primitives';
+import { Button, Card, ErrorNote, Field, TextInput } from '../../ui/primitives';
+import { Select } from '../../ui/select';
 import { SidePanel } from '../../ui/side-panel';
 import { useToast } from '../../ui/toast';
 import { useAdminApi } from '../../use-admin-api';
 import { useEventAction } from '../../use-event-action';
 import { ZONE_LABELS } from '../rooms/room-form';
 import { PlanCanvas } from './plan-canvas';
-import { readPlanImage } from './upload';
+import { readImage } from '../../read-image';
 
 const VenueScene = dynamic(() => import('../../../map/venue-scene'), { ssr: false });
 const noopSubscribe = () => () => {};
@@ -109,6 +111,7 @@ export function MapEditor() {
                   ))}
                 </div>
                 <div className="flex items-center gap-1">
+                  <FloorModelButton floor={floor} />
                   <div
                     className="flex rounded-full border-[1.5px] border-line bg-card p-0.5"
                     role="group"
@@ -220,24 +223,17 @@ export function MapEditor() {
               {selected && (
                 <Card title={localize(selected.name)}>
                   <div className="space-y-4">
-                    <Field label="Kind of place">
+                    <Field
+                      label="Kind of place"
+                      tip="Sets the color and icon of this place on the venue map."
+                    >
                       {(id) => (
-                        <SelectInput
+                        <Select
                           id={id}
                           value={selected.zone}
-                          onChange={(e) =>
-                            patchRoom.mutate({
-                              id: selected.id,
-                              body: { zone: e.target.value as ZoneKind },
-                            })
-                          }
-                        >
-                          {ZONE_KINDS.map((k) => (
-                            <option key={k} value={k}>
-                              {ZONE_LABELS[k]}
-                            </option>
-                          ))}
-                        </SelectInput>
+                          onChange={(zone) => patchRoom.mutate({ id: selected.id, body: { zone } })}
+                          options={ZONE_KINDS.map((k) => ({ value: k, label: ZONE_LABELS[k] }))}
+                        />
                       )}
                     </Field>
                     {selected.area && (
@@ -301,7 +297,7 @@ function FloorForm({
       let planUrl: string | null = null;
       let aspect = 1.5;
       if (file) {
-        const image = await readPlanImage(file);
+        const image = await readImage(file);
         aspect = image.aspect;
         planUrl = (
           await adminApi<UploadAssetResult>('/admin/assets', {
@@ -331,8 +327,18 @@ function FloorForm({
         void save();
       }}
     >
-      <LocalizedField label="Name" required value={name} onChange={setName} />
-      <Field label="Level" hint="0 = ground floor, 1 = first floor, -1 = basement">
+      <LocalizedField
+        label="Name"
+        tip="Floor name, e.g. “Ground floor”."
+        required
+        value={name}
+        onChange={setName}
+      />
+      <Field
+        label="Level"
+        tip="Order of floors: 0 is ground, 1 is first, -1 is basement."
+        hint="0 = ground floor, 1 = first floor, -1 = basement"
+      >
         {(id) => (
           <TextInput
             id={id}
@@ -372,5 +378,69 @@ function FloorForm({
         <Box className="size-4" aria-hidden /> Add floor
       </Button>
     </form>
+  );
+}
+
+/** Upload, replace or remove the floor's GLB model; nodes named after room keys become clickable rooms. */
+function FloorModelButton({ floor }: { floor: Floor }) {
+  const { event } = useAdminEvent();
+  const adminApi = useAdminApi();
+  const setModel = useEventAction(
+    event.slug,
+    async (file: File | null) => {
+      let modelUrl: string | null = null;
+      if (file) {
+        if (file.size > MAX_MODEL_BYTES) throw new Error('The model must be 25 MB or smaller');
+        const data = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '');
+          reader.onerror = () => reject(new Error('Could not read the file'));
+          reader.readAsDataURL(file);
+        });
+        modelUrl = (
+          await adminApi<UploadAssetResult>('/admin/assets', {
+            method: 'POST',
+            body: { mime: MODEL_MIME, data },
+          })
+        ).url;
+      }
+      return adminApi(`/admin/events/${event.id}/floors/${floor.id}`, {
+        method: 'PATCH',
+        body: { modelUrl },
+      });
+    },
+    (file) => (file ? '3D model uploaded — name its parts after room keys' : '3D model removed'),
+  );
+
+  return (
+    <>
+      <label
+        className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-line px-3 text-xs font-medium text-ink-2 transition-colors hover:bg-surface hover:text-ink focus-within:outline-2 focus-within:outline-accent ${setModel.isPending ? 'pointer-events-none opacity-60' : ''}`}
+        title="GLB model of this floor. Name nodes after room keys (e.g. catering) to make them clickable."
+      >
+        <Box className="size-3.5" aria-hidden />
+        {setModel.isPending
+          ? 'Uploading…'
+          : floor.modelUrl
+            ? 'Replace 3D model'
+            : 'Upload 3D model'}
+        <input
+          type="file"
+          accept=".glb,model/gltf-binary"
+          className="sr-only"
+          disabled={setModel.isPending}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (file) setModel.mutate(file);
+          }}
+        />
+      </label>
+      {floor.modelUrl && (
+        <Button size="sm" variant="ghost" onClick={() => setModel.mutate(null)}>
+          Remove model
+        </Button>
+      )}
+    </>
   );
 }

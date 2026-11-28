@@ -9,6 +9,7 @@ const floor = (id: string, level: number, aspect: number): Floor => ({
   name: { en: id, sk: '' },
   level,
   planUrl: null,
+  modelUrl: null,
   aspect,
 });
 const room = (id: string, extra: Partial<Room>): Room => ({

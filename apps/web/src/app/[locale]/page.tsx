@@ -1,9 +1,8 @@
 import { ArrowRight, Footprints, Radio } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Suspense } from 'react';
-import { Logo, LogoMark } from '@/components/logo';
+import { LogoMark } from '@/components/logo';
+import { SiteHeader } from '@/components/site-header';
 import { buttonClass } from '@/components/ui';
-import { LocaleSwitch } from '@/features/event/locale-switch';
 import { Link } from '@/i18n/navigation';
 import { DEMO_EVENT_SLUG } from '@/lib/config';
 import { type Photo, photoUrl } from '@/lib/session-photo';
@@ -28,7 +27,7 @@ const CARDS: { photo: Photo; label: string; className: string }[] = [
   {
     photo: 'arcade',
     label: 'Gaming room',
-    className: 'top-[6%] right-[8%] h-40 w-56 [--tilt:5deg]',
+    className: 'top-[13%] right-[8%] h-40 w-56 [--tilt:5deg]',
   },
   {
     photo: 'pitch',
@@ -49,17 +48,7 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
 
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden">
-      <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 lg:px-8">
-        <Logo size={30} />
-        <div className="flex items-center gap-2">
-          <Link href="/admin" className={`max-sm:hidden ${buttonClass('ghost', 'sm')}`}>
-            {t('organizers')}
-          </Link>
-          <Suspense>
-            <LocaleSwitch />
-          </Suspense>
-        </div>
-      </header>
+      <SiteHeader />
 
       {/* Desktop: photo cards float around the headline. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 hidden lg:block">
@@ -109,11 +98,11 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
         </h1>
         <p className="mt-6 max-w-xl text-lead font-medium text-ink-3">{t('lead')}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href={`/e/${DEMO_EVENT_SLUG}`} className={buttonClass('primary', 'lg')}>
-            {t('openDemo')} <ArrowRight className="size-4" aria-hidden />
+          <Link href="/events" className={buttonClass('primary', 'lg')}>
+            {t('browseEvents')} <ArrowRight className="size-4" aria-hidden />
           </Link>
-          <Link href="/admin" className={buttonClass('secondary', 'lg')}>
-            {t('organizers')}
+          <Link href={`/e/${DEMO_EVENT_SLUG}`} className={buttonClass('secondary', 'lg')}>
+            {t('openDemo')}
           </Link>
         </div>
         <p className="mt-6 font-mono text-xs font-bold tracking-[0.06em] text-ink-3 uppercase">

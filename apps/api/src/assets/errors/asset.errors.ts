@@ -12,6 +12,18 @@ export class ImageTooLargeError extends DomainError {
   }
 }
 
+export class UnsupportedModelError extends DomainError {
+  constructor() {
+    super('UNSUPPORTED_MODEL', 'Upload a binary glTF (.glb) model', 400);
+  }
+}
+
+export class ModelTooLargeError extends DomainError {
+  constructor() {
+    super('MODEL_TOO_LARGE', 'The model must be 25 MB or smaller', 400);
+  }
+}
+
 export class AssetNotFoundError extends NotFoundError {
   constructor() {
     super('ASSET_NOT_FOUND', 'File not found');

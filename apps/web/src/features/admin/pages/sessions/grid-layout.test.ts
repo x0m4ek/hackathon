@@ -35,6 +35,7 @@ const session = (
   startsAt: new Date(`${day}T${start}:00+02:00`).toISOString(),
   endsAt: new Date(`${day}T${end}:00+02:00`).toISOString(),
   speakerIds: [],
+  coverUrl: null,
   updatedAt: '2027-01-01T00:00:00.000Z',
 });
 const rooms = [room('A'), room('B')];

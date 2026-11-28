@@ -1,4 +1,4 @@
-import { pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
+import { index, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
 import { id, tstz } from './columns';
 import { events } from './events';
 import { sessions } from './sessions';
@@ -21,8 +21,9 @@ export const scheduleItems = pgTable(
     sessionId: uuid()
       .notNull()
       .references(() => sessions.id, { onDelete: 'cascade' }),
+    createdAt: tstz().notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.attendeeId, t.sessionId] })],
+  (t) => [primaryKey({ columns: [t.attendeeId, t.sessionId] }), index().on(t.createdAt)],
 );
 
 export type AttendeeRow = typeof attendees.$inferSelect;

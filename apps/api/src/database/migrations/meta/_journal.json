@@ -22,6 +22,34 @@
       "when": 1795874394942,
       "tag": "0002_workable_blue_marvel",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795880743096,
+      "tag": "0003_fair_gorilla_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795886777244,
+      "tag": "0004_quick_stryfe",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795887549531,
+      "tag": "0005_calm_kate_bishop",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795887596092,
+      "tag": "0006_superb_tarantula",
+      "breakpoints": true
     }
   ]
 }

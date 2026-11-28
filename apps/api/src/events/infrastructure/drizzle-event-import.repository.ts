@@ -1,10 +1,13 @@
-import type { EventConfig } from '@eventloop/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, notInArray } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { DB, type Database } from '../../database';
 import { events, floors, rooms, sessionSpeakers, sessions, speakers } from '../../database/schema';
-import type { EventImportRepository, ImportResult } from '../ports/event-import.repository';
+import type {
+  EventImportRepository,
+  ImportResult,
+  ResolvedEventConfig,
+} from '../ports/event-import.repository';
 
 type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
 type KeyedTable = PgTable & { id: PgColumn; key: PgColumn; eventId: PgColumn };
@@ -13,7 +16,7 @@ type KeyedTable = PgTable & { id: PgColumn; key: PgColumn; eventId: PgColumn };
 export class DrizzleEventImportRepository implements EventImportRepository {
   constructor(@Inject(DB) private readonly db: Database) {}
 
-  importConfig(config: EventConfig): Promise<ImportResult> {
+  importConfig(config: ResolvedEventConfig): Promise<ImportResult> {
     return this.db.transaction(async (tx) => {
       const counts = { created: 0, updated: 0, deleted: 0 };
       const track = (existed: boolean) => (existed ? counts.updated++ : counts.created++);

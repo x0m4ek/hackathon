@@ -38,6 +38,7 @@ const session: Session = {
   startsAt: '2027-05-12T11:00:00.000Z',
   endsAt: '2027-05-12T12:00:00.000Z',
   speakerIds: ['s1'],
+  coverUrl: null,
   updatedAt: '2027-05-12T00:00:00.000Z',
 };
 const rooms = new Map([room, g031].map((r) => [r.id, r]));

@@ -40,7 +40,10 @@ export function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Name, dates, venue and languages of this event." />
+      <PageHeader
+        title="Settings"
+        description="Name, dates, venue, look and visibility of this event."
+      />
       <div className="space-y-6">
         <Card title="Event details">
           <EventForm

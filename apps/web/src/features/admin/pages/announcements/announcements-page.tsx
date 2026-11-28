@@ -48,6 +48,7 @@ export function AnnouncementsPage() {
           >
             <LocalizedField
               label="Message"
+              tip="Pushed to every attendee's screen right away and kept in the announcements list."
               multiline
               required
               value={message}

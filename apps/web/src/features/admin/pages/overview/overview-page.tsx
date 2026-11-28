@@ -1,119 +1,236 @@
 'use client';
 
 import type { Locale } from '@eventloop/shared';
-import { CalendarDays, Megaphone, Radio, Star, Users } from 'lucide-react';
+import { ExternalLink, MapPin, Megaphone, QrCode, Radio } from 'lucide-react';
 import { useLocale } from 'next-intl';
+import { buttonClass } from '@/components/ui';
 import { useLocalize } from '@/i18n/use-localize';
 import { Link } from '@/i18n/navigation';
-import { formatDay, formatTime, minutesLeft, formatDuration } from '@/lib/format';
+import { dayKey, formatDay, formatDuration, formatRange, formatTime } from '@/lib/format';
 import { useAdminEvent } from '../../shell/admin-event-context';
-import { PageHeader } from '../../ui/page-header';
 import { Card } from '../../ui/primitives';
-import { StatTile } from '../../ui/stat-tile';
 import { useEventStats } from '../../use-event-stats';
+import { Kpi, useDashboard } from '../dashboard/dashboard-page';
+import { TrendChart } from '../dashboard/trend-chart';
+import { BarList, CapacityWatch, EngagementRing, Sparkline } from '../dashboard/widgets';
+import { useCheckIn } from '../share/share-page';
+import { eventPhase } from './event-phase';
+import { ProgramTimeline } from './program-timeline';
 
+const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const ALL_TIME = { preset: 'all' } as const;
+
+/** The event's command center: where it stands in time, who's here, what's on, what needs attention. */
 export function OverviewPage() {
   const { event, data, now } = useAdminEvent();
   const localize = useLocalize();
   const locale = useLocale() as Locale;
   const stats = useEventStats(event.id);
-  const t = now.getTime();
-  const active = data.sessions.filter((s) => s.status !== 'cancelled');
-  const cancelled = data.sessions.length - active.length;
-  const totalStars = stats.data?.stars.reduce((sum, s) => sum + s.count, 0) ?? null;
+  const checkIn = useCheckIn(event.id);
+  const insights = useDashboard(ALL_TIME, event.id);
+  const d = insights.data;
+  const phase = eventPhase(event.startsAt, event.endsAt, now);
   const sessionsById = new Map(data.sessions.map((s) => [s.id, s]));
-  const topStarred = (stats.data?.stars ?? []).slice(0, 5);
-  const maxStars = topStarred[0]?.count ?? 1;
-
-  const roomStatus = data.rooms.map((room) => {
-    const inRoom = active.filter((s) => s.roomId === room.id);
-    const running = inRoom.find((s) => Date.parse(s.startsAt) <= t && t < Date.parse(s.endsAt));
-    const next = inRoom
-      .filter((s) => Date.parse(s.startsAt) > t)
-      .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
-    return { room, running, next };
-  });
+  const going = checkIn.data?.going;
+  const attended = checkIn.data?.attended;
 
   return (
-    <>
-      <PageHeader
-        title={localize(event.name)}
-        description={
-          <>
-            <span className="first-letter:uppercase">
-              {formatDay(event.startsAt, event.timezone, locale)}
-            </span>{' '}
-            · {event.venueName}
-          </>
-        }
-      />
+    <div className="space-y-5">
+      <section className="overflow-hidden rounded-xl border-[1.5px] border-line bg-card">
+        <div className="flex flex-wrap items-start justify-between gap-5 p-6 sm:p-7">
+          <div className="min-w-0">
+            <PhasePill phase={phase.phase} minutes={phase.minutes} />
+            <h1 className="mt-3 text-[34px] leading-[1.05] font-extrabold tracking-[-0.035em] [overflow-wrap:anywhere]">
+              {localize(event.name)}
+            </h1>
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-2">
+              <span className="first-letter:uppercase">
+                {formatDay(event.startsAt, event.timezone, locale)} ·{' '}
+                {formatRange(event.startsAt, event.endsAt, event.timezone, locale)}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="size-3.5" aria-hidden /> {event.venueName}
+              </span>
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/admin/e/${event.id}/live`} className={buttonClass('primary', 'md')}>
+              <Radio className="size-4" aria-hidden /> Live control
+            </Link>
+            <Link
+              href={`/admin/e/${event.id}/announcements`}
+              className={buttonClass('secondary', 'md')}
+            >
+              <Megaphone className="size-4" aria-hidden /> Announce
+            </Link>
+            <Link href={`/admin/e/${event.id}/share`} className={buttonClass('secondary', 'md')}>
+              <QrCode className="size-4" aria-hidden /> QR
+            </Link>
+            <a
+              href={`/${locale}/e/${event.slug}`}
+              target="_blank"
+              rel="noreferrer"
+              className={buttonClass('ghost', 'md')}
+            >
+              Attendee view <ExternalLink className="size-3.5" aria-hidden />
+            </a>
+          </div>
+        </div>
+        <div className="border-t border-line bg-surface/60 px-6 py-4 sm:px-7">
+          <div className="mb-2 flex justify-between font-mono text-xs text-ink-3 tabular-nums">
+            <span>{formatTime(event.startsAt, event.timezone, locale)}</span>
+            <span className="font-bold text-ink">
+              {phase.phase === 'live'
+                ? `${Math.round(phase.progress * 100)}% done · ${formatDuration(phase.minutes)} left`
+                : phase.phase === 'upcoming'
+                  ? `starts in ${formatDuration(phase.minutes)}`
+                  : 'finished'}
+            </span>
+            <span>
+              {dayKey(event.endsAt, event.timezone) !== dayKey(event.startsAt, event.timezone) &&
+                `${new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: event.timezone }).format(new Date(event.endsAt))} `}
+              {formatTime(event.endsAt, event.timezone, locale)}
+            </span>
+          </div>
+          <div className="relative h-2.5 rounded-full bg-surface-2">
+            <div
+              className="h-full rounded-full bg-accent transition-[width] duration-700"
+              style={{ width: `${phase.progress * 100}%` }}
+            />
+            {phase.phase === 'live' && (
+              <span
+                className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-card bg-accent-ink shadow"
+                style={{ left: `${phase.progress * 100}%` }}
+                aria-hidden
+              />
+            )}
+          </div>
+        </div>
+      </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi
           label="Attendees"
-          icon={Users}
-          value={stats.data?.attendees ?? null}
-          hint="Devices that opened the event"
+          value={stats.data?.attendees}
+          chart={
+            d && (
+              <Sparkline values={d.series.map((p) => p.attendees)} color="var(--color-chart-1)" />
+            )
+          }
         />
-        <StatTile
+        <Kpi
+          label="Sessions saved"
+          value={d?.totals.stars}
+          chart={
+            d && <Sparkline values={d.series.map((p) => p.stars)} color="var(--color-chart-2)" />
+          }
+        />
+        <Kpi
           label="Online now"
-          icon={Radio}
-          value={stats.data?.online ?? null}
-          hint="Live connections right now"
+          value={stats.data?.online}
+          live
+          note={
+            d
+              ? `${d.engagement.withSaves} of ${d.engagement.attendees} planned their day`
+              : undefined
+          }
         />
-        <StatTile
-          label="Sessions"
-          icon={CalendarDays}
-          value={active.length}
-          hint={cancelled ? `${cancelled} cancelled` : 'None cancelled'}
-        />
-        <StatTile
-          label="Saved to schedules"
-          icon={Star}
-          value={totalStars}
-          hint="Stars across all sessions"
+        <Kpi
+          label="Checked in"
+          value={checkIn.isError ? '—' : attended}
+          note={
+            going === undefined
+              ? checkIn.isError
+                ? 'Check-in unavailable'
+                : undefined
+              : going
+                ? `${going} said “I’m going” · ${Math.round(((attended ?? 0) / going) * 100)}% showed up`
+                : 'Nobody said “I’m going” yet'
+          }
         />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <Card
+        title="Program"
+        actions={
+          <Link
+            href={`/admin/e/${event.id}/sessions`}
+            className="text-sm font-bold text-ink-2 underline-offset-4 hover:text-ink hover:underline"
+          >
+            Edit sessions
+          </Link>
+        }
+      >
+        <ProgramTimeline
+          eventId={event.id}
+          startsAt={event.startsAt}
+          endsAt={event.endsAt}
+          timeZone={event.timezone}
+          rooms={data.rooms}
+          sessions={data.sessions}
+          now={now}
+        />
+      </Card>
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Card title="Activity">
+          {d ? <TrendChart series={d.series} bucket={d.range.bucket} tz={TZ} /> : <Skeleton />}
+        </Card>
+        <Card title="Who plans their day">
+          {d ? <EngagementRing engagement={d.engagement} stars={d.totals.stars} /> : <Skeleton />}
+        </Card>
+      </div>
+
+      <div className="grid items-start gap-5 xl:grid-cols-3">
+        <Card title="Capacity watch">{d ? <CapacityWatch rows={d.capacity} /> : <Skeleton />}</Card>
+        <Card title="Most saved sessions">
+          {stats.data ? (
+            <BarList
+              empty="No saves yet. They appear as attendees build their schedule."
+              unit="saves"
+              rows={stats.data.stars.slice(0, 6).map(({ sessionId, count }) => ({
+                key: sessionId,
+                label: localize(sessionsById.get(sessionId)?.title ?? { en: '—', sk: '' }),
+                value: count,
+              }))}
+            />
+          ) : (
+            <Skeleton />
+          )}
+        </Card>
         <Card
-          title="Rooms right now"
+          title="Announcements"
           actions={
-            <span className="text-xs text-ink-3 tabular-nums">
-              {formatTime(now.toISOString(), event.timezone, locale)}
-            </span>
+            <Link
+              href={`/admin/e/${event.id}/announcements`}
+              className="text-sm font-bold text-ink-2 underline-offset-4 hover:text-ink hover:underline"
+            >
+              Send
+            </Link>
           }
         >
-          {roomStatus.length === 0 ? (
-            <p className="text-sm text-ink-2">No rooms yet.</p>
+          {data.announcements.length === 0 ? (
+            <div className="flex flex-col items-center gap-3 py-6 text-center">
+              <span className="grid size-11 place-items-center rounded-full bg-surface text-ink-3">
+                <Megaphone className="size-5" aria-hidden />
+              </span>
+              <p className="text-sm text-ink-3">
+                Nothing sent yet. Attendees see announcements live.
+              </p>
+            </div>
           ) : (
-            <ul className="divide-y divide-line">
-              {roomStatus.map(({ room, running, next }) => (
-                <li key={room.id} className="flex items-start gap-3 py-3">
+            <ul className="space-y-3">
+              {data.announcements.slice(0, 4).map((a) => (
+                <li key={a.id} className="flex gap-3 text-sm">
                   <span
-                    className={`mt-1.5 size-2.5 shrink-0 rounded-full ${running ? 'bg-ok' : 'bg-line'}`}
+                    className={`mt-1.5 size-2 shrink-0 rounded-full ${a.level === 'warning' ? 'bg-warn' : 'bg-accent-ink'}`}
                     aria-hidden
                   />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="truncate text-sm font-medium">{localize(room.name)}</span>
-                      {running && (
-                        <span className="shrink-0 text-xs text-ink-3 tabular-nums">
-                          {formatDuration(minutesLeft(running.endsAt, now))} left
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-0.5 truncate text-sm">
-                      {running ? (
-                        <span className="text-ink-2">{localize(running.title)}</span>
-                      ) : next ? (
-                        <span className="text-ink-3">
-                          Free · next {localize(next.title)} at{' '}
-                          {formatTime(next.startsAt, event.timezone, locale)}
-                        </span>
-                      ) : (
-                        <span className="text-ink-3">Free for the rest of the event</span>
-                      )}
+                  <div className="min-w-0">
+                    <p className="text-ink">{localize(a.message)}</p>
+                    <p className="font-mono text-xs text-ink-3">
+                      {formatTime(a.createdAt, event.timezone, locale)}
+                      {a.level === 'warning' && ' · warning'}
                     </p>
                   </div>
                 </li>
@@ -121,68 +238,29 @@ export function OverviewPage() {
             </ul>
           )}
         </Card>
-
-        <div className="space-y-6">
-          <Card title="Most saved sessions">
-            {topStarred.length === 0 ? (
-              <p className="text-sm text-ink-2">
-                No stars yet. They appear as attendees save sessions to their schedule.
-              </p>
-            ) : (
-              <ol className="space-y-3">
-                {topStarred.map(({ sessionId, count }) => {
-                  const s = sessionsById.get(sessionId);
-                  return (
-                    <li key={sessionId} className="text-sm">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <span className="truncate">{s ? localize(s.title) : '—'}</span>
-                        <span className="shrink-0 text-ink-3 tabular-nums">{count}</span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 rounded-full bg-surface">
-                        <div
-                          className="h-full rounded-full bg-accent"
-                          style={{ width: `${(count / maxStars) * 100}%` }}
-                        />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-          </Card>
-
-          <Card
-            title="Latest announcements"
-            actions={
-              <Link
-                href={`/admin/e/${event.id}/announcements`}
-                className="text-xs font-medium text-ink-2 hover:text-ink"
-              >
-                Manage
-              </Link>
-            }
-          >
-            {data.announcements.length === 0 ? (
-              <p className="flex items-center gap-2 text-sm text-ink-2">
-                <Megaphone className="size-4" aria-hidden /> Nothing sent yet.
-              </p>
-            ) : (
-              <ul className="space-y-2 text-sm">
-                {data.announcements.slice(0, 3).map((a) => (
-                  <li key={a.id} className="text-ink-2">
-                    {a.level === 'warning' && (
-                      <span className="mr-1.5 rounded-full bg-warn-soft px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-warn">
-                        Warning
-                      </span>
-                    )}
-                    {localize(a.message)}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        </div>
       </div>
-    </>
+    </div>
   );
+}
+
+function PhasePill({ phase, minutes }: { phase: 'upcoming' | 'live' | 'ended'; minutes: number }) {
+  if (phase === 'live')
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-lime px-2.5 py-1 font-mono text-[11px] font-bold tracking-[0.06em] text-on-lime uppercase">
+        <span className="relative flex size-2" aria-hidden>
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-on-lime opacity-40" />
+          <span className="relative inline-flex size-2 rounded-full bg-on-lime" />
+        </span>
+        Live now
+      </span>
+    );
+  return (
+    <span className="inline-flex rounded-full bg-surface px-2.5 py-1 font-mono text-[11px] font-bold tracking-[0.06em] text-ink-2 uppercase">
+      {phase === 'upcoming' ? `In ${formatDuration(minutes)}` : 'Finished'}
+    </span>
+  );
+}
+
+function Skeleton() {
+  return <div className="h-60 animate-pulse rounded-md bg-surface" aria-label="Loading" />;
 }

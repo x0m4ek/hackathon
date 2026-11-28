@@ -3,7 +3,7 @@
 import type { Floor, MapArea, Room } from '@eventloop/shared';
 import { useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLocalize } from '@/i18n/use-localize';
-import { resolvePlanUrl } from '../../../map/plan-url';
+import { imageSrc } from '@/lib/image-url';
 import { type Handle, type Pt, moveRect, rectFromDrag, resizeRect } from './rect-math';
 
 type Drag =
@@ -90,7 +90,7 @@ export function PlanCanvas({
       {floor.planUrl && (
         // eslint-disable-next-line @next/next/no-img-element -- plans may be served by the API host
         <img
-          src={resolvePlanUrl(floor.planUrl)}
+          src={imageSrc(floor.planUrl)}
           alt=""
           draggable={false}
           className="pointer-events-none absolute inset-0 size-full object-fill"

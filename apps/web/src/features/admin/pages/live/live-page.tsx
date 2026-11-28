@@ -10,6 +10,7 @@ import {
 import { Ban, Clock, MoveRight, RotateCcw, Send, TimerReset } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { useState } from 'react';
+import { buttonClass } from '@/components/ui';
 import { useLocalize } from '@/i18n/use-localize';
 import {
   formatDay,
@@ -23,7 +24,9 @@ import { fromZonedInput, toZonedInput } from '@/lib/zoned-time';
 import { LocalizedField, emptyText } from '../../localized-field';
 import { useAdminEvent } from '../../shell/admin-event-context';
 import { PageHeader } from '../../ui/page-header';
-import { Button, Card, SelectInput, TextInput } from '../../ui/primitives';
+import { Button, Card } from '../../ui/primitives';
+import { Select } from '../../ui/select';
+import { DateTimePicker } from '../../ui/date-time-picker';
 import { useAdminApi } from '../../use-admin-api';
 import { useEventAction } from '../../use-event-action';
 
@@ -114,7 +117,6 @@ function LiveSessionCard({ session, live = false }: { session: Session; live?: b
   const adminApi = useAdminApi();
   const localize = useLocalize();
   const locale = useLocale() as Locale;
-  const [moving, setMoving] = useState(false);
   const url = `/admin/events/${event.id}/sessions/${session.id}`;
   const cancelled = session.status === 'cancelled';
   const room = data.rooms.find((r) => r.id === session.roomId);
@@ -195,34 +197,22 @@ function LiveSessionCard({ session, live = false }: { session: Session; live?: b
             >
               +10 min
             </Button>
-            {moving ? (
-              <SelectInput
-                autoFocus
-                aria-label="Move to room"
-                className="h-8 w-auto! py-0 text-xs"
-                defaultValue=""
-                onBlur={() => setMoving(false)}
-                onChange={(e) => {
-                  if (e.target.value) move.mutate(e.target.value);
-                  setMoving(false);
-                }}
-              >
-                <option value="" disabled>
-                  Move to…
-                </option>
-                {data.rooms
-                  .filter((r) => r.id !== session.roomId)
-                  .map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {localize(r.name)}
-                    </option>
-                  ))}
-              </SelectInput>
-            ) : (
-              <Button size="sm" onClick={() => setMoving(true)} loading={move.isPending}>
-                <MoveRight className="size-3.5" aria-hidden /> Move room
-              </Button>
-            )}
+            <Select
+              aria-label="Move to room"
+              value=""
+              onChange={(roomId) => move.mutate(roomId)}
+              disabled={move.isPending}
+              options={data.rooms
+                .filter((r) => r.id !== session.roomId)
+                .map((r) => ({ value: r.id, label: localize(r.name) }))}
+              triggerClassName={buttonClass('secondary', 'sm')}
+              placeholder={
+                <span className="inline-flex items-center gap-1.5 text-ink">
+                  <MoveRight className="size-3.5" aria-hidden /> Move room
+                </span>
+              }
+              icon={null}
+            />
           </>
         )}
         <Button
@@ -267,7 +257,14 @@ function QuickAnnouncement() {
           send.mutate(undefined, { onSuccess: () => setMessage(emptyText()) });
         }}
       >
-        <LocalizedField label="Message" multiline required value={message} onChange={setMessage} />
+        <LocalizedField
+          label="Message"
+          tip="Sent to every attendee right away as an announcement."
+          multiline
+          required
+          value={message}
+          onChange={setMessage}
+        />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="inline-flex items-center gap-2 text-sm text-ink-2">
             <input
@@ -318,13 +315,12 @@ function DemoClock() {
           setClock.mutate(fromZonedInput(value, event.timezone));
         }}
       >
-        <TextInput
-          type="datetime-local"
+        <DateTimePicker
           aria-label={`Event time (${event.timezone})`}
           className="w-auto"
           required
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={setValue}
         />
         <Button
           type="submit"

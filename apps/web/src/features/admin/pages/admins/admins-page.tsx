@@ -2,7 +2,7 @@
 
 import { type Admin, AdminSchema, type CreateAdminInput } from '@eventloop/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Trash2, UserPlus } from 'lucide-react';
+import { Clock, Mail, Trash2, UserPlus, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { z } from 'zod';
 import { useAdminSession } from '../../shell/use-admin-session';
@@ -11,7 +11,7 @@ import { PageHeader } from '../../ui/page-header';
 import { Button, ErrorNote, Field, TextInput } from '../../ui/primitives';
 import { SidePanel } from '../../ui/side-panel';
 import { Skeleton } from '../../ui/skeleton';
-import { IconButton, Table, Td, Th, Tr } from '../../ui/table';
+import { Avatar, Badge, DataTable, IconButton, MediaCell } from '../../ui/table';
 import { useToast } from '../../ui/toast';
 import { useAdminApi } from '../../use-admin-api';
 
@@ -71,58 +71,74 @@ export function AdminsPage() {
       {admins.isPending ? (
         <Skeleton className="h-48 rounded-md" />
       ) : (
-        <Table label="Admins">
-          <thead>
-            <tr>
-              <Th>Name</Th>
-              <Th>Email</Th>
-              <Th>Last sign-in</Th>
-              <Th>
-                <span className="sr-only">Actions</span>
-              </Th>
-            </tr>
-          </thead>
-          <tbody>
-            {admins.data?.map((admin) => {
-              const isMe = admin.id === me?.id;
-              return (
-                <Tr key={admin.id}>
-                  <Td className="font-medium text-ink">
-                    {admin.name}
-                    {isMe && (
-                      <span className="ml-2 rounded-full bg-surface-2 px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-ink-2">
-                        You
-                      </span>
-                    )}
-                  </Td>
-                  <Td className="text-ink-2">{admin.email}</Td>
-                  <Td className="text-ink-2 tabular-nums">{formatDate(admin.lastLoginAt)}</Td>
-                  <Td>
-                    {!isMe && (
-                      <div className="flex justify-end">
-                        <IconButton
-                          label={`Remove ${admin.name}`}
-                          tone="danger"
-                          onClick={async () => {
-                            const ok = await confirm({
-                              title: `Remove ${admin.name}?`,
-                              body: 'They are signed out immediately.',
-                              confirmLabel: 'Remove admin',
-                              tone: 'danger',
-                            });
-                            if (ok) remove.mutate(admin);
-                          }}
-                        >
-                          <Trash2 className="size-4" aria-hidden />
-                        </IconButton>
-                      </div>
-                    )}
-                  </Td>
-                </Tr>
-              );
-            })}
-          </tbody>
-        </Table>
+        <DataTable
+          label="Admins"
+          rows={admins.data ?? []}
+          rowKey={(a) => a.id}
+          footer={`${admins.data?.length ?? 0} admin${admins.data?.length === 1 ? '' : 's'}`}
+          columns={[
+            {
+              key: 'name',
+              header: 'Name',
+              icon: UserRound,
+              cell: (a) => (
+                <MediaCell
+                  media={<Avatar name={a.name} />}
+                  title={
+                    <>
+                      {a.name}{' '}
+                      {a.id === me?.id && (
+                        <span className="ml-1 align-middle">
+                          <Badge tone="accent">You</Badge>
+                        </span>
+                      )}
+                    </>
+                  }
+                />
+              ),
+            },
+            {
+              key: 'email',
+              header: 'Email',
+              icon: Mail,
+              cell: (a) => (
+                <a href={`mailto:${a.email}`} className="text-ink-2 hover:text-ink hover:underline">
+                  {a.email}
+                </a>
+              ),
+            },
+            {
+              key: 'login',
+              header: 'Last sign-in',
+              icon: Clock,
+              cell: (a) =>
+                a.lastLoginAt ? (
+                  <span className="text-ink-2 tabular-nums">{formatDate(a.lastLoginAt)}</span>
+                ) : (
+                  <Badge tone="muted">Never</Badge>
+                ),
+            },
+          ]}
+          actions={(admin) =>
+            admin.id !== me?.id && (
+              <IconButton
+                label={`Remove ${admin.name}`}
+                tone="danger"
+                onClick={async () => {
+                  const ok = await confirm({
+                    title: `Remove ${admin.name}?`,
+                    body: 'They are signed out immediately.',
+                    confirmLabel: 'Remove admin',
+                    tone: 'danger',
+                  });
+                  if (ok) remove.mutate(admin);
+                }}
+              >
+                <Trash2 className="size-4" aria-hidden />
+              </IconButton>
+            )
+          }
+        />
       )}
       <SidePanel
         open={adding}
@@ -160,12 +176,12 @@ function AdminForm({
         onSubmit({ name, email, password });
       }}
     >
-      <Field label="Name">
+      <Field label="Name" tip="Shown in the admin list and activity.">
         {(id) => (
           <TextInput id={id} required value={name} onChange={(e) => setName(e.target.value)} />
         )}
       </Field>
-      <Field label="Email">
+      <Field label="Email" tip="They sign in with this email.">
         {(id) => (
           <TextInput
             id={id}
@@ -176,7 +192,11 @@ function AdminForm({
           />
         )}
       </Field>
-      <Field label="Password" hint="At least 8 characters">
+      <Field
+        label="Password"
+        tip="Their first password. Share it privately; they can change it later."
+        hint="At least 8 characters"
+      >
         {(id) => (
           <TextInput
             id={id}

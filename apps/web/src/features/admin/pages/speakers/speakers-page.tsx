@@ -1,7 +1,7 @@
 'use client';
 
 import type { CreateSpeakerInput, Speaker } from '@eventloop/shared';
-import { Mic2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Building2, CalendarDays, Mic2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useLocalize } from '@/i18n/use-localize';
 import { useAdminEvent } from '../../shell/admin-event-context';
@@ -10,7 +10,7 @@ import { EmptyState } from '../../ui/empty-state';
 import { PageHeader } from '../../ui/page-header';
 import { Button } from '../../ui/primitives';
 import { SidePanel } from '../../ui/side-panel';
-import { IconButton, Table, Td, Th, Tr } from '../../ui/table';
+import { Avatar, Badge, DataTable, IconButton, MediaCell } from '../../ui/table';
 import { useAdminApi } from '../../use-admin-api';
 import { useEventAction } from '../../use-event-action';
 import { SpeakerForm } from './speaker-form';
@@ -57,75 +57,82 @@ export function SpeakersPage() {
           }
         />
       ) : (
-        <Table label="Speakers">
-          <thead>
-            <tr>
-              <Th>Speaker</Th>
-              <Th>Sessions</Th>
-              <Th>
-                <span className="sr-only">Actions</span>
-              </Th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.speakers.map((speaker) => {
-              const sessions = data.sessions.filter((s) => s.speakerIds.includes(speaker.id));
-              const initials = speaker.name
-                .split(/\s+/)
-                .map((p) => p[0])
-                .slice(0, 2)
-                .join('');
-              return (
-                <Tr key={speaker.id}>
-                  <Td>
-                    <div className="flex items-center gap-3">
-                      <span
-                        className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-medium text-accent-ink"
-                        aria-hidden
-                      >
-                        {initials}
-                      </span>
-                      <div className="min-w-0">
-                        <span className="block font-medium text-ink">{speaker.name}</span>
-                        <span className="block truncate text-xs text-ink-3">
-                          {[localize(speaker.title), speaker.company].filter(Boolean).join(' · ') ||
-                            '—'}
-                        </span>
-                      </div>
-                    </div>
-                  </Td>
-                  <Td className="text-ink-2">
-                    {sessions.length ? sessions.map((s) => localize(s.title)).join(', ') : '—'}
-                  </Td>
-                  <Td>
-                    <div className="flex justify-end gap-0.5">
-                      <IconButton label="Edit" onClick={() => setEditing(speaker)}>
-                        <Pencil className="size-4" aria-hidden />
-                      </IconButton>
-                      <IconButton
-                        label="Delete"
-                        tone="danger"
-                        onClick={async () => {
-                          const ok = await confirm({
-                            title: `Remove ${speaker.name}?`,
-                            body: sessions.length
-                              ? `They will be removed from ${sessions.length} session(s).`
-                              : undefined,
-                            confirmLabel: 'Remove speaker',
-                            tone: 'danger',
-                          });
-                          if (ok) remove.mutate(speaker);
-                        }}
-                      >
-                        <Trash2 className="size-4" aria-hidden />
-                      </IconButton>
-                    </div>
-                  </Td>
-                </Tr>
-              );
-            })}
-          </tbody>
-        </Table>
+        <DataTable
+          label="Speakers"
+          rows={data.speakers}
+          rowKey={(s) => s.id}
+          onRowClick={(s) => setEditing(s)}
+          footer={`${data.speakers.length} speaker${data.speakers.length === 1 ? '' : 's'}`}
+          columns={[
+            {
+              key: 'speaker',
+              header: 'Speaker',
+              icon: Mic2,
+              cell: (s) => (
+                <MediaCell
+                  media={<Avatar name={s.name} photoUrl={s.photoUrl} />}
+                  title={s.name}
+                  subtitle={localize(s.title) || '—'}
+                />
+              ),
+            },
+            {
+              key: 'company',
+              header: 'Company',
+              icon: Building2,
+              cell: (s) =>
+                s.company ? (
+                  <span className="text-ink-2">{s.company}</span>
+                ) : (
+                  <span className="text-ink-3">—</span>
+                ),
+            },
+            {
+              key: 'sessions',
+              header: 'Sessions',
+              icon: CalendarDays,
+              className: 'max-w-80',
+              cell: (s) => {
+                const sessions = data.sessions.filter((x) => x.speakerIds.includes(s.id));
+                return sessions.length ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {sessions.slice(0, 2).map((x) => (
+                      <Badge key={x.id}>{localize(x.title)}</Badge>
+                    ))}
+                    {sessions.length > 2 && <Badge tone="muted">+{sessions.length - 2}</Badge>}
+                  </div>
+                ) : (
+                  <span className="text-ink-3">No sessions</span>
+                );
+              },
+            },
+          ]}
+          actions={(speaker) => {
+            const count = data.sessions.filter((x) => x.speakerIds.includes(speaker.id)).length;
+            return (
+              <>
+                <IconButton label="Edit" onClick={() => setEditing(speaker)}>
+                  <Pencil className="size-4" aria-hidden />
+                </IconButton>
+                <IconButton
+                  label="Delete"
+                  tone="danger"
+                  onClick={async () => {
+                    const ok = await confirm({
+                      title: `Remove ${speaker.name}?`,
+                      body: count ? `They will be removed from ${count} session(s).` : undefined,
+                      confirmLabel: 'Remove speaker',
+                      tone: 'danger',
+                    });
+                    if (ok) remove.mutate(speaker);
+                  }}
+                >
+                  <Trash2 className="size-4" aria-hidden />
+                </IconButton>
+              </>
+            );
+          }}
+        />
       )}
       <SidePanel
         open={editing !== null}

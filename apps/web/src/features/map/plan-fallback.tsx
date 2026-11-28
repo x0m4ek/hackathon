@@ -1,7 +1,7 @@
 'use client';
 
 import type { Floor, Room, ZoneKind } from '@eventloop/shared';
-import { resolvePlanUrl } from './plan-url';
+import { imageSrc } from '@/lib/image-url';
 
 /** 2D plan with zone outlines for browsers without WebGL. Same data and interactions as the 3D view. */
 export function PlanFallback({
@@ -29,7 +29,7 @@ export function PlanFallback({
           {floor.planUrl && (
             // eslint-disable-next-line @next/next/no-img-element -- plan images can come from the API host
             <img
-              src={resolvePlanUrl(floor.planUrl)}
+              src={imageSrc(floor.planUrl)}
               alt=""
               className="absolute inset-0 size-full object-fill"
             />

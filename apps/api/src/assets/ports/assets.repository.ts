@@ -6,7 +6,7 @@ export interface StoredAsset {
   data: Buffer;
 }
 
+/** Reads images kept in Postgres (served at `/assets/:id`), whichever storage takes new uploads. */
 export interface AssetsRepository {
-  create(mime: string, data: Buffer): Promise<{ id: string }>;
   find(id: string): Promise<StoredAsset | null>;
 }

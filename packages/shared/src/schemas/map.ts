@@ -25,6 +25,8 @@ export const FloorSchema = z.object({
   name: LocalizedTextSchema,
   level: z.number().int(),
   planUrl: z.string().nullable(),
+  /** Optional GLB model of the floor; when set the public map renders it instead of plan + blocks. */
+  modelUrl: z.string().nullable(),
   /** Plan image width / height. */
   aspect: z.number().positive(),
 });
@@ -34,6 +36,12 @@ const FloorFields = z.object({
   name: LocalizedTextSchema,
   level: z.number().int().min(-5).max(50).default(0),
   planUrl: z
+    .string()
+    .trim()
+    .min(1)
+    .nullish()
+    .transform((v) => v ?? null),
+  modelUrl: z
     .string()
     .trim()
     .min(1)
@@ -50,6 +58,8 @@ export const FloorConfigSchema = FloorFields.extend({ key: SlugSchema });
 
 export const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+export const MODEL_MIME = 'model/gltf-binary';
+export const MAX_MODEL_BYTES = 25 * 1024 * 1024;
 export const UploadAssetInput = z.object({ mime: z.string(), data: z.string().min(1) });
 export type UploadAssetInput = z.infer<typeof UploadAssetInput>;
 export const UploadAssetResult = z.object({ id: IdSchema, url: z.string() });

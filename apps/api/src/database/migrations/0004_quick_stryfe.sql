@@ -1,0 +1,1 @@
+ALTER TABLE "floors" ADD COLUMN "model_url" text;

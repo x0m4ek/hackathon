@@ -20,7 +20,8 @@
     "db:migrate": "pnpm --filter api db:migrate",
     "db:seed": "pnpm --filter api seed ../../events/tech-forward-2027.json && pnpm --filter api seed ../../events/dt-it-hackathon-2026.json",
     "test:e2e": "pnpm --filter api test:e2e",
-    "postinstall": "pnpm --filter @eventloop/shared build"
+    "postinstall": "pnpm --filter @eventloop/shared build",
+    "db:seed:demo": "pnpm --filter api seed:demo"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

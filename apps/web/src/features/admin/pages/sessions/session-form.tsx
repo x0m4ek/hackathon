@@ -12,7 +12,10 @@ import { useState } from 'react';
 import { useLocalize } from '@/i18n/use-localize';
 import { fromZonedInput, toZonedInput } from '@/lib/zoned-time';
 import { LocalizedField, emptyText } from '../../localized-field';
-import { Button, ErrorNote, Field, SelectInput, TextInput } from '../../ui/primitives';
+import { ImageUpload } from '../../ui/image-upload';
+import { Button, ErrorNote, Field, FieldLabel, TextInput } from '../../ui/primitives';
+import { Select } from '../../ui/select';
+import { DateTimePicker } from '../../ui/date-time-picker';
 
 export function SessionForm({
   data,
@@ -44,6 +47,7 @@ export function SessionForm({
     ),
   );
   const [speakerIds, setSpeakerIds] = useState<string[]>(session?.speakerIds ?? []);
+  const [coverUrl, setCoverUrl] = useState(session?.coverUrl ?? null);
 
   return (
     <form
@@ -59,72 +63,80 @@ export function SessionForm({
           startsAt: fromZonedInput(start, tz),
           endsAt: fromZonedInput(end, tz),
           speakerIds,
+          coverUrl,
         });
       }}
     >
-      <LocalizedField label="Title" required value={title} onChange={setTitle} />
-      <LocalizedField label="Description" multiline value={description} onChange={setDescription} />
+      <LocalizedField
+        label="Title"
+        tip="Session name as it appears in the agenda."
+        required
+        value={title}
+        onChange={setTitle}
+      />
+      <LocalizedField
+        label="Description"
+        tip="What happens in the session. Shown on the session page."
+        multiline
+        value={description}
+        onChange={setDescription}
+      />
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Room">
+        <Field label="Room" tip="Where it takes place. Attendees get directions to this room.">
           {(id) => (
-            <SelectInput
+            <Select
               id={id}
-              required
               value={roomId}
-              onChange={(e) => setRoomId(e.target.value)}
-            >
-              {data.rooms.map((room) => (
-                <option key={room.id} value={room.id}>
-                  {localize(room.name)}
-                </option>
-              ))}
-            </SelectInput>
+              onChange={setRoomId}
+              placeholder="Pick a room"
+              options={data.rooms.map((r) => ({ value: r.id, label: localize(r.name) }))}
+            />
           )}
         </Field>
-        <Field label="Type">
+        <Field
+          label="Type"
+          tip="Kind of session. Sets its label and the stock photo if there is no cover."
+        >
           {(id) => (
-            <SelectInput
+            <Select
               id={id}
               value={kind}
-              onChange={(e) => setKind(e.target.value as SessionKind)}
-            >
-              {SESSION_KINDS.map((k) => (
-                <option key={k} value={k}>
-                  {k}
-                </option>
-              ))}
-            </SelectInput>
-          )}
-        </Field>
-        <Field label={`Starts (${tz})`}>
-          {(id) => (
-            <TextInput
-              id={id}
-              type="datetime-local"
-              required
-              value={start}
-              onChange={(e) => setStart(e.target.value)}
+              onChange={setKind}
+              options={SESSION_KINDS.map((k) => ({
+                value: k,
+                label: k[0].toUpperCase() + k.slice(1),
+              }))}
             />
           )}
         </Field>
-        <Field label={`Ends (${tz})`}>
-          {(id) => (
-            <TextInput
-              id={id}
-              type="datetime-local"
-              required
-              value={end}
-              onChange={(e) => setEnd(e.target.value)}
-            />
-          )}
+        <Field label={`Starts (${tz})`} tip="Start time in the event time zone.">
+          {(id) => <DateTimePicker id={id} required value={start} onChange={setStart} />}
         </Field>
-        <Field label="Track">
+        <Field label={`Ends (${tz})`} tip="End time. Live progress and “ends in” use it.">
+          {(id) => <DateTimePicker id={id} required value={end} onChange={setEnd} />}
+        </Field>
+        <Field
+          label="Track"
+          tip="Optional theme, e.g. “AI” or “Security”. Attendees can filter by it."
+        >
           {(id) => <TextInput id={id} value={track} onChange={(e) => setTrack(e.target.value)} />}
         </Field>
       </div>
+      <ImageUpload
+        label="Cover"
+        tip="Photo on the session card and page. Optional."
+        hint="Optional. Without one, attendees see a stock photo that fits the session."
+        value={coverUrl}
+        onChange={setCoverUrl}
+      />
       {data.speakers.length > 0 && (
         <fieldset className="space-y-2">
-          <legend className="text-xs font-medium text-ink-2">Speakers</legend>
+          <legend>
+            <FieldLabel
+              label="Speakers"
+              tip="People presenting it. Their photos and bios show on the session page."
+            />
+          </legend>
           <div className="grid gap-1 sm:grid-cols-2">
             {data.speakers.map((speaker) => (
               <label key={speaker.id} className="flex items-center gap-2 text-sm">

@@ -14,6 +14,7 @@
   "venueName": "University Library, Technical University of Košice",
   "venueAddress": "Košice, Slovakia",
   "defaultLocale": "en",
+  "categorySlug": "hackathon",
   "floors": [
     {
       "key": "ground",
@@ -23,6 +24,7 @@
       },
       "level": 0,
       "planUrl": "/maps/tuke-library-ground.png",
+      "modelUrl": "/models/tuke-library-ground.glb",
       "aspect": 1.594
     }
   ],

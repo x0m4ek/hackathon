@@ -31,6 +31,10 @@ export function SessionList({
     // Timeline: a dashed rail on the left with a dot per time slot (lime while something in it runs).
     <div className="space-y-6 border-l-[1.5px] border-dashed border-line pl-5 sm:pl-6">
       {[...groups].map(([startsAt, group]) => {
+        const states = group.map((s) => sessionState(s, now));
+        const live = states.includes('live');
+        // Same fade as the cards (session-card: opacity-60) once nothing in the slot is still to come.
+        const done = states.every((st) => st === 'past' || st === 'cancelled');
         const day = dayKey(startsAt, timeZone);
         const newDay = multiDay && day !== lastDay;
         lastDay = day;
@@ -50,13 +54,13 @@ export function SessionList({
               </h2>
             )}
             <div className="lg:grid lg:grid-cols-[64px_minmax(0,1fr)] lg:gap-4">
-              <h3 className="relative mb-2 font-mono text-xs font-bold tracking-[0.06em] text-ink-3 uppercase lg:mb-0 lg:pt-6 lg:text-sm">
+              <h3
+                className={`relative mb-2 font-mono text-xs font-bold tracking-[0.06em] uppercase lg:mb-0 lg:pt-6 lg:text-sm ${done ? 'text-ink-3 opacity-60' : 'text-ink'}`}
+              >
                 <span
                   aria-hidden
                   className={`absolute top-[3px] -left-[26px] size-2.5 rounded-full border-2 sm:-left-[30px] lg:top-[27px] ${
-                    group.some((s) => sessionState(s, now) === 'live')
-                      ? 'border-accent-ink bg-lime'
-                      : 'border-field bg-card'
+                    live ? 'border-accent-ink bg-lime' : 'border-field bg-card'
                   }`}
                 />
                 {formatTime(startsAt, timeZone, locale)}

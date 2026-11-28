@@ -5,9 +5,9 @@ import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { APP_CONFIG, type AppConfig } from './config';
 import { CorsIoAdapter } from './realtime';
 
-/** Floor plan uploads arrive as base64 JSON (≤ 8 MB image ≈ 11 MB body). */
+/** Uploads arrive as base64 JSON (≤ 25 MB GLB model ≈ 34 MB body). */
 export const createFastifyAdapter = (): FastifyAdapter =>
-  new FastifyAdapter({ bodyLimit: 16 * 1024 * 1024 });
+  new FastifyAdapter({ bodyLimit: 40 * 1024 * 1024 });
 
 /** Cross-cutting HTTP setup shared by `main.ts` and e2e tests. */
 export function configureApp(app: INestApplication): void {

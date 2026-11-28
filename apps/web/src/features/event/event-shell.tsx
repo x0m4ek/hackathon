@@ -5,10 +5,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Suspense, type ReactNode } from 'react';
 import { LogoMark } from '@/components/logo';
 import { buttonClass } from '@/components/ui';
-import { usePathname } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import { useLocalize } from '@/i18n/use-localize';
 import { ApiError } from '@/lib/api';
 import { formatDay } from '@/lib/format';
+import { AccountButton } from '../account/account-button';
+import { CheckInHandler } from '../account/check-in';
 import { AnnouncementBanner } from './announcement-banner';
 import { BottomNav, TopNav } from './bottom-nav';
 import { EventProvider } from './event-context';
@@ -52,12 +54,14 @@ export function EventShell({ slug, children }: { slug: string; children: ReactNo
       <header className="lg:sticky lg:top-0 lg:z-20 lg:border-b lg:border-line lg:bg-bg/90 lg:backdrop-blur-md">
         <div className="mx-auto flex max-w-xl items-start justify-between gap-4 px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-5 lg:max-w-6xl lg:items-center lg:px-8 lg:py-3">
           <div className="flex min-w-0 items-start gap-3 lg:items-center">
-            <LogoMark size={32} className="mt-0.5 text-ink lg:mt-0" />
-            <div className="min-w-0">
-              <h1 className="truncate text-[22px] leading-tight font-extrabold tracking-[-0.02em] lg:text-lg">
+            <Link href="/" aria-label="LinkUp" className="mt-0.5 shrink-0 rounded-sm lg:mt-0">
+              <LogoMark size={32} className="text-ink" />
+            </Link>
+            <Link href={`/e/${slug}`} className="group min-w-0 rounded-sm">
+              <h1 className="truncate text-[22px] leading-tight font-extrabold tracking-[-0.02em] transition-colors group-hover:text-accent-ink lg:text-lg">
                 {localize(data.event.name)}
               </h1>
-              <p className="mt-1 flex items-center gap-2 text-sm font-medium text-ink-3 lg:mt-0 lg:text-[13px]">
+              <p className="mt-1 flex items-center gap-2 text-sm font-medium whitespace-nowrap text-ink-3 lg:mt-0 lg:text-[13px]">
                 <span className="first-letter:uppercase">
                   {formatDay(data.event.startsAt, data.event.timezone, locale)}
                 </span>
@@ -67,12 +71,15 @@ export function EventShell({ slug, children }: { slug: string; children: ReactNo
                   label={connected ? t('event.live') : t('event.reconnecting')}
                 />
               </p>
-            </div>
+            </Link>
           </div>
           <TopNav slug={slug} />
-          <Suspense>
-            <LocaleSwitch />
-          </Suspense>
+          <div className="flex shrink-0 items-center gap-2">
+            <Suspense>
+              <LocaleSwitch />
+            </Suspense>
+            <AccountButton />
+          </div>
         </div>
       </header>
       <main className="mx-auto min-h-[60dvh] max-w-xl space-y-5 px-4 pb-28 lg:max-w-6xl lg:px-8 lg:pt-8 lg:pb-16">
@@ -83,6 +90,9 @@ export function EventShell({ slug, children }: { slug: string; children: ReactNo
         )}
         {children}
       </main>
+      <Suspense>
+        <CheckInHandler slug={slug} />
+      </Suspense>
       <BottomNav slug={slug} />
     </EventProvider>
   );

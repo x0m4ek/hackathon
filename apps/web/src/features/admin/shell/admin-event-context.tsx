@@ -67,9 +67,11 @@ export function AdminEventProvider({
             <Link
               href={`/e/${data.event.slug}`}
               target="_blank"
-              className={`${buttonClass('secondary', 'sm')} hidden sm:inline-flex`}
+              aria-label="Attendee view"
+              className={`${buttonClass('secondary', 'sm')} max-sm:w-9 max-sm:px-0`}
             >
-              Attendee view <ExternalLink className="size-3.5" aria-hidden />
+              <span className="max-sm:hidden">Attendee view</span>
+              <ExternalLink className="size-3.5" aria-hidden />
             </Link>
           )
         }

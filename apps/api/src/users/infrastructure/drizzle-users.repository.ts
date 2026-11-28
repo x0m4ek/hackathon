@@ -1,0 +1,198 @@
+import type { AttendanceStatus, PublicUser, UserEvent } from '@eventloop/shared';
+import { Inject, Injectable } from '@nestjs/common';
+import { and, count, desc, eq, sql } from 'drizzle-orm';
+import {
+  DB,
+  type Database,
+  isForeignKeyViolation,
+  isUniqueViolation,
+  toEvent,
+} from '../../database';
+import { eventAttendance, events, favorites, users } from '../../database/schema';
+import type {
+  NewUser,
+  ParticipationEvent,
+  UserPatch,
+  UserRecord,
+  UsersRepository,
+} from '../ports/users.repository';
+
+const participationColumns = {
+  id: events.id,
+  startsAt: events.startsAt,
+  endsAt: events.endsAt,
+  simulatedNow: events.simulatedNow,
+  simulatedSetAt: events.simulatedSetAt,
+  checkinCode: events.checkinCode,
+};
+
+const publicUserColumns = {
+  id: users.id,
+  firstName: users.firstName,
+  lastName: users.lastName,
+  country: users.country,
+  photoUrl: users.photoUrl,
+};
+
+@Injectable()
+export class DrizzleUsersRepository implements UsersRepository {
+  constructor(@Inject(DB) private readonly db: Database) {}
+
+  private async one(where: ReturnType<typeof eq>): Promise<UserRecord | null> {
+    const [row] = await this.db.select().from(users).where(where);
+    return row ?? null;
+  }
+
+  findById(id: string) {
+    return this.one(eq(users.id, id));
+  }
+
+  findByEmail(email: string) {
+    return this.one(eq(users.email, email));
+  }
+
+  findByGoogleSub(sub: string) {
+    return this.one(eq(users.googleSub, sub));
+  }
+
+  async create(input: NewUser): Promise<UserRecord | null> {
+    try {
+      const [row] = await this.db.insert(users).values(input).returning();
+      return row!;
+    } catch (error) {
+      if (isUniqueViolation(error)) return null;
+      throw error;
+    }
+  }
+
+  async update(id: string, patch: UserPatch): Promise<UserRecord | null> {
+    if (Object.values(patch).every((v) => v === undefined)) return this.findById(id);
+    const [row] = await this.db.update(users).set(patch).where(eq(users.id, id)).returning();
+    return row ?? null;
+  }
+
+  async findEventBySlug(slug: string): Promise<ParticipationEvent | null> {
+    const [row] = await this.db
+      .select(participationColumns)
+      .from(events)
+      .where(eq(events.slug, slug));
+    return row ?? null;
+  }
+
+  async findEventById(id: string): Promise<ParticipationEvent | null> {
+    const [row] = await this.db.select(participationColumns).from(events).where(eq(events.id, id));
+    return row ?? null;
+  }
+
+  async setCheckinCode(eventId: string, code: string): Promise<void> {
+    await this.db.update(events).set({ checkinCode: code }).where(eq(events.id, eventId));
+  }
+
+  async addFavorite(userId: string, eventId: string): Promise<boolean> {
+    try {
+      await this.db.insert(favorites).values({ userId, eventId }).onConflictDoNothing();
+      return true;
+    } catch (error) {
+      if (isForeignKeyViolation(error)) return false;
+      throw error;
+    }
+  }
+
+  async removeFavorite(userId: string, eventId: string): Promise<void> {
+    await this.db
+      .delete(favorites)
+      .where(and(eq(favorites.userId, userId), eq(favorites.eventId, eventId)));
+  }
+
+  async isFavorite(userId: string, eventId: string): Promise<boolean> {
+    const [row] = await this.db
+      .select({ userId: favorites.userId })
+      .from(favorites)
+      .where(and(eq(favorites.userId, userId), eq(favorites.eventId, eventId)));
+    return !!row;
+  }
+
+  async favoriteEvents(userId: string): Promise<UserEvent[]> {
+    const rows = await this.db
+      .select({ event: events, status: eventAttendance.status })
+      .from(favorites)
+      .innerJoin(events, eq(events.id, favorites.eventId))
+      .leftJoin(
+        eventAttendance,
+        and(eq(eventAttendance.eventId, events.id), eq(eventAttendance.userId, userId)),
+      )
+      .where(and(eq(favorites.userId, userId), eq(events.published, true)))
+      .orderBy(desc(favorites.createdAt));
+    return rows.map((r) => ({ event: toEvent(r.event), status: r.status }));
+  }
+
+  async attendance(userId: string, eventId: string): Promise<AttendanceStatus | null> {
+    const [row] = await this.db
+      .select({ status: eventAttendance.status })
+      .from(eventAttendance)
+      .where(and(eq(eventAttendance.userId, userId), eq(eventAttendance.eventId, eventId)));
+    return row?.status ?? null;
+  }
+
+  async markGoing(userId: string, eventId: string): Promise<void> {
+    await this.db
+      .insert(eventAttendance)
+      .values({ userId, eventId, status: 'going' })
+      .onConflictDoNothing();
+  }
+
+  async unmarkGoing(userId: string, eventId: string): Promise<void> {
+    await this.db
+      .delete(eventAttendance)
+      .where(
+        and(
+          eq(eventAttendance.userId, userId),
+          eq(eventAttendance.eventId, eventId),
+          eq(eventAttendance.status, 'going'),
+        ),
+      );
+  }
+
+  async markAttended(userId: string, eventId: string): Promise<void> {
+    await this.db
+      .insert(eventAttendance)
+      .values({ userId, eventId, status: 'attended' })
+      .onConflictDoUpdate({
+        target: [eventAttendance.userId, eventAttendance.eventId],
+        set: { status: 'attended', updatedAt: sql`now()` },
+      });
+  }
+
+  async attendedEvents(userId: string): Promise<UserEvent[]> {
+    const rows = await this.db
+      .select({ event: events, status: eventAttendance.status })
+      .from(eventAttendance)
+      .innerJoin(events, eq(events.id, eventAttendance.eventId))
+      .where(and(eq(eventAttendance.userId, userId), eq(events.published, true)))
+      .orderBy(desc(events.startsAt));
+    return rows.map((r) => ({ event: toEvent(r.event), status: r.status }));
+  }
+
+  async attendanceCounts(eventId: string): Promise<{ going: number; attended: number }> {
+    const rows = await this.db
+      .select({ status: eventAttendance.status, n: count() })
+      .from(eventAttendance)
+      .where(eq(eventAttendance.eventId, eventId))
+      .groupBy(eventAttendance.status);
+    const of = (status: AttendanceStatus) => rows.find((r) => r.status === status)?.n ?? 0;
+    return { going: of('going'), attended: of('attended') };
+  }
+
+  participants(
+    eventId: string,
+    limit: number,
+  ): Promise<Array<PublicUser & { status: AttendanceStatus }>> {
+    return this.db
+      .select({ ...publicUserColumns, status: eventAttendance.status })
+      .from(eventAttendance)
+      .innerJoin(users, eq(users.id, eventAttendance.userId))
+      .where(eq(eventAttendance.eventId, eventId))
+      .orderBy(desc(eventAttendance.updatedAt))
+      .limit(limit);
+  }
+}

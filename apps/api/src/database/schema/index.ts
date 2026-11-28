@@ -1,3 +1,4 @@
+export * from './categories';
 export * from './events';
 export * from './floors';
 export * from './rooms';
@@ -7,3 +8,4 @@ export * from './attendees';
 export * from './announcements';
 export * from './admins';
 export * from './assets';
+export * from './users';

@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { LocalizedTextSchema, OptionalLocalizedTextSchema } from '../i18n.js';
-import { IdSchema, IsoDateTimeSchema, refineTimeRange, partialUpdate } from './common.js';
+import {
+  IdSchema,
+  IsoDateTimeSchema,
+  refineTimeRange,
+  partialUpdate,
+  OptionalImageUrlSchema,
+} from './common.js';
 
 export const SESSION_KINDS = ['keynote', 'talk', 'breakout', 'break', 'networking'] as const;
 export const SessionKindSchema = z.enum(SESSION_KINDS);
@@ -23,6 +29,8 @@ export const SessionSchema = z.object({
   startsAt: IsoDateTimeSchema,
   endsAt: IsoDateTimeSchema,
   speakerIds: z.array(IdSchema),
+  /** Card/cover photo; null = the web app picks a stock photo from the title and kind. */
+  coverUrl: z.string().nullable(),
   updatedAt: IsoDateTimeSchema,
 });
 export type Session = z.infer<typeof SessionSchema>;
@@ -40,6 +48,7 @@ const SessionFields = z.object({
   startsAt: IsoDateTimeSchema,
   endsAt: IsoDateTimeSchema,
   speakerIds: z.array(IdSchema).default([]),
+  coverUrl: OptionalImageUrlSchema,
 });
 
 export const SESSION_RANGE_MESSAGE = 'Session must end after it starts';

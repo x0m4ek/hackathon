@@ -15,8 +15,12 @@ const toDates = (input: UpdateEventInput) => ({
 export class DrizzleEventsRepository implements EventsRepository {
   constructor(@Inject(DB) private readonly db: Database) {}
 
-  async list(): Promise<Event[]> {
-    const rows = await this.db.select().from(events).orderBy(asc(events.startsAt));
+  async list({ publishedOnly = false } = {}): Promise<Event[]> {
+    const rows = await this.db
+      .select()
+      .from(events)
+      .where(publishedOnly ? eq(events.published, true) : undefined)
+      .orderBy(asc(events.startsAt));
     return rows.map(toEvent);
   }
 

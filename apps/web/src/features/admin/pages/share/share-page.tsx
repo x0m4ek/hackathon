@@ -1,13 +1,39 @@
 'use client';
 
-import { Copy, Download, ExternalLink, Printer } from 'lucide-react';
+import { EventCheckInAdminSchema } from '@eventloop/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  CalendarCheck,
+  Copy,
+  Download,
+  ExternalLink,
+  MapPinCheck,
+  Printer,
+  RefreshCw,
+} from 'lucide-react';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { useLocalize } from '@/i18n/use-localize';
 import { useAdminEvent } from '../../shell/admin-event-context';
+import { useConfirm } from '../../ui/confirm';
 import { PageHeader } from '../../ui/page-header';
-import { Button } from '../../ui/primitives';
+import { Button, Card } from '../../ui/primitives';
+import { StatTile } from '../../ui/stat-tile';
 import { useToast } from '../../ui/toast';
+import { useAdminApi } from '../../use-admin-api';
+
+const checkInKey = (eventId: string) => ['admin', 'check-in', eventId];
+
+/** The event's secret entrance code and how many people are going / checked in. */
+export function useCheckIn(eventId: string) {
+  const adminApi = useAdminApi();
+  return useQuery({
+    queryKey: checkInKey(eventId),
+    queryFn: ({ signal }) =>
+      adminApi(`/admin/events/${eventId}/check-in`, { schema: EventCheckInAdminSchema, signal }),
+    refetchInterval: 30_000,
+  });
+}
 
 export function SharePage() {
   const { event } = useAdminEvent();
@@ -15,16 +41,21 @@ export function SharePage() {
   const toast = useToast();
   const [url, setUrl] = useState('');
   const [svg, setSvg] = useState('');
+  const checkIn = useCheckIn(event.id);
+  const code = checkIn.data?.code;
 
   useEffect(() => {
-    const attendeeUrl = `${window.location.origin}/e/${event.slug}`;
+    // With the code, scanning also checks the attendee in (after sign-in). Until it loads, or if
+    // the check-in API is unavailable, the QR still opens the event.
+    const base = `${window.location.origin}/e/${event.slug}`;
+    const attendeeUrl = code ? `${base}?checkin=${encodeURIComponent(code)}` : base;
     void QRCode.toString(attendeeUrl, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }).then(
       (markup) => {
         setUrl(attendeeUrl);
         setSvg(markup);
       },
     );
-  }, [event.slug]);
+  }, [event.slug, code]);
 
   const downloadSvg = () => {
     const href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
@@ -86,6 +117,76 @@ export function SharePage() {
           </div>
         </div>
       </section>
+
+      <div className="mt-6 print:hidden">
+        <CheckInCard eventId={event.id} />
+      </div>
     </>
+  );
+}
+
+function CheckInCard({ eventId }: { eventId: string }) {
+  const adminApi = useAdminApi();
+  const client = useQueryClient();
+  const confirm = useConfirm();
+  const toast = useToast();
+  const checkIn = useCheckIn(eventId);
+  const rotate = useMutation({
+    mutationFn: () =>
+      adminApi(`/admin/events/${eventId}/check-in/rotate`, {
+        method: 'POST',
+        schema: EventCheckInAdminSchema,
+      }),
+    onSuccess: (data) => {
+      client.setQueryData(checkInKey(eventId), data);
+      toast.success('New code ready. Print the entrance card again.');
+    },
+    onError: (e) => toast.error(e),
+  });
+
+  return (
+    <Card
+      title="Check-in"
+      actions={
+        <Button
+          size="sm"
+          loading={rotate.isPending}
+          disabled={!checkIn.data}
+          onClick={async () => {
+            const ok = await confirm({
+              title: 'Regenerate the check-in code?',
+              body: 'Printed QR codes and shared check-in links stop working. Attendees who already checked in stay checked in.',
+              confirmLabel: 'Regenerate code',
+              tone: 'danger',
+            });
+            if (ok) rotate.mutate();
+          }}
+        >
+          <RefreshCw className="size-4" aria-hidden /> Regenerate code
+        </Button>
+      }
+    >
+      <p className="mb-4 text-sm text-ink-2">
+        Signed-in attendees who scan the QR are checked in automatically, from 2 hours before the
+        start until the end.
+      </p>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        <StatTile
+          label="Going"
+          icon={CalendarCheck}
+          value={checkIn.data?.going ?? null}
+          hint="Said “I’m going”"
+        />
+        <StatTile
+          label="Checked in"
+          icon={MapPinCheck}
+          value={checkIn.data?.attended ?? null}
+          hint="Scanned the entrance QR"
+        />
+      </div>
+      {checkIn.isError && (
+        <p className="mt-3 text-sm text-danger">Check-in numbers are unavailable right now.</p>
+      )}
+    </Card>
   );
 }

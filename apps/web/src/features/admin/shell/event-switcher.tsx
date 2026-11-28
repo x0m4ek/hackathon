@@ -6,6 +6,7 @@ import { ChevronsUpDown } from 'lucide-react';
 import { z } from 'zod';
 import { useLocalize } from '@/i18n/use-localize';
 import { usePathname, useRouter } from '@/i18n/navigation';
+import { Select } from '../ui/select';
 import { useAdminApi } from '../use-admin-api';
 
 /** Jumps to the same page of another event (e.g. Sessions → Sessions). */
@@ -20,25 +21,19 @@ export function EventSwitcher({ current }: { current: Event }) {
   });
 
   return (
-    <label className="relative flex min-w-0 items-center">
-      <span className="sr-only">Event</span>
-      <select
-        value={current.id}
-        onChange={(e) =>
-          router.push(pathname.replace(`/admin/e/${current.id}`, `/admin/e/${e.target.value}`))
-        }
-        className="h-10 max-w-[min(60vw,24rem)] cursor-pointer appearance-none truncate rounded-full bg-transparent pr-9 pl-3.5 text-[15px] font-extrabold tracking-[-0.02em] transition-colors hover:bg-surface"
-      >
-        {(events.data ?? [current]).map((event) => (
-          <option key={event.id} value={event.id}>
-            {localize(event.name)}
-          </option>
-        ))}
-      </select>
-      <ChevronsUpDown
-        className="pointer-events-none absolute right-3 size-4 text-ink-3"
-        aria-hidden
-      />
-    </label>
+    <Select
+      aria-label="Event"
+      className="min-w-0"
+      value={current.id}
+      onChange={(id) => router.push(pathname.replace(`/admin/e/${current.id}`, `/admin/e/${id}`))}
+      options={(events.data ?? [current]).map((e) => ({ value: e.id, label: localize(e.name) }))}
+      triggerClassName="flex h-10 w-full max-w-[24rem] min-w-0 cursor-pointer items-center rounded-full pr-9 pl-3.5 text-left text-[15px] font-extrabold tracking-[-0.02em] transition-colors hover:bg-surface aria-expanded:bg-surface"
+      icon={
+        <ChevronsUpDown
+          className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-3"
+          aria-hidden
+        />
+      }
+    />
   );
 }

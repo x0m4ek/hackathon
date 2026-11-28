@@ -11,6 +11,7 @@
   "venueName": "Technical University of Košice",
   "venueAddress": "Letná 9, 042 00 Košice, Slovakia",
   "defaultLocale": "en",
+  "categorySlug": "conference",
   "rooms": [
     {
       "key": "bct1-aurel",

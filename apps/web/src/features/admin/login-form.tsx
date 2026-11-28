@@ -41,7 +41,7 @@ export function LoginForm() {
           Sign in to run your event
         </h1>
       </div>
-      <Field label="Email">
+      <Field label="Email" tip="The email you were invited with.">
         {(id) => (
           <TextInput
             id={id}
@@ -54,7 +54,7 @@ export function LoginForm() {
           />
         )}
       </Field>
-      <Field label="Password">
+      <Field label="Password" tip="Your admin password.">
         {(id) => (
           <TextInput
             id={id}

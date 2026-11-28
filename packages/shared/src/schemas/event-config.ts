@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { LocaleSchema, LocalizedTextSchema, OptionalLocalizedTextSchema } from '../i18n.js';
-import { IsoDateTimeSchema, SlugSchema, TimeZoneSchema, refineTimeRange } from './common.js';
+import {
+  IsoDateTimeSchema,
+  OptionalImageUrlSchema,
+  SlugSchema,
+  TimeZoneSchema,
+  refineTimeRange,
+} from './common.js';
 import { FloorConfigSchema, MapAreaSchema, ZoneKindSchema } from './map.js';
 import { SESSION_RANGE_MESSAGE, SessionKindSchema, SessionStatusSchema } from './session.js';
 
@@ -37,10 +43,7 @@ const SpeakerConfig = z.object({
     .nullish()
     .transform((v) => v || null),
   bio: OptionalLocalizedTextSchema,
-  photoUrl: z
-    .url()
-    .nullish()
-    .transform((v) => v || null),
+  photoUrl: OptionalImageUrlSchema,
 });
 
 const SessionConfig = z
@@ -58,6 +61,7 @@ const SessionConfig = z
     status: SessionStatusSchema.default('scheduled'),
     startsAt: IsoDateTimeSchema,
     endsAt: IsoDateTimeSchema,
+    coverUrl: OptionalImageUrlSchema,
   })
   .superRefine(refineTimeRange(SESSION_RANGE_MESSAGE));
 
@@ -73,6 +77,11 @@ export const EventConfigSchema = z
     venueName: z.string().trim().min(1),
     venueAddress: z.string().trim().default(''),
     defaultLocale: LocaleSchema.default('en'),
+    coverUrl: OptionalImageUrlSchema,
+    logoUrl: OptionalImageUrlSchema,
+    /** Must name an existing category; checked by the importer. */
+    categorySlug: SlugSchema.nullish().transform((v) => v ?? null),
+    published: z.boolean().default(true),
     floors: z.array(FloorConfigSchema).default([]),
     rooms: z.array(RoomConfig).default([]),
     speakers: z.array(SpeakerConfig).default([]),

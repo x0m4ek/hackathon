@@ -1,6 +1,15 @@
-import type { Announcement, Event, Floor, Room, Session, Speaker } from '@eventloop/shared';
+import type {
+  Announcement,
+  Category,
+  Event,
+  Floor,
+  Room,
+  Session,
+  Speaker,
+} from '@eventloop/shared';
 import type {
   AnnouncementRow,
+  CategoryRow,
   EventRow,
   FloorRow,
   RoomRow,
@@ -23,6 +32,10 @@ export const toEvent = (row: EventRow): Event => ({
   venueName: row.venueName,
   venueAddress: row.venueAddress,
   defaultLocale: row.defaultLocale,
+  coverUrl: row.coverUrl,
+  logoUrl: row.logoUrl,
+  categoryId: row.categoryId,
+  published: row.published,
   simulatedNow: isoOrNull(row.simulatedNow),
   simulatedSetAt: isoOrNull(row.simulatedSetAt),
   createdAt: iso(row.createdAt),
@@ -49,6 +62,7 @@ export const toFloor = (row: FloorRow): Floor => ({
   name: row.name,
   level: row.level,
   planUrl: row.planUrl,
+  modelUrl: row.modelUrl,
   aspect: row.aspect,
 });
 
@@ -76,6 +90,7 @@ export const toSession = (row: SessionRow, speakerIds: string[]): Session => ({
   startsAt: iso(row.startsAt),
   endsAt: iso(row.endsAt),
   speakerIds,
+  coverUrl: row.coverUrl,
   updatedAt: iso(row.updatedAt),
 });
 
@@ -85,4 +100,12 @@ export const toAnnouncement = (row: AnnouncementRow): Announcement => ({
   message: row.message,
   level: row.level,
   createdAt: iso(row.createdAt),
+});
+
+export const toCategory = (row: CategoryRow): Category => ({
+  id: row.id,
+  slug: row.slug,
+  name: row.name,
+  icon: row.icon,
+  sortOrder: row.sortOrder,
 });

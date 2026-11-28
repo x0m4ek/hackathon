@@ -13,6 +13,7 @@ export const floors = pgTable(
     name: localized().notNull(),
     level: integer().notNull().default(0),
     planUrl: text(),
+    modelUrl: text(),
     aspect: real().notNull().default(1.5),
   },
   (t) => [unique().on(t.eventId, t.key)],

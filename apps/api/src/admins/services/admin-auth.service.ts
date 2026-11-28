@@ -43,7 +43,9 @@ export class AdminAuthService {
   async authenticate(token: string): Promise<AdminRecord> {
     let adminId: string | undefined;
     try {
-      adminId = (await this.jwt.verifyAsync<{ sub?: string }>(token)).sub;
+      const claims = await this.jwt.verifyAsync<{ sub?: string; typ?: string }>(token);
+      // Site-account tokens share the secret but carry `typ: 'user'`; they are never admin tokens.
+      if (!claims.typ) adminId = claims.sub;
     } catch {
       throw new UnauthorizedError('Admin session is invalid or expired');
     }

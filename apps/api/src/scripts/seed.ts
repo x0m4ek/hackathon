@@ -6,6 +6,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
 import { AppModule } from '../app.module';
+import { DEFAULT_CATEGORIES } from '../categories';
+import { DB, type Database } from '../database';
+import { categories } from '../database/schema';
 import { EventImportService } from '../events';
 
 /** Usage: pnpm --filter api seed <path-to-event.json> */
@@ -24,6 +27,12 @@ async function main(): Promise<void> {
 
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
   try {
+    // Existing categories are left alone so organizer edits survive a re-seed.
+    await app
+      .get<Database>(DB)
+      .insert(categories)
+      .values(DEFAULT_CATEGORIES)
+      .onConflictDoNothing({ target: categories.slug });
     const result = await app.get(EventImportService).import(parsed.data);
     console.log(
       `Imported "${parsed.data.slug}": ${result.created} created, ${result.updated} updated, ${result.deleted} deleted`,
