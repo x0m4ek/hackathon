@@ -5,7 +5,10 @@
  * stands on a lawn with trees and paths. The scene's `userData.plan` tells the app the plan's
  * footprint, so the surroundings don't shrink the building when it is fitted to the floor.
  *
- * Usage: node tools/venue-model/build.mjs <event.json> <floorKey> <plan.png> <out.glb>
+ * Usage: node tools/venue-model/build.mjs <event.json> <floorKey> <plan.png> <out.glb> [ground|library]
+ * `library` builds an upper floor of the same building without its own plan: the shell (outer
+ * walls, columns) traced from <plan.png>, filled with an ILLUSTRATIVE layout of stacks and
+ * reading tables, no surroundings. Replace it with a real plan when one is available.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -36,7 +39,7 @@ globalThis.FileReader ??= class {
   }
 };
 
-const [, , configPath, floorKey, planPath, outPath] = process.argv;
+const [, , configPath, floorKey, planPath, outPath, mode = 'ground'] = process.argv;
 const config = JSON.parse(readFileSync(configPath, 'utf8'));
 const floor = config.floors.find((f) => f.key === floorKey);
 if (!floor) throw new Error(`No floor "${floorKey}" in ${configPath}`);
@@ -51,7 +54,7 @@ const pz = (y) => y * s - PLAN_D / 2;
 const { walls, columns } = vectorize({ data, width: info.width, height: info.height, channels: info.channels });
 
 const WALL_H = 1.1; // cut-away height so you can look into rooms
-let seed = 7;
+let seed = 7 + [...floorKey].reduce((n, c) => n + c.charCodeAt(0), 0);
 const rand = () => ((seed = (seed * 1_103_515_245 + 12_345) % 2 ** 31) / 2 ** 31);
 
 const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...extra });
@@ -60,8 +63,10 @@ const M = {
   path: mat('#efe6d3'),
   slab: mat('#f4f1ea'),
   wall: mat('#fbfbf8'),
-  cap: mat('#55606e'),
-  column: mat('#8a94a3'),
+  cap: mat('#7b8594'),
+  column: mat('#9aa3b0'),
+  shelf: mat('#c9a77c'),
+  books: [mat('#4f7cc4'), mat('#c45a4f'), mat('#5aa36b'), mat('#d8a33f'), mat('#7d6bb8')],
   trunk: mat('#8b6b4a'),
   leaf: [mat('#5fae5b'), mat('#4e9a50'), mat('#76bb5c'), mat('#e0913a')],
   seat: mat('#3f7be0'),
@@ -118,10 +123,16 @@ const foot = { x0: px(Math.min(...xs)), x1: px(Math.max(...xs)), z0: pz(Math.min
 
 const shell = new Batch();
 shell.box(M.slab, foot.x1 - foot.x0 + 0.6, 0.12, foot.z1 - foot.z0 + 0.6, (foot.x0 + foot.x1) / 2, -0.12, (foot.z0 + foot.z1) / 2);
-for (const w of walls) {
+// Upper floors keep only the envelope: walls hugging the footprint edge.
+const EDGE_PX = 14;
+const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
+const isOuter = (w) =>
+  w.x - bx0 < EDGE_PX || bx1 - (w.x + w.w) < EDGE_PX || w.y - by0 < EDGE_PX || by1 - (w.y + w.h) < EDGE_PX;
+for (const w of mode === 'library' ? walls.filter(isOuter) : walls) {
   const horizontal = w.w >= w.h;
-  const len = (horizontal ? w.w : w.h) * s;
   const thick = Math.max(0.12, Math.min(horizontal ? w.h : w.w, 5) * s);
+  // Ends grow by the thickness so perpendicular walls meet at corners instead of leaving slits.
+  const len = (horizontal ? w.w : w.h) * s + thick;
   const [sx, sz] = horizontal ? [len, thick] : [thick, len];
   const cx = px(w.x + w.w / 2);
   const cz = pz(w.y + w.h / 2);
@@ -146,7 +157,8 @@ function chairsRows(b, x0, z0, w, d, facing) {
     }
 }
 
-for (const room of config.rooms) {
+let tile = 0;
+for (const room of mode === 'library' ? [] : config.rooms) {
   if (room.floorKey !== floorKey || !room.area) continue;
   const { x, y, w, h } = room.area;
   const x0 = (x - 0.5) * PLAN_W;
@@ -157,7 +169,8 @@ for (const room of config.rooms) {
   const cz = z0 + rd / 2;
   const kind = room.zone ?? 'other';
   const b = new Batch();
-  b.box(mat(ZONE_FLOOR[kind]), rw, 0.03, rd, cx, 0, cz);
+  // Each tile a hair higher than the last: overlapping zones must not z-fight.
+  b.box(mat(ZONE_FLOOR[kind]), rw, 0.02, rd, cx, 0.005 + tile++ * 0.004, cz);
   const small = Math.min(rw, rd) < 1.4;
 
   if (kind === 'stage') {
@@ -205,6 +218,26 @@ for (const room of config.rooms) {
   scene.add(b.toGroup(room.key));
 }
 
+// ── Library floor (illustrative): rows of stacks between the columns, reading tables by the windows ──
+if (mode === 'library') {
+  const lib = new Batch();
+  const near = (x, z) =>
+    columns.some((c) => Math.abs(px(c.x + c.w / 2) - x) < 0.9 && Math.abs(pz(c.y + c.h / 2) - z) < 0.9);
+  for (let z = foot.z0 + 3; z < foot.z1 - 3; z += 2.6)
+    for (let x = foot.x0 + 3; x < foot.x1 - 3; x += 0.55) {
+      if (near(x, z) || Math.abs(x - (foot.x0 + foot.x1) / 2) < 1) continue; // main aisle
+      lib.box(M.shelf, 0.5, 0.7, 0.3, x, 0, z);
+      lib.box(M.books[Math.floor(rand() * M.books.length)], 0.44, 0.22, 0.34, x, 0.2 + Math.floor(rand() * 2) * 0.25, z);
+    }
+  for (let x = foot.x0 + 2; x < foot.x1 - 2; x += 2.2) {
+    for (const z of [foot.z0 + 1.2, foot.z1 - 1.2]) {
+      lib.box(M.table, 1.4, 0.06, 0.7, x, 0.42, z);
+      for (const dx of [-0.4, 0.4]) for (const dz of [-0.5, 0.5]) lib.box(M.seat, 0.26, 0.2, 0.26, x + dx, 0, z + dz);
+    }
+  }
+  scene.add(lib.toGroup('Library'));
+}
+
 // ── Surroundings: lawn, paths to the entrances, trees ───────────────────────────────────────────
 const env = new Batch();
 env.box(M.grass, PLAN_W * 2.2, 0.1, PLAN_D * 2.4, 0, -0.25, 0);
@@ -221,7 +254,7 @@ for (let i = 0; i < 160; i++) {
   env.add(M.trunk, new THREE.CylinderGeometry(0.07, 0.09, 0.5, 6), tx, 0.1 - 0.15, tz);
   env.add(M.leaf[Math.floor(rand() * (rand() < 0.85 ? 3 : 4))], new THREE.IcosahedronGeometry(size, 0), tx, 0.35 + size, tz);
 }
-scene.add(env.toGroup('Surroundings'));
+if (mode === 'ground') scene.add(env.toGroup('Surroundings'));
 
 const glb = await new GLTFExporter().parseAsync(scene, { binary: true });
 writeFileSync(outPath, Buffer.from(glb));

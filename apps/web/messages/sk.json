@@ -106,7 +106,10 @@
       "registration": "Registrácia",
       "lounge": "Oddych",
       "other": "Iné"
-    }
+    },
+    "allFloors": "Všetky poschodia",
+    "floorPlaces": "{count, plural, =0 {žiadne miesta} one {# miesto} few {# miesta} other {# miest}}",
+    "floors": "Poschodia"
   },
   "events": {
     "title": "Podujatia",

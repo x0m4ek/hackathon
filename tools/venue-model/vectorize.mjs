@@ -59,8 +59,7 @@ function runs(mask, width, height, axis, minRun, maxThickness) {
       r.a1 = Math.max(r.a1, s.a1);
     } else rects.push({ l0: s.line, l1: s.line, a0: s.a0, a1: s.a1 });
   }
-  return rects
-    .filter((r) => r.l1 - r.l0 + 1 <= maxThickness)
+  return closeGaps(pairLines(rects.filter((r) => r.l1 - r.l0 + 1 <= maxThickness)))
     .map((r) =>
       axis === 'h'
         ? { x: r.a0, y: r.l0, w: r.a1 - r.a0 + 1, h: r.l1 - r.l0 + 1 }
@@ -90,6 +89,40 @@ function blobs(mask, width, height) {
     }
     const w = x1 - x0 + 1, h = y1 - y0 + 1;
     out.push({ x: x0, y: y0, w, h, fill: n / (w * h) });
+  }
+  return out;
+}
+
+const overlap = (a, b) => Math.min(a.a1, b.a1) - Math.max(a.a0, b.a0);
+
+/** Plans draw a wall as two parallel strokes: fold strokes ≤ 6 px apart that run alongside into one thick wall. */
+function pairLines(rects) {
+  const out = [];
+  for (const r of [...rects].sort((a, b) => a.l0 - b.l0)) {
+    const mate = out.find(
+      (o) => r.l0 - o.l1 <= 6 && r.l0 >= o.l0 && overlap(o, r) >= 0.6 * Math.min(o.a1 - o.a0, r.a1 - r.a0),
+    );
+    if (mate) {
+      mate.l1 = Math.max(mate.l1, r.l1);
+      mate.a0 = Math.min(mate.a0, r.a0);
+      mate.a1 = Math.max(mate.a1, r.a1);
+    } else out.push({ ...r });
+  }
+  return out;
+}
+
+/** Joins collinear pieces split by tiny gaps (wall junctions, scan noise); door openings (> 8 px) stay open. */
+function closeGaps(rects) {
+  const out = [];
+  for (const r of [...rects].sort((a, b) => a.a0 - b.a0)) {
+    const prev = out.find(
+      (o) => Math.abs((o.l0 + o.l1) / 2 - (r.l0 + r.l1) / 2) <= 2 && r.a0 - o.a1 <= 8 && r.a0 >= o.a0,
+    );
+    if (prev) {
+      prev.a1 = Math.max(prev.a1, r.a1);
+      prev.l0 = Math.min(prev.l0, r.l0);
+      prev.l1 = Math.max(prev.l1, r.l1);
+    } else out.push({ ...r });
   }
   return out;
 }

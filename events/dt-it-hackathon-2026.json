@@ -26,6 +26,28 @@
       "planUrl": "/maps/tuke-library-ground.png",
       "modelUrl": "/models/tuke-library-ground.glb",
       "aspect": 1.594
+    },
+    {
+      "key": "first",
+      "name": {
+        "en": "1st floor",
+        "sk": "1. poschodie"
+      },
+      "level": 1,
+      "planUrl": null,
+      "modelUrl": "/models/tuke-library-first.glb",
+      "aspect": 1.594
+    },
+    {
+      "key": "second",
+      "name": {
+        "en": "2nd floor",
+        "sk": "2. poschodie"
+      },
+      "level": 2,
+      "planUrl": null,
+      "modelUrl": "/models/tuke-library-second.glb",
+      "aspect": 1.594
     }
   ],
   "rooms": [

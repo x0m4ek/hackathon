@@ -34,6 +34,10 @@ export interface VenueSceneProps {
   onSelect: (roomKey: string | null) => void;
   /** Label shown on each zone: localized name, plus what's on now when relevant. */
   label: (room: Room) => { name: string; now?: string };
+  /** Show only this floor; null shows the whole building as an exploded stack. */
+  floorId?: string | null;
+  /** Caption beside each floor in the stacked view, e.g. "1st floor · 3 places". */
+  floorLabel?: (floor: Floor) => string;
 }
 
 const CAMERA_OFFSET = new Vector3(-6, 12, 11);
@@ -72,8 +76,25 @@ export default function VenueScene(props: VenueSceneProps) {
   );
 }
 
-function Venue({ floors, rooms, colors, selectedKey, onSelect, label }: VenueSceneProps) {
-  const layout = useMemo(() => zoneLayout(floors, rooms), [floors, rooms]);
+function Venue({
+  floors,
+  rooms,
+  colors,
+  selectedKey,
+  onSelect,
+  label,
+  floorId = null,
+  floorLabel,
+}: VenueSceneProps) {
+  const stacked = floorId === null;
+  // Stacked floors sit further apart so you can see into each one.
+  const layout = useMemo(
+    () => zoneLayout(floors, rooms, { floorGap: stacked ? 4.5 : 3 }),
+    [floors, rooms, stacked],
+  );
+  const visible = layout.floors.filter((f) => stacked || f.floor.id === floorId);
+  const visibleIds = new Set(visible.map((f) => f.floor.id));
+  const focused = stacked ? null : visible[0];
   const controls = useRef<ControlsHandle>(null);
   const roomKeys = useMemo(() => new Set(rooms.map((r) => r.key)), [rooms]);
   /** Rooms found as named nodes in a floor's GLB model → top-center of that node, in scene units. */
@@ -100,10 +121,34 @@ function Venue({ floors, rooms, colors, selectedKey, onSelect, label }: VenueSce
         target={[0, 0, 0]}
       />
       <CameraRig
-        target={selectedPoint ? new Vector3(...selectedPoint) : null}
+        target={
+          selectedPoint
+            ? new Vector3(...selectedPoint)
+            : focused
+              ? new Vector3(0, focused.y, 0)
+              : new Vector3(0, ((layout.floors.at(-1)?.y ?? 0) + (layout.floors[0]?.y ?? 0)) / 2, 0)
+        }
         controls={controls}
+        distance={stacked && !selectedPoint ? 2.4 : 1}
       />
-      {layout.floors.map((f) =>
+      {stacked &&
+        floorLabel &&
+        visible.map((f) => (
+          <Html
+            key={`label-${f.floor.id}`}
+            position={[f.width / 2 + 0.8, f.y + 0.3, f.depth / 2]}
+            zIndexRange={[15, 0]}
+            style={{ pointerEvents: 'none' }}
+          >
+            <p className="font-extrabold whitespace-nowrap text-ink uppercase tracking-[0.02em]">
+              {floorLabel(f.floor).split(' · ')[0]}
+              <span className="block text-xs font-medium tracking-normal text-ink-3 normal-case">
+                {floorLabel(f.floor).split(' · ').slice(1).join(' · ')}
+              </span>
+            </p>
+          </Html>
+        ))}
+      {visible.map((f) =>
         f.floor.modelUrl ? (
           <FloorModel
             key={f.floor.id}
@@ -121,7 +166,8 @@ function Venue({ floors, rooms, colors, selectedKey, onSelect, label }: VenueSce
       )}
       {[...bound].map(([key, top]) => {
         const room = roomsByKey.get(key);
-        if (!room) return null;
+        // Stacked view: room labels would float through the floors above, floor captions say enough.
+        if (stacked || !room || !room.floorId || !visibleIds.has(room.floorId)) return null;
         return (
           <group key={room.id} position={top}>
             <ZoneLabel text={label(room)} selected={key === selectedKey} height={0.4} />
@@ -129,7 +175,8 @@ function Venue({ floors, rooms, colors, selectedKey, onSelect, label }: VenueSce
         );
       })}
       {layout.zones.map((zone) => {
-        if (bound.has(zone.room.key)) return null;
+        if (stacked || bound.has(zone.room.key) || !visibleIds.has(zone.room.floorId ?? ''))
+          return null;
         const isSelected = zone.room.key === selectedKey;
         const text = label(zone.room);
         return (
@@ -365,19 +412,22 @@ function ZoneBlock({
 function CameraRig({
   target,
   controls,
+  distance = 1,
 }: {
   target: Vector3 | null;
   controls: React.RefObject<ControlsHandle | null>;
+  /** Multiplier on the usual viewing distance (the stacked building needs to be seen whole). */
+  distance?: number;
 }) {
   const { camera } = useThree();
   const flying = useRef(false);
   const goal = useRef({ target: new Vector3(), position: new Vector3() });
-  const key = target ? target.toArray().join(',') : '';
+  const key = target ? `${target.toArray().join(',')}|${distance}` : '';
 
   useEffect(() => {
     if (!target) return;
-    goal.current.target.copy(target).setY(0);
-    goal.current.position.copy(target).setY(0).add(CAMERA_OFFSET);
+    goal.current.target.copy(target);
+    goal.current.position.copy(target).addScaledVector(CAMERA_OFFSET, distance);
     flying.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run only when the target point changes
   }, [key]);

@@ -35,6 +35,8 @@ export function VenueMap() {
   );
 
   const placed = data.rooms.filter((r) => r.floorId && r.area);
+  /** undefined = not picked yet, null = all floors stacked. */
+  const [floorPick, setFloorPick] = useState<string | null | undefined>(undefined);
   const select = useCallback(
     (key: string | null) =>
       router.replace(key ? `${pathname}?room=${key}` : pathname, { scroll: false }),
@@ -61,6 +63,11 @@ export function VenueMap() {
   }
 
   const selected = data.rooms.find((r) => r.key === selectedKey);
+  const floorsTopDown = [...data.floors].sort((a, b) => b.level - a.level);
+  const placesOn = (floorId: string) => placed.filter((r) => r.floorId === floorId).length;
+  // A selected room always brings its floor into view; otherwise the picked floor (default: the busiest).
+  const busiest = [...data.floors].sort((a, b) => placesOn(b.id) - placesOn(a.id))[0]!.id;
+  const shownFloor = selected?.floorId ?? (floorPick === undefined ? busiest : floorPick);
 
   return (
     <div className="space-y-4">
@@ -91,6 +98,10 @@ export function VenueMap() {
               selectedKey={selectedKey}
               onSelect={select}
               label={label}
+              floorId={shownFloor}
+              floorLabel={(f) =>
+                `${localize(f.name)} · ${t('floorPlaces', { count: placesOn(f.id) })}`
+              }
             />
           </MapErrorBoundary>
         ) : (
@@ -103,6 +114,50 @@ export function VenueMap() {
               label={label}
             />
           </div>
+        )}
+
+        {webgl && colors && data.floors.length > 1 && (
+          <nav
+            aria-label={t('floors')}
+            className="absolute top-3 left-3 z-20 w-44 rounded-md border border-line bg-bg/90 p-1.5 shadow-sm backdrop-blur"
+          >
+            <p className="px-2 pt-1 pb-1.5 font-mono text-[10px] font-bold tracking-[0.08em] text-ink-3 uppercase">
+              {t('floors')}
+            </p>
+            {[
+              ...floorsTopDown.map((f) => ({
+                id: f.id as string | null,
+                name: localize(f.name),
+                places: placesOn(f.id),
+              })),
+              { id: null, name: t('allFloors'), places: placed.length },
+            ].map((f) => {
+              const active = shownFloor === f.id;
+              return (
+                <button
+                  key={f.id ?? 'all'}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setFloorPick(f.id);
+                    if (selected && selected.floorId !== f.id) select(null);
+                  }}
+                  className={`flex w-full items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+                    active
+                      ? 'bg-ink font-bold text-bg'
+                      : 'text-ink-2 hover:bg-surface hover:text-ink'
+                  } ${f.id === null ? 'mt-1 border-t border-line pt-2' : ''}`}
+                >
+                  <span className="truncate">{f.name}</span>
+                  <span
+                    className={`font-mono text-xs tabular-nums ${active ? 'text-bg/70' : 'text-ink-3'}`}
+                  >
+                    {f.places}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
         )}
 
         {selected && (
