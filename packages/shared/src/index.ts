@@ -11,3 +11,4 @@ export * from './schemas/attendee.js';
 export * from './schemas/admin.js';
 export * from './schemas/public-event.js';
 export * from './schemas/event-config.js';
+export * from './schemas/stats.js';

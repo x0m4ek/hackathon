@@ -3,6 +3,7 @@ import {
   CreateRoomInput,
   EventConfigSchema,
   EventSchema,
+  EventStatsSchema,
   PublicEventSchema,
   RoomSchema,
   SetClockInput,
@@ -26,3 +27,4 @@ export class EventConfigDto extends createZodDto(EventConfigSchema) {}
 export class ImportResultDto extends createZodDto(
   z.object({ eventId: z.uuid(), created: z.number(), updated: z.number(), deleted: z.number() }),
 ) {}
+export class EventStatsDto extends createZodDto(EventStatsSchema) {}

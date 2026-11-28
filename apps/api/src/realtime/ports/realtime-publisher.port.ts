@@ -9,4 +9,6 @@ export interface RealtimePublisher {
     name: E,
     payload: ServerEventPayload<E>,
   ): void;
+  /** Connections currently joined to the event's live channel. */
+  onlineCount(eventId: string): Promise<number>;
 }

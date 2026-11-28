@@ -64,4 +64,9 @@ export class EventsGateway implements RealtimePublisher {
       payload,
     );
   }
+
+  async onlineCount(eventId: string): Promise<number> {
+    if (!this.server) return 0;
+    return (await this.server.in(eventRoom(eventId)).fetchSockets()).length;
+  }
 }
