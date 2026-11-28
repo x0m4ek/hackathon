@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { formatDay, formatRange, formatTime, minutesLeft, progress } from './format';
+import { dayKey, formatDay, formatRange, formatTime, minutesLeft, progress } from './format';
 
 describe('formatting in the event time zone', () => {
   const originalTz = process.env.TZ;
@@ -48,5 +48,11 @@ describe('progress', () => {
     const end = '2027-05-12T10:00:00.000Z';
     expect(progress(start, end, new Date('2027-05-12T09:15:00.000Z'))).toBe(0.25);
     expect(progress(start, end, new Date('2027-05-12T11:00:00.000Z'))).toBe(1);
+  });
+});
+
+describe('dayKey', () => {
+  it('uses the calendar day in the event time zone', () => {
+    expect(dayKey('2026-11-28T23:30:00Z', 'Europe/Bratislava')).toBe('2026-11-29');
   });
 });

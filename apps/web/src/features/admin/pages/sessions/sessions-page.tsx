@@ -1,7 +1,18 @@
 'use client';
 
 import type { CreateSessionInput, Locale, Session } from '@eventloop/shared';
-import { Ban, CalendarDays, Pencil, Plus, RotateCcw, Search, Star, Trash2 } from 'lucide-react';
+import {
+  Ban,
+  CalendarDays,
+  LayoutGrid,
+  List,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Search,
+  Star,
+  Trash2,
+} from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { useLocalize } from '@/i18n/use-localize';
@@ -18,6 +29,7 @@ import { useEventAction } from '../../use-event-action';
 import { useEventStats } from '../../use-event-stats';
 import { matchesSearch } from './search';
 import { SessionForm } from './session-form';
+import { SessionsGrid } from './sessions-grid';
 
 type StatusFilter = 'all' | 'scheduled' | 'cancelled';
 
@@ -32,6 +44,7 @@ export function SessionsPage() {
   const [roomId, setRoomId] = useState('');
   const [status, setStatus] = useState<StatusFilter>('all');
   const [editing, setEditing] = useState<Session | 'new' | null>(null);
+  const [view, setView] = useState<'table' | 'grid'>('table');
 
   const rooms = useMemo(() => new Map(data.rooms.map((r) => [r.id, r])), [data.rooms]);
   const speakers = useMemo(() => new Map(data.speakers.map((s) => [s.id, s])), [data.speakers]);
@@ -122,6 +135,28 @@ export function SessionsPage() {
           <option value="scheduled">Scheduled</option>
           <option value="cancelled">Cancelled</option>
         </SelectInput>
+        <div
+          className="flex rounded-full border border-line bg-bg p-0.5"
+          role="group"
+          aria-label="View"
+        >
+          {(
+            [
+              ['table', List, 'Table'],
+              ['grid', LayoutGrid, 'Rooms × time'],
+            ] as const
+          ).map(([id, Icon, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={view === id}
+              onClick={() => setView(id)}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm transition-colors ${view === id ? 'bg-surface-2 text-ink' : 'text-ink-3 hover:text-ink'}`}
+            >
+              <Icon className="size-4" aria-hidden /> {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {data.sessions.length === 0 ? (
@@ -141,6 +176,8 @@ export function SessionsPage() {
             ) : undefined
           }
         />
+      ) : view === 'grid' ? (
+        <SessionsGrid data={data} onEdit={(s) => setEditing(s)} />
       ) : visible.length === 0 ? (
         <EmptyState
           icon={Search}

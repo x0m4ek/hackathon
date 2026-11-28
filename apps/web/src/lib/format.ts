@@ -1,3 +1,4 @@
+import { toZonedInput } from './zoned-time';
 import type { Locale } from '@eventloop/shared';
 
 const INTL_LOCALE: Record<Locale, string> = { en: 'en-GB', sk: 'sk-SK' };
@@ -56,4 +57,15 @@ export function progress(startIso: string, endIso: string, now: Date): number {
   const span = Date.parse(endIso) - start;
   if (span <= 0) return 1;
   return Math.min(1, Math.max(0, (now.getTime() - start) / span));
+}
+
+/** `YYYY-MM-DD` of the instant in the event time zone. */
+export function dayKey(iso: string, timeZone: string): string {
+  return toZonedInput(iso, timeZone).slice(0, 10);
+}
+
+/** Minutes since midnight of the instant in the event time zone. */
+export function minuteOfDay(iso: string, timeZone: string): number {
+  const [hh, mm] = toZonedInput(iso, timeZone).slice(11).split(':').map(Number);
+  return hh! * 60 + mm!;
 }
