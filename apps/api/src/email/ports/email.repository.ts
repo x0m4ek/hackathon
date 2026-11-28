@@ -1,4 +1,10 @@
-import type { EmailAudience, EmailKind, EmailLogEntry, Locale } from '@eventloop/shared';
+import type {
+  EmailAudience,
+  EmailAutomationInput,
+  EmailKind,
+  EmailLogEntry,
+  Locale,
+} from '@eventloop/shared';
 import type { EmailEventInfo } from '../domain/render';
 
 export const EMAIL_REPOSITORY = Symbol('EMAIL_REPOSITORY');
@@ -10,9 +16,16 @@ export interface Recipient {
   lastName: string;
   locale: Locale;
   marketingOptIn: boolean;
+  remindersEnabled: boolean;
 }
 
-export type EmailEvent = EmailEventInfo & { id: string };
+export type EmailEvent = EmailEventInfo & { id: string; endsAt: Date };
+
+export interface AutomationRecord extends EmailAutomationInput {
+  id: string;
+  eventId: string;
+  sent: number;
+}
 
 export interface NewEmailLog {
   kind: EmailKind;
@@ -24,6 +37,7 @@ export interface NewEmailLog {
   subject: string;
   status: 'sent' | 'failed';
   error: string | null;
+  automationId?: string | null;
 }
 
 export interface EmailRepository {
@@ -40,5 +54,14 @@ export interface EmailRepository {
    * Favorites of published events starting in (now, until] whose user has reminders on and
    * has not had the automatic reminder for that event yet.
    */
+  listAutomations(eventId: string): Promise<AutomationRecord[]>;
+  findAutomation(id: string): Promise<AutomationRecord | null>;
+  createAutomation(eventId: string, input: EmailAutomationInput): Promise<AutomationRecord>;
+  updateAutomation(id: string, input: EmailAutomationInput): Promise<AutomationRecord | null>;
+  deleteAutomation(id: string): Promise<boolean>;
+  /** Enabled automations of published events, with their event. */
+  activeAutomations(): Promise<Array<{ automation: AutomationRecord; event: EmailEvent }>>;
+  /** The automation's audience minus everyone it already emailed. */
+  automationRecipients(a: AutomationRecord): Promise<Recipient[]>;
   dueReminders(now: Date, until: Date): Promise<Array<{ user: Recipient; event: EmailEvent }>>;
 }

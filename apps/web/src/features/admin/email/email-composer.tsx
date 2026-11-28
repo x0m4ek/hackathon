@@ -71,6 +71,7 @@ export function EmailComposer({
   const [pickedEvent, setPickedEvent] = useState<string | null>(null);
   // null until the admin types; until then the text follows the kind's template.
   const [edits, setEdits] = useState<Text | null>(null);
+  const [lang, setLang] = useState<'auto' | 'en' | 'sk'>('auto');
   const [busy, setBusy] = useState<'test' | 'send' | null>(null);
   const [error, setError] = useState<unknown>(null);
 
@@ -81,7 +82,9 @@ export function EmailComposer({
   const template = useEmailTemplate(kind, eventId, ready);
   const text: Text = edits ?? template.data ?? { subject: emptyText(), body: emptyText() };
   const draft: EmailDraft | null =
-    ready && text.subject.en.trim() && text.body.en.trim() ? { kind, eventId, ...text } : null;
+    ready && text.subject.en.trim() && text.body.en.trim()
+      ? { kind, eventId, ...text, locale: lang === 'auto' ? null : lang }
+      : null;
   const previewDraft = useDebounced(JSON.stringify(draft), 400);
   const preview = useEmailPreview(JSON.parse(previewDraft) as EmailDraft | null, previewUserId);
 
@@ -138,7 +141,7 @@ export function EmailComposer({
   return (
     <div className="space-y-5">
       {extra}
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:items-start">
+      <div className="grid gap-6">
         <form ref={form} onSubmit={submit} className="min-w-0 space-y-5">
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Kind" tip="Each kind starts from its own default text.">
@@ -151,6 +154,23 @@ export function EmailComposer({
                     setEdits(null);
                   }}
                   options={EMAIL_KINDS.map((k) => ({ value: k, label: KIND_LABELS[k] }))}
+                />
+              )}
+            </Field>
+            <Field
+              label="Language"
+              tip="Auto sends each person the version in their own language. English or Slovak sends that version to everyone."
+            >
+              {(id) => (
+                <Select
+                  id={id}
+                  value={lang}
+                  onChange={setLang}
+                  options={[
+                    { value: 'auto', label: 'Auto (each person’s language)' },
+                    { value: 'en', label: 'English' },
+                    { value: 'sk', label: 'Slovak' },
+                  ]}
                 />
               )}
             </Field>
@@ -272,7 +292,7 @@ export function EmailComposer({
                 title="Email preview"
                 sandbox=""
                 srcDoc={preview.data.html}
-                className="block h-[560px] w-full bg-white"
+                className="block h-[640px] w-full bg-white"
               />
             </div>
           ) : preview.error ? (

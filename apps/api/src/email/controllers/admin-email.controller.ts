@@ -1,11 +1,13 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -14,6 +16,9 @@ import { AdminGuard, CurrentAdmin } from '../../admins';
 import type { AdminRecord } from '../../admins/ports/admins.repository';
 import {
   EmailAudienceCountsDto,
+  EmailAudienceCountsQueryDto,
+  EmailAutomationDto,
+  EmailAutomationInputDto,
   EmailDraftInputDto,
   EmailLogEntryDto,
   EmailLogQueryDto,
@@ -79,8 +84,11 @@ export class AdminEmailController {
 
   @Get('events/:id/email/audiences')
   @ApiOkResponse({ type: EmailAudienceCountsDto })
-  audiences(@Param('id', ParseUUIDPipe) id: string): Promise<EmailAudienceCountsDto> {
-    return this.email.audienceCounts(id);
+  audiences(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: EmailAudienceCountsQueryDto,
+  ): Promise<EmailAudienceCountsDto> {
+    return this.email.audienceCounts(id, query.audiences);
   }
 
   @Post('events/:id/email')
@@ -91,5 +99,35 @@ export class AdminEmailController {
     @Body() body: EventEmailInputDto,
   ): Promise<SendResultDto> {
     return this.email.sendToEvent(id, body);
+  }
+
+  @Get('events/:id/email/automations')
+  @ApiOkResponse({ type: [EmailAutomationDto] })
+  automations(@Param('id', ParseUUIDPipe) id: string): Promise<EmailAutomationDto[]> {
+    return this.email.listAutomations(id);
+  }
+
+  @Post('events/:id/email/automations')
+  @ApiOkResponse({ type: EmailAutomationDto })
+  createAutomation(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: EmailAutomationInputDto,
+  ): Promise<EmailAutomationDto> {
+    return this.email.createAutomation(id, body);
+  }
+
+  @Put('email/automations/:id')
+  @ApiOkResponse({ type: EmailAutomationDto })
+  updateAutomation(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: EmailAutomationInputDto,
+  ): Promise<EmailAutomationDto> {
+    return this.email.updateAutomation(id, body);
+  }
+
+  @Delete('email/automations/:id')
+  @HttpCode(204)
+  deleteAutomation(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.email.deleteAutomation(id);
   }
 }

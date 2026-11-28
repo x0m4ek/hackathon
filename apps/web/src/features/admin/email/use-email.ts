@@ -4,6 +4,8 @@ import {
   type EmailDraft,
   type EmailKind,
   EmailAudienceCountsSchema,
+  EmailAutomationSchema,
+  type EmailAutomationInput,
   EmailLogEntrySchema,
   EmailPreviewSchema,
   EmailTemplateSchema,
@@ -59,12 +61,15 @@ export function useEmailLog(filter: { eventId?: string; userId?: string }) {
   });
 }
 
-export function useAudienceCounts(eventId: string) {
+/** Per-group counts, plus `selected` for the union of `audiences`. */
+export function useAudienceCounts(eventId: string, audiences: readonly string[]) {
   const adminApi = useAdminApi();
+  const q = audiences.length ? `?audiences=${audiences.join(',')}` : '';
   return useQuery({
-    queryKey: [...KEY, 'audiences', eventId],
+    queryKey: [...KEY, 'audiences', eventId, q],
+    placeholderData: keepPreviousData,
     queryFn: ({ signal }) =>
-      adminApi(`/admin/events/${eventId}/email/audiences`, {
+      adminApi(`/admin/events/${eventId}/email/audiences${q}`, {
         schema: EmailAudienceCountsSchema,
         signal,
       }),
@@ -98,4 +103,38 @@ export function useDebounced<T>(value: T, ms: number): T {
     return () => clearTimeout(t);
   }, [value, ms]);
   return debounced;
+}
+
+export function useAutomations(eventId: string) {
+  const adminApi = useAdminApi();
+  return useQuery({
+    queryKey: [...KEY, 'automations', eventId],
+    queryFn: ({ signal }) =>
+      adminApi(`/admin/events/${eventId}/email/automations`, {
+        schema: z.array(EmailAutomationSchema),
+        signal,
+      }),
+  });
+}
+
+/** Create (no id), update or delete an automation, then refresh the list. */
+export function useSaveAutomation(eventId: string) {
+  const adminApi = useAdminApi();
+  const client = useQueryClient();
+  return async (id: string | null, input: EmailAutomationInput | null) => {
+    if (input === null) await adminApi(`/admin/email/automations/${id}`, { method: 'DELETE' });
+    else if (id)
+      await adminApi(`/admin/email/automations/${id}`, {
+        method: 'PUT',
+        body: input,
+        schema: EmailAutomationSchema,
+      });
+    else
+      await adminApi(`/admin/events/${eventId}/email/automations`, {
+        method: 'POST',
+        body: input,
+        schema: EmailAutomationSchema,
+      });
+    await client.invalidateQueries({ queryKey: [...KEY, 'automations', eventId] });
+  };
 }

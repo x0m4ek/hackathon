@@ -1,9 +1,17 @@
-import type { EmailAudience, EmailLogEntry, Locale } from '@eventloop/shared';
+import type { EmailAudience, EmailAutomationInput, EmailLogEntry, Locale } from '@eventloop/shared';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, desc, eq, gt, lte, notExists, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, lte, notExists, sql } from 'drizzle-orm';
 import { DB, type Database } from '../../database';
-import { emailLog, eventAttendance, events, favorites, users } from '../../database/schema';
+import {
+  emailAutomations,
+  emailLog,
+  eventAttendance,
+  events,
+  favorites,
+  users,
+} from '../../database/schema';
 import type {
+  AutomationRecord,
   EmailEvent,
   EmailRepository,
   NewEmailLog,
@@ -17,6 +25,7 @@ const recipientColumns = {
   lastName: users.lastName,
   locale: users.locale,
   marketingOptIn: users.marketingOptIn,
+  remindersEnabled: users.remindersEnabled,
 };
 
 const eventColumns = {
@@ -24,9 +33,22 @@ const eventColumns = {
   slug: events.slug,
   name: events.name,
   startsAt: events.startsAt,
+  endsAt: events.endsAt,
   timezone: events.timezone,
   venueName: events.venueName,
   coverUrl: events.coverUrl,
+};
+
+const automationColumns = {
+  id: emailAutomations.id,
+  eventId: emailAutomations.eventId,
+  trigger: emailAutomations.trigger,
+  offsetMinutes: emailAutomations.offsetMinutes,
+  audiences: emailAutomations.audiences,
+  subject: emailAutomations.subject,
+  body: emailAutomations.body,
+  enabled: emailAutomations.enabled,
+  sent: sql<number>`(select count(*)::int from email_log l where l.automation_id = ${emailAutomations}.id and l.status = 'sent')`,
 };
 
 @Injectable()
@@ -62,6 +84,72 @@ export class DrizzleEmailRepository implements EmailRepository {
     await this.db.insert(emailLog).values(entry).onConflictDoNothing();
   }
 
+  listAutomations(eventId: string): Promise<AutomationRecord[]> {
+    return this.db
+      .select(automationColumns)
+      .from(emailAutomations)
+      .where(eq(emailAutomations.eventId, eventId))
+      .orderBy(asc(emailAutomations.createdAt));
+  }
+
+  async findAutomation(id: string): Promise<AutomationRecord | null> {
+    const [row] = await this.db
+      .select(automationColumns)
+      .from(emailAutomations)
+      .where(eq(emailAutomations.id, id));
+    return row ?? null;
+  }
+
+  async createAutomation(eventId: string, input: EmailAutomationInput): Promise<AutomationRecord> {
+    const [row] = await this.db
+      .insert(emailAutomations)
+      .values({ ...input, eventId })
+      .returning({ id: emailAutomations.id });
+    return (await this.findAutomation(row!.id))!;
+  }
+
+  async updateAutomation(
+    id: string,
+    input: EmailAutomationInput,
+  ): Promise<AutomationRecord | null> {
+    const [row] = await this.db
+      .update(emailAutomations)
+      .set(input)
+      .where(eq(emailAutomations.id, id))
+      .returning({ id: emailAutomations.id });
+    return row ? this.findAutomation(row.id) : null;
+  }
+
+  async deleteAutomation(id: string): Promise<boolean> {
+    const rows = await this.db
+      .delete(emailAutomations)
+      .where(eq(emailAutomations.id, id))
+      .returning({ id: emailAutomations.id });
+    return rows.length > 0;
+  }
+
+  activeAutomations(): Promise<Array<{ automation: AutomationRecord; event: EmailEvent }>> {
+    return this.db
+      .select({ automation: automationColumns, event: eventColumns })
+      .from(emailAutomations)
+      .innerJoin(events, eq(events.id, emailAutomations.eventId))
+      .where(and(eq(emailAutomations.enabled, true), eq(events.published, true)));
+  }
+
+  async automationRecipients(a: AutomationRecord): Promise<Recipient[]> {
+    const done = new Set(
+      (
+        await this.db
+          .select({ userId: emailLog.userId })
+          .from(emailLog)
+          .where(eq(emailLog.automationId, a.id))
+      ).map((r) => r.userId),
+    );
+    const groups = await Promise.all(a.audiences.map((g) => this.audience(a.eventId, g)));
+    const people = new Map(groups.flat().map((r) => [r.id, r]));
+    return [...people.values()].filter((r) => !done.has(r.id));
+  }
+
   async listLog(filter: {
     eventId?: string;
     userId?: string;
@@ -78,7 +166,7 @@ export class DrizzleEmailRepository implements EmailRepository {
       )
       .orderBy(desc(emailLog.createdAt), desc(emailLog.id))
       .limit(filter.limit);
-    return rows.map(({ toEmail, createdAt, ...r }) => ({
+    return rows.map(({ toEmail, createdAt, automationId: _automationId, ...r }) => ({
       ...r,
       to: toEmail,
       createdAt: createdAt.toISOString(),

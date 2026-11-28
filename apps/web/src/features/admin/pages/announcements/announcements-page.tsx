@@ -18,12 +18,13 @@ export function AnnouncementsPage() {
   const adminApi = useAdminApi();
   const [message, setMessage] = useState<LocalizedText>(emptyText());
   const [level, setLevel] = useState<AnnouncementLevel>('info');
+  const [email, setEmail] = useState(false);
   const base = `/admin/events/${event.id}/announcements`;
 
   const send = useEventAction(
     event.slug,
-    () => adminApi(base, { method: 'POST', body: { message, level } }),
-    'Announcement sent to everyone',
+    () => adminApi(base, { method: 'POST', body: { message, level, email } }),
+    email ? 'Announcement sent · emails going out' : 'Announcement sent to everyone',
   );
   const remove = useEventAction(
     event.slug,
@@ -73,6 +74,21 @@ export function AnnouncementsPage() {
                 </label>
               ))}
             </fieldset>
+            <label className="flex items-start gap-3 rounded-sm border-[1.5px] border-line p-3.5">
+              <input
+                type="checkbox"
+                checked={email}
+                onChange={(e) => setEmail(e.target.checked)}
+                className="mt-0.5 size-5 shrink-0 accent-accent"
+              />
+              <span>
+                <span className="block text-sm font-bold text-ink">Also send by email</span>
+                <span className="block text-[13px] font-medium text-ink-3">
+                  To people who saved the event or checked in, with reminders on. Goes out in the
+                  background; the banner shows right away either way.
+                </span>
+              </span>
+            </label>
             {(message.en || message.sk) && (
               <div
                 className={`rounded-sm p-3 text-sm ${level === 'warning' ? 'bg-warn-soft' : 'bg-accent-soft'}`}

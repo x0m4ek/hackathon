@@ -1,11 +1,19 @@
 import {
+  AUTOMATION_GRACE_MINUTES,
   EMAIL_AUDIENCES,
+  type EmailAudience,
+  type EmailAutomation,
+  type EmailAutomationInput,
+  type Locale,
+  automationFireAt,
+  automationKind,
   type EmailAudienceCounts,
   type EmailDraft,
   type EmailKind,
   type EmailLogEntry,
   type EmailPreview,
   type EmailTemplate,
+  type AnnouncementLevel,
   type EventEmailInput,
   type LocalizedText,
   type SendResult,
@@ -18,8 +26,13 @@ import { EventNotFoundError } from '../../events';
 import { UserNotFoundError } from '../../users/errors/user.errors';
 import { renderEmail } from '../domain/render';
 import { DEFAULT_TEMPLATES } from '../domain/templates';
-import { EmailNoConsentError, InvalidUnsubscribeTokenError } from '../errors/email.errors';
 import {
+  EmailAutomationNotFoundError,
+  EmailNoConsentError,
+  InvalidUnsubscribeTokenError,
+} from '../errors/email.errors';
+import {
+  type AutomationRecord,
   EMAIL_REPOSITORY,
   type EmailEvent,
   type EmailRepository,
@@ -39,6 +52,9 @@ export interface Delivery {
   event: EmailEvent | null;
   subject: LocalizedText;
   body: LocalizedText;
+  /** Overrides the recipient's language. */
+  locale?: Locale | null;
+  automationId?: string;
 }
 
 @Injectable()
@@ -72,10 +88,11 @@ export class EmailService {
     ]);
     const { subject, html } = renderEmail({
       ...draft,
-      locale: to.locale,
+      locale: draft.locale ?? to.locale,
       firstName: to.firstName,
       event,
       webOrigin: this.webOrigin,
+      apiOrigin: this.config.API_PUBLIC_URL,
       unsubscribeUrl: '#',
     });
     return { subject, html };
@@ -106,7 +123,7 @@ export class EmailService {
     );
   }
 
-  async audienceCounts(eventId: string): Promise<EmailAudienceCounts> {
+  async audienceCounts(eventId: string, selected?: EmailAudience[]): Promise<EmailAudienceCounts> {
     await this.requireEvent(eventId);
     const entries = await Promise.all(
       EMAIL_AUDIENCES.map(async (audience) => {
@@ -117,13 +134,21 @@ export class EmailService {
         ] as const;
       }),
     );
-    return Object.fromEntries(entries) as EmailAudienceCounts;
+    const counts = Object.fromEntries(entries) as EmailAudienceCounts;
+    if (selected?.length) {
+      const people = await this.peopleIn(eventId, selected);
+      counts.selected = {
+        total: people.length,
+        reachable: people.filter((p) => p.marketingOptIn).length,
+      };
+    }
+    return counts;
   }
 
   /** The event in the path is attached to the email, whatever `draft.eventId` says. */
-  async sendToEvent(eventId: string, { draft, audience }: EventEmailInput): Promise<SendResult> {
+  async sendToEvent(eventId: string, { draft, audiences }: EventEmailInput): Promise<SendResult> {
     const event = await this.requireEvent(eventId);
-    const people = await this.repo.audience(eventId, audience);
+    const people = await this.peopleIn(eventId, audiences);
     const reachable = people.filter((p) => p.marketingOptIn);
     // ponytail: sequential sends, fine for event-sized audiences; Resend batch API if they grow.
     const outcomes: boolean[] = [];
@@ -133,6 +158,92 @@ export class EmailService {
       );
     }
     return this.result(outcomes, people.length - reachable.length);
+  }
+
+  async listAutomations(eventId: string): Promise<EmailAutomation[]> {
+    const event = await this.requireEvent(eventId);
+    return (await this.repo.listAutomations(eventId)).map((a) => toAutomation(a, event));
+  }
+
+  async createAutomation(eventId: string, input: EmailAutomationInput): Promise<EmailAutomation> {
+    const event = await this.requireEvent(eventId);
+    return toAutomation(await this.repo.createAutomation(eventId, input), event);
+  }
+
+  async updateAutomation(id: string, input: EmailAutomationInput): Promise<EmailAutomation> {
+    const a = await this.repo.updateAutomation(id, input);
+    if (!a) throw new EmailAutomationNotFoundError();
+    return toAutomation(a, await this.requireEvent(a.eventId));
+  }
+
+  async deleteAutomation(id: string): Promise<void> {
+    if (!(await this.repo.deleteAutomation(id))) throw new EmailAutomationNotFoundError();
+  }
+
+  /**
+   * Sends every automation whose moment has come (within the grace window) to the people it
+   * has not emailed yet. Reminders need reminders on; the thank-you needs organizer consent.
+   */
+  async runAutomations(now: Date): Promise<number> {
+    let sent = 0;
+    for (const { automation, event } of await this.repo.activeAutomations()) {
+      const fireAt = automationFireAt(automation, event).getTime();
+      if (now.getTime() < fireAt || now.getTime() > fireAt + AUTOMATION_GRACE_MINUTES * 60_000)
+        continue;
+      const kind = automationKind(automation.trigger);
+      for (const user of await this.repo.automationRecipients(automation)) {
+        if (!(kind === 'thanks' ? user.marketingOptIn : user.remindersEnabled)) continue;
+        const ok = await this.deliver({
+          kind,
+          automatic: true,
+          userId: user.id,
+          to: user,
+          event,
+          subject: automation.subject,
+          body: automation.body,
+          automationId: automation.id,
+        });
+        if (ok) sent++;
+      }
+    }
+    return sent;
+  }
+
+  /**
+   * Emails an announcement to everyone who saved the event or checked in and has reminders on.
+   * Never throws: failures are logged per recipient and the rest still go out.
+   */
+  async emailAnnouncement(
+    eventId: string,
+    message: LocalizedText,
+    level: AnnouncementLevel,
+  ): Promise<number> {
+    try {
+      const event = await this.requireEvent(eventId);
+      let sent = 0;
+      for (const user of await this.peopleIn(eventId, ['favorites', 'attended'])) {
+        if (!user.remindersEnabled) continue;
+        const ok = await this.deliver({
+          kind: 'custom',
+          automatic: true,
+          userId: user.id,
+          to: user,
+          event,
+          subject:
+            level === 'warning'
+              ? { en: 'Important: {{eventName}}', sk: 'Dôležité: {{eventName}}' }
+              : { en: 'Update from {{eventName}}', sk: 'Novinka z {{eventName}}' },
+          body: message,
+        });
+        if (ok) sent++;
+      }
+      return sent;
+    } catch (e) {
+      this.logger.error(
+        `Announcement email for event ${eventId} failed: ${e instanceof Error ? e.message : String(e)}`,
+      );
+      return 0;
+    }
   }
 
   listLog(filter: { eventId?: string; userId?: string; limit: number }): Promise<EmailLogEntry[]> {
@@ -161,10 +272,11 @@ export class EmailService {
       kind: d.kind,
       subject: d.subject,
       body: d.body,
-      locale: d.to.locale,
+      locale: d.locale ?? d.to.locale,
       firstName: d.to.firstName,
       event: d.event,
       webOrigin: this.webOrigin,
+      apiOrigin: this.config.API_PUBLIC_URL,
       unsubscribeUrl,
     });
     const name = `${d.to.firstName} ${d.to.lastName}`.trim();
@@ -191,8 +303,15 @@ export class EmailService {
       subject: rendered.subject,
       status: error ? 'failed' : 'sent',
       error: error?.slice(0, 1000) ?? null,
+      automationId: d.automationId ?? null,
     });
     return !error;
+  }
+
+  /** Everyone in any of the groups, each person once. */
+  private async peopleIn(eventId: string, audiences: EmailAudience[]): Promise<Recipient[]> {
+    const groups = await Promise.all(audiences.map((a) => this.repo.audience(eventId, a)));
+    return [...new Map(groups.flat().map((p) => [p.id, p])).values()];
   }
 
   private unsubscribeUrl(userId: string): string {
@@ -221,6 +340,12 @@ export class EmailService {
     return event;
   }
 }
+
+const toAutomation = ({ sent, ...a }: AutomationRecord, event: EmailEvent): EmailAutomation => ({
+  ...a,
+  sent,
+  fireAt: automationFireAt(a, event).toISOString(),
+});
 
 const adminRecipient = (admin: AdminRecord) => ({
   email: admin.email,

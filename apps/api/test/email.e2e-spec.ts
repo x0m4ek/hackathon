@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { eventAttendance, users } from '../src/database/schema';
-import { MAIL_SENDER, type MailMessage, ReminderJob } from '../src/email';
+import { EmailService, MAIL_SENDER, type MailMessage, ReminderJob } from '../src/email';
 import { createTestApp } from './app';
 import { createTestDb, resetDb } from './db';
 import { adminToken, createEvent } from './helpers';
@@ -210,13 +210,28 @@ describe('email', () => {
       attended: { total: 1, reachable: 1 },
     });
 
+    // b is both a favorite and going: counted once in the union.
+    const union = await http()
+      .get(`/admin/events/${event.id}/email/audiences?audiences=favorites,going`)
+      .set(bearer(admin))
+      .expect(200);
+    expect(union.body.selected).toEqual({ total: 2, reachable: 1 });
+
     const res = await http()
       .post(`/admin/events/${event.id}/email`)
       .set(bearer(admin))
-      .send({ audience: 'favorites', draft: draft({ kind: 'invitation', eventId: event.id }) })
+      .send({
+        audiences: ['favorites', 'going'],
+        draft: draft({ kind: 'invitation', eventId: event.id }),
+      })
       .expect(200);
     expect(res.body).toEqual({ sent: 1, skipped: 1, failed: 0 });
     expect(sent.map((m) => m.to.email)).toEqual(['a@x.io']);
+    await http()
+      .post(`/admin/events/${event.id}/email`)
+      .set(bearer(admin))
+      .send({ audiences: [], draft: draft() })
+      .expect(400);
 
     const log = await http()
       .get(`/admin/email/log?eventId=${event.id}`)
@@ -276,5 +291,116 @@ describe('email', () => {
     // An admin-sent reminder does not block the automatic one, and the 48h event comes due later.
     expect(await job.runOnce(new Date(Date.now() + 30 * HOUR))).toBe(1);
     expect(sent[1]!.html).toContain('/sk/e/later');
+  });
+
+  it('sends a forced language to everyone', async () => {
+    const user = await register('sk@x.io', { locale: 'sk', marketingOptIn: true });
+    await http()
+      .post(`/admin/users/${user.id}/email`)
+      .set(bearer(admin))
+      .send({ draft: draft({ locale: 'en' }) })
+      .expect(200);
+    expect(sent[0]!.subject).toBe('Hello sk');
+  });
+
+  it('runs event automations once per person, in their window, to the chosen audience', async () => {
+    const service = app.get(EmailService);
+    const event = await soonEvent('auto', 1);
+    const fan = await register('fan@x.io');
+    const guest = await register('guest@x.io', { marketingOptIn: true });
+    await favorite(fan.token, event.id);
+    await testDb.db
+      .insert(eventAttendance)
+      .values({ userId: guest.id, eventId: event.id, status: 'attended' });
+    const automation = (over: Record<string, unknown>) =>
+      http()
+        .post(`/admin/events/${event.id}/email/automations`)
+        .set(bearer(admin))
+        .send({
+          trigger: 'before_start',
+          offsetMinutes: 120,
+          audiences: ['favorites'],
+          subject: { en: 'Soon: {{eventName}}', sk: '' },
+          body: { en: 'See you, {{firstName}}', sk: '' },
+          enabled: true,
+          ...over,
+        })
+        .expect(201);
+    const before = (await automation({})).body;
+    await automation({
+      trigger: 'after_end',
+      offsetMinutes: 0,
+      audiences: ['attended', 'favorites'],
+    });
+
+    // 2 h before a start 1 h away: due now, once.
+    expect(await service.runAutomations(new Date())).toBe(1);
+    expect(sent.map((m) => m.to.email)).toEqual(['fan@x.io']);
+    expect(await service.runAutomations(new Date())).toBe(0);
+
+    // After the end (3 h from now) the thank-you goes to the checked-in guest only.
+    expect(await service.runAutomations(new Date(Date.now() + 3.5 * HOUR))).toBe(1);
+    expect(sent[1]!.to.email).toBe('guest@x.io');
+    // Long past the grace window nothing more is sent.
+    expect(await service.runAutomations(new Date(Date.now() + 30 * HOUR))).toBe(0);
+
+    const list = await http()
+      .get(`/admin/events/${event.id}/email/automations`)
+      .set(bearer(admin))
+      .expect(200);
+    expect(list.body.map((a: { sent: number }) => a.sent)).toEqual([1, 1]);
+
+    await http()
+      .put(`/admin/email/automations/${before.id}`)
+      .set(bearer(admin))
+      .send({
+        ...before,
+        id: undefined,
+        eventId: undefined,
+        fireAt: undefined,
+        sent: undefined,
+        enabled: false,
+      })
+      .expect(200);
+    await http().delete(`/admin/email/automations/${before.id}`).set(bearer(admin)).expect(204);
+    await http().delete(`/admin/email/automations/${before.id}`).set(bearer(admin)).expect(404);
+  });
+
+  it('copies an announcement to email in the background; a failed send does not fail it', async () => {
+    const event = await soonEvent('news', 1);
+    const fan = await register('fan@x.io');
+    const quiet = await register('quiet@x.io');
+    await testDb.db.update(users).set({ remindersEnabled: false }).where(eq(users.id, quiet.id));
+    await favorite(fan.token, event.id);
+    await favorite(quiet.token, event.id);
+
+    failNext = true;
+    await http()
+      .post(`/admin/events/${event.id}/announcements`)
+      .set(bearer(admin))
+      .send({ message: { en: 'Lunch moved to 13:00' }, level: 'warning', email: true })
+      .expect(201);
+    const logged = async () =>
+      (await http().get(`/admin/email/log?eventId=${event.id}`).set(bearer(admin))).body as {
+        status: string;
+      }[];
+    await expect.poll(logged).toEqual([expect.objectContaining({ status: 'failed' })]);
+
+    await http()
+      .post(`/admin/events/${event.id}/announcements`)
+      .set(bearer(admin))
+      .send({ message: { en: 'Doors open' }, email: true })
+      .expect(201);
+    await expect.poll(() => sent.length).toBe(1);
+    expect(sent[0]!.to.email).toBe('fan@x.io');
+    expect(sent[0]!.text).toContain('Doors open');
+
+    // Without the flag nothing is emailed.
+    await http()
+      .post(`/admin/events/${event.id}/announcements`)
+      .set(bearer(admin))
+      .send({ message: { en: 'Quiet one' } })
+      .expect(201);
+    expect(sent).toHaveLength(1);
   });
 });

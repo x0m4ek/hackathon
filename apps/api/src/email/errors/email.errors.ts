@@ -11,3 +11,9 @@ export class InvalidUnsubscribeTokenError extends DomainError {
     super('INVALID_UNSUBSCRIBE_TOKEN', 'This unsubscribe link is not valid', 400);
   }
 }
+
+export class EmailAutomationNotFoundError extends DomainError {
+  constructor() {
+    super('EMAIL_AUTOMATION_NOT_FOUND', 'Automation not found', 404);
+  }
+}

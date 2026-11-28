@@ -60,11 +60,19 @@ describe('renderEmail', () => {
     expect(fallback.subject).toBe('Only Tech Vpred');
   });
 
-  it('leaves out the button and cover without an event, and relative covers', () => {
+  it('leaves out the event card without an event', () => {
     const plain = renderEmail(input({ kind: 'custom', event: null, ...DEFAULT_TEMPLATES.custom }));
     expect(plain.html).not.toContain('#b6f03c;color');
+    expect(plain.html).not.toContain('<img');
     expect(plain.subject).toBe('News from LinkUp');
-    const relative = renderEmail(input({ event: { ...event, coverUrl: '/assets/1' } }));
-    expect(relative.html).not.toContain('<img');
+  });
+
+  it('makes stored covers absolute and falls back to a stock photo', () => {
+    const stored = renderEmail(
+      input({ event: { ...event, coverUrl: '/assets/1' }, apiOrigin: 'https://api.linkup.app' }),
+    );
+    expect(stored.html).toContain('src="https://api.linkup.app/assets/1"');
+    const none = renderEmail(input({ event: { ...event, coverUrl: null } }));
+    expect(none.html).toMatch(/src="https:\/\/linkup\.app\/photos\/[a-z-]+\.jpg"/);
   });
 });

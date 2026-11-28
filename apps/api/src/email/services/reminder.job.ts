@@ -11,10 +11,11 @@ import { DEFAULT_TEMPLATES } from '../domain/templates';
 import { EMAIL_REPOSITORY, type EmailRepository } from '../ports/email.repository';
 import { EmailService } from './email.service';
 
-const EVERY_MS = 5 * 60 * 1000;
+const EVERY_MS = 60 * 1000;
 
 /**
- * Emails a reminder REMINDER_HOURS_BEFORE an event starts to everyone who favorited it, once.
+ * Emails a reminder REMINDER_HOURS_BEFORE an event starts to everyone who favorited it, once,
+ * and runs the per-event automations (EmailService.runAutomations) on the same tick.
  * Real time on purpose: the simulated event clock is a demo tool, not a reason to email people.
  * ponytail: in-process timer, single API instance assumed; two instances could double-send
  * (the log insert dedupes only after the send). Move to a DB-claimed queue when scaling out.
@@ -65,8 +66,11 @@ export class ReminderJob implements OnApplicationBootstrap, OnApplicationShutdow
     if (this.running) return;
     this.running = true;
     try {
-      const sent = await this.runOnce(new Date());
+      const now = new Date();
+      const sent = await this.runOnce(now);
       if (sent) this.logger.log(`Sent ${sent} event reminder(s)`);
+      const automated = await this.email.runAutomations(now);
+      if (automated) this.logger.log(`Sent ${automated} automated email(s)`);
     } catch (e) {
       this.logger.error(`Reminder job failed: ${e instanceof Error ? e.message : String(e)}`);
     } finally {

@@ -57,6 +57,13 @@
       "when": 1795891067317,
       "tag": "0007_cynical_hardball",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795902593160,
+      "tag": "0008_classy_wildside",
+      "breakpoints": true
     }
   ]
 }

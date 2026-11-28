@@ -37,5 +37,6 @@ import { ReminderJob } from './services/reminder.job';
       },
     },
   ],
+  exports: [EmailService],
 })
 export class EmailModule {}

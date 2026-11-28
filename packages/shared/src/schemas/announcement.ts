@@ -17,5 +17,7 @@ export type Announcement = z.infer<typeof AnnouncementSchema>;
 export const CreateAnnouncementInput = z.object({
   message: LocalizedTextSchema,
   level: AnnouncementLevelSchema.default('info'),
+  /** Also email it to everyone who saved the event or checked in (in the background). */
+  email: z.boolean().default(false),
 });
 export type CreateAnnouncementInput = z.infer<typeof CreateAnnouncementInput>;

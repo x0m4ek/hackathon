@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { LocalizedTextSchema } from '../i18n.js';
+import { LocaleSchema, LocalizedTextSchema } from '../i18n.js';
 import { IdSchema, IsoDateTimeSchema } from './common.js';
 
 /**
@@ -24,6 +24,8 @@ export const EmailDraftSchema = z
     subject: LocalizedTextSchema,
     /** Plain text with blank lines between paragraphs; rendered into the branded HTML layout. */
     body: LocalizedTextSchema,
+    /** Send this language to everyone; unset means each recipient's own. */
+    locale: LocaleSchema.nullish(),
   })
   .refine((d) => !EVENT_EMAIL_KINDS.includes(d.kind) || d.eventId !== null, {
     message: 'Pick an event for this kind of email',
@@ -42,10 +44,16 @@ export const EMAIL_AUDIENCES = ['favorites', 'going', 'attended'] as const;
 export const EmailAudienceSchema = z.enum(EMAIL_AUDIENCES);
 export type EmailAudience = z.infer<typeof EmailAudienceSchema>;
 
-/** Bulk send for one event: everyone in the audience who consented to organizer emails. */
+/** One or more groups; someone in several counts (and gets the email) once. */
+export const EmailAudiencesSchema = z
+  .array(EmailAudienceSchema)
+  .min(1, 'Pick at least one group')
+  .transform((a) => [...new Set(a)]);
+
+/** Bulk send for one event: everyone in the groups who consented to organizer emails. */
 export const EventEmailInput = z.object({
   draft: EmailDraftSchema,
-  audience: EmailAudienceSchema,
+  audiences: EmailAudiencesSchema,
 });
 export type EventEmailInput = z.infer<typeof EventEmailInput>;
 
@@ -54,6 +62,8 @@ export const EmailAudienceCountsSchema = z.object({
   favorites: z.object({ total: z.number().int(), reachable: z.number().int() }),
   going: z.object({ total: z.number().int(), reachable: z.number().int() }),
   attended: z.object({ total: z.number().int(), reachable: z.number().int() }),
+  /** The union of the groups asked for with `?audiences=`, when given. */
+  selected: z.object({ total: z.number().int(), reachable: z.number().int() }).optional(),
 });
 export type EmailAudienceCounts = z.infer<typeof EmailAudienceCountsSchema>;
 
@@ -84,3 +94,51 @@ export const EmailLogEntrySchema = z.object({
   createdAt: IsoDateTimeSchema,
 });
 export type EmailLogEntry = z.infer<typeof EmailLogEntrySchema>;
+
+/**
+ * Automatic emails for one event, fired by the clock: `offsetMinutes` before the start, at the
+ * start, or after the end. Each recipient gets each automation once.
+ */
+export const EMAIL_TRIGGERS = ['before_start', 'at_start', 'after_end'] as const;
+export const EmailTriggerSchema = z.enum(EMAIL_TRIGGERS);
+export type EmailTrigger = z.infer<typeof EmailTriggerSchema>;
+
+/** Late sends are dropped after this: an automation created after its moment never blasts. */
+export const AUTOMATION_GRACE_MINUTES = 120;
+
+export const EmailAutomationInput = z.object({
+  trigger: EmailTriggerSchema,
+  /** Before the start for `before_start`, after the end for `after_end`; ignored at the start. */
+  offsetMinutes: z.number().int().min(0).max(14 * 24 * 60),
+  audiences: EmailAudiencesSchema,
+  subject: LocalizedTextSchema,
+  body: LocalizedTextSchema,
+  enabled: z.boolean(),
+});
+export type EmailAutomationInput = z.infer<typeof EmailAutomationInput>;
+
+export const EmailAutomationSchema = EmailAutomationInput.extend({
+  id: IdSchema,
+  eventId: IdSchema,
+  /** When it fires (or fired). */
+  fireAt: IsoDateTimeSchema,
+  sent: z.number().int(),
+});
+export type EmailAutomation = z.infer<typeof EmailAutomationSchema>;
+
+/** Kind used for the label and log of an automation's emails. */
+export const automationKind = (trigger: EmailTrigger): EmailKind =>
+  trigger === 'after_end' ? 'thanks' : 'reminder';
+
+/** The moment an automation fires for an event. */
+export function automationFireAt(
+  a: Pick<EmailAutomationInput, 'trigger' | 'offsetMinutes'>,
+  event: { startsAt: Date | string; endsAt: Date | string },
+): Date {
+  const start = new Date(event.startsAt).getTime();
+  const end = new Date(event.endsAt).getTime();
+  const min = a.offsetMinutes * 60_000;
+  return new Date(
+    a.trigger === 'before_start' ? start - min : a.trigger === 'at_start' ? start : end + min,
+  );
+}
