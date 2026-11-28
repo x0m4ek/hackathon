@@ -13,6 +13,7 @@ import { useLocale } from 'next-intl';
 import type { Locale } from '@eventloop/shared';
 import { useEvent } from '../event/event-context';
 import { hasWebGL } from './has-webgl';
+import { MapErrorBoundary } from './map-error-boundary';
 import { PlanFallback } from './plan-fallback';
 import { readZoneColors } from './zone-colors';
 
@@ -70,14 +71,28 @@ export function VenueMap() {
 
       <div className="relative h-[58dvh] min-h-[320px] overflow-hidden rounded-md border border-line bg-surface">
         {webgl === null ? null : webgl && colors ? (
-          <VenueScene
-            floors={data.floors}
-            rooms={data.rooms}
-            colors={colors}
-            selectedKey={selectedKey}
-            onSelect={select}
-            label={label}
-          />
+          <MapErrorBoundary
+            fallback={
+              <div className="h-full overflow-y-auto">
+                <PlanFallback
+                  floors={data.floors}
+                  rooms={data.rooms}
+                  selectedKey={selectedKey}
+                  onSelect={select}
+                  label={label}
+                />
+              </div>
+            }
+          >
+            <VenueScene
+              floors={data.floors}
+              rooms={data.rooms}
+              colors={colors}
+              selectedKey={selectedKey}
+              onSelect={select}
+              label={label}
+            />
+          </MapErrorBoundary>
         ) : (
           <div className="h-full overflow-y-auto">
             <PlanFallback

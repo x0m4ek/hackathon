@@ -14,6 +14,7 @@ import dynamic from 'next/dynamic';
 import { useState, useSyncExternalStore } from 'react';
 import { useLocalize } from '@/i18n/use-localize';
 import { hasWebGL } from '../../../map/has-webgl';
+import { MapErrorBoundary } from '../../../map/map-error-boundary';
 import { readZoneColors } from '../../../map/zone-colors';
 import { LocalizedField, emptyText } from '../../localized-field';
 import { useAdminEvent } from '../../shell/admin-event-context';
@@ -101,7 +102,7 @@ export function MapEditor() {
                       role="tab"
                       aria-selected={f.id === floor.id}
                       onClick={() => setFloorId(f.id)}
-                      className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${f.id === floor.id ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-surface'}`}
+                      className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${f.id === floor.id ? 'bg-accent text-on-accent' : 'text-ink-2 hover:bg-surface'}`}
                     >
                       {localize(f.name)}
                     </button>
@@ -146,16 +147,25 @@ export function MapEditor() {
 
               {view === '3d' && webgl ? (
                 <div className="h-[60vh] min-h-[360px] overflow-hidden rounded-md border border-line bg-surface">
-                  <VenueScene
-                    floors={floors}
-                    rooms={data.rooms}
-                    colors={readZoneColors()}
-                    selectedKey={selected?.key ?? null}
-                    onSelect={(key) =>
-                      setSelectedId(data.rooms.find((r) => r.key === key)?.id ?? null)
+                  <MapErrorBoundary
+                    fallback={
+                      <p className="grid h-full place-items-center p-6 text-center text-sm text-ink-2">
+                        3D preview is unavailable here (the plan image could not be loaded or WebGL
+                        failed). The 2D editor still works.
+                      </p>
                     }
-                    label={(room) => ({ name: localize(room.name) })}
-                  />
+                  >
+                    <VenueScene
+                      floors={floors}
+                      rooms={data.rooms}
+                      colors={readZoneColors()}
+                      selectedKey={selected?.key ?? null}
+                      onSelect={(key) =>
+                        setSelectedId(data.rooms.find((r) => r.key === key)?.id ?? null)
+                      }
+                      label={(room) => ({ name: localize(room.name) })}
+                    />
+                  </MapErrorBoundary>
                 </div>
               ) : (
                 <>
