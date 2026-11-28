@@ -9,3 +9,8 @@ dist/
 .next/
 coverage/
 *.tsbuildinfo
+
+# Local working material, not part of the product
+source/
+apps/superpowers/
+docs/superpowers/
