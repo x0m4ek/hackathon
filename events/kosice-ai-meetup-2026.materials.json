@@ -1,0 +1,84 @@
+{
+  "materials": {
+    "evals": [
+      {
+        "kind": "file",
+        "title": "Slides: Evals before vibes",
+        "url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+        "mime": "application/pdf",
+        "sizeBytes": 13264
+      },
+      {
+        "kind": "link",
+        "title": "Recording",
+        "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+      },
+      {
+        "kind": "link",
+        "title": "Eval starter repo",
+        "url": "https://github.com/openai/evals"
+      }
+    ],
+    "rag": [
+      {
+        "kind": "file",
+        "title": "Slides: RAG that survives production",
+        "url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+        "mime": "application/pdf",
+        "sizeBytes": 13264
+      },
+      {
+        "kind": "link",
+        "title": "Recording",
+        "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+      }
+    ],
+    "ai-act": [
+      {
+        "kind": "file",
+        "title": "Slides: The EU AI Act for builders",
+        "url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+        "mime": "application/pdf",
+        "sizeBytes": 13264
+      },
+      {
+        "kind": "link",
+        "title": "Official text of the AI Act",
+        "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+      }
+    ],
+    "panel": [
+      {
+        "kind": "link",
+        "title": "Recording",
+        "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+      }
+    ]
+  },
+  "photos": [
+    {
+      "photo": "audience",
+      "caption": "A full house at Tabačka"
+    },
+    {
+      "photo": "mic",
+      "caption": "Jana on evals"
+    },
+    {
+      "photo": "stage",
+      "caption": "RAG that survives production"
+    },
+    {
+      "photo": "discussion",
+      "caption": "The panel"
+    },
+    {
+      "photo": "food",
+      "caption": "Pizza first"
+    },
+    {
+      "photo": "friends",
+      "caption": "Networking until late"
+    }
+  ]
+}

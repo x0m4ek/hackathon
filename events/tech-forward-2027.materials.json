@@ -1,0 +1,12 @@
+{
+  "materials": {
+    "main-program": [
+      {
+        "kind": "link",
+        "title": "Event guide",
+        "url": "https://github.com/github/opensource.guide"
+      }
+    ]
+  },
+  "photos": []
+}

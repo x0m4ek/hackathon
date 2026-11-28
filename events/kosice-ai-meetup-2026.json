@@ -1,0 +1,196 @@
+{
+  "slug": "kosice-ai-meetup-2026",
+  "name": {
+    "en": "Košice AI Meetup #7",
+    "sk": "Košice AI Meetup #7"
+  },
+  "description": {
+    "en": "An evening of short talks on shipping AI features to production: evaluation, RAG that holds up, and privacy in the EU. Pizza, demos and plenty of questions.",
+    "sk": "Večer krátkych prednášok o nasadzovaní AI do produkcie: evaluácia, RAG, ktorý vydrží, a súkromie v EÚ. Pizza, ukážky a veľa otázok."
+  },
+  "startsAt": "2026-10-15T17:30:00+02:00",
+  "endsAt": "2026-10-15T21:30:00+02:00",
+  "timezone": "Europe/Bratislava",
+  "venueName": "Tabačka Kulturfabrik",
+  "venueAddress": "Gorkého 2, 040 01 Košice, Slovakia",
+  "defaultLocale": "en",
+  "categorySlug": "meetup",
+  "rooms": [
+    {
+      "key": "main-hall",
+      "name": {
+        "en": "Main hall",
+        "sk": "Hlavná sála"
+      },
+      "building": "Tabačka",
+      "floor": "Ground floor",
+      "capacity": 140
+    },
+    {
+      "key": "bar",
+      "name": {
+        "en": "Bar & networking",
+        "sk": "Bar a networking"
+      },
+      "building": "Tabačka",
+      "floor": "Ground floor",
+      "capacity": 80
+    }
+  ],
+  "speakers": [
+    {
+      "key": "jana-kralova",
+      "photoUrl": "https://randomuser.me/api/portraits/women/68.jpg",
+      "name": "Jana Kráľová",
+      "title": {
+        "en": "ML Engineer",
+        "sk": "ML inžinierka"
+      },
+      "company": "Datapoint Košice",
+      "bio": {
+        "en": "Builds retrieval and evaluation pipelines for customer-support assistants.",
+        "sk": "Vyvíja retrieval a evaluačné pipeline pre asistentov zákazníckej podpory."
+      }
+    },
+    {
+      "key": "peter-balaz",
+      "photoUrl": "https://randomuser.me/api/portraits/men/32.jpg",
+      "name": "Peter Baláž",
+      "title": {
+        "en": "Staff Engineer",
+        "sk": "Staff inžinier"
+      },
+      "company": "Northbridge Labs",
+      "bio": {
+        "en": "Ships LLM features to millions of users and writes about what breaks.",
+        "sk": "Nasadzuje LLM funkcie pre milióny používateľov a píše o tom, čo sa pokazí."
+      }
+    },
+    {
+      "key": "lucia-hornakova",
+      "photoUrl": "https://randomuser.me/api/portraits/women/21.jpg",
+      "name": "Lucia Horňáková",
+      "title": {
+        "en": "Privacy Counsel",
+        "sk": "Právnička pre ochranu súkromia"
+      },
+      "company": "Lex Digital",
+      "bio": {
+        "en": "Advises product teams on GDPR and the EU AI Act.",
+        "sk": "Radí produktovým tímom v oblasti GDPR a európskeho AI Act."
+      }
+    }
+  ],
+  "sessions": [
+    {
+      "key": "doors",
+      "roomKey": "bar",
+      "speakerKeys": [],
+      "title": {
+        "en": "Doors open & pizza",
+        "sk": "Otvorenie a pizza"
+      },
+      "description": {
+        "en": "Grab a slice and a drink, meet the community.",
+        "sk": "Vezmite si pizzu a drink, zoznámte sa s komunitou."
+      },
+      "kind": "networking",
+      "startsAt": "2026-10-15T17:30:00+02:00",
+      "endsAt": "2026-10-15T18:00:00+02:00"
+    },
+    {
+      "key": "evals",
+      "roomKey": "main-hall",
+      "speakerKeys": [
+        "jana-kralova"
+      ],
+      "title": {
+        "en": "Evals before vibes: testing LLM features",
+        "sk": "Najprv evaluácie: ako testovať LLM funkcie"
+      },
+      "description": {
+        "en": "How to build a small evaluation set that catches regressions before your users do.",
+        "sk": "Ako zostaviť malú evaluačnú sadu, ktorá zachytí regresie skôr ako používatelia."
+      },
+      "kind": "talk",
+      "track": "Talks",
+      "startsAt": "2026-10-15T18:00:00+02:00",
+      "endsAt": "2026-10-15T18:40:00+02:00"
+    },
+    {
+      "key": "rag",
+      "roomKey": "main-hall",
+      "speakerKeys": [
+        "peter-balaz"
+      ],
+      "title": {
+        "en": "RAG that survives production",
+        "sk": "RAG, ktorý prežije produkciu"
+      },
+      "description": {
+        "en": "Chunking, freshness and the failure modes nobody puts on the slides.",
+        "sk": "Chunking, aktuálnosť dát a chyby, ktoré nikto nedáva do slajdov."
+      },
+      "kind": "talk",
+      "track": "Talks",
+      "startsAt": "2026-10-15T18:50:00+02:00",
+      "endsAt": "2026-10-15T19:30:00+02:00"
+    },
+    {
+      "key": "ai-act",
+      "roomKey": "main-hall",
+      "speakerKeys": [
+        "lucia-hornakova"
+      ],
+      "title": {
+        "en": "The EU AI Act for builders",
+        "sk": "AI Act pre vývojárov"
+      },
+      "description": {
+        "en": "What changes for small teams in 2026, in plain words.",
+        "sk": "Čo sa v roku 2026 mení pre malé tímy, jednoducho povedané."
+      },
+      "kind": "talk",
+      "track": "Talks",
+      "startsAt": "2026-10-15T19:40:00+02:00",
+      "endsAt": "2026-10-15T20:10:00+02:00"
+    },
+    {
+      "key": "panel",
+      "roomKey": "main-hall",
+      "speakerKeys": [
+        "jana-kralova",
+        "peter-balaz",
+        "lucia-hornakova"
+      ],
+      "title": {
+        "en": "Panel & open Q&A",
+        "sk": "Panel a otvorené otázky"
+      },
+      "description": {
+        "en": "Your questions, all three speakers.",
+        "sk": "Vaše otázky, všetci traja rečníci."
+      },
+      "kind": "keynote",
+      "track": "Talks",
+      "startsAt": "2026-10-15T20:15:00+02:00",
+      "endsAt": "2026-10-15T20:45:00+02:00"
+    },
+    {
+      "key": "afterparty",
+      "roomKey": "bar",
+      "speakerKeys": [],
+      "title": {
+        "en": "Networking",
+        "sk": "Networking"
+      },
+      "description": {
+        "en": "Stay for a drink and demos.",
+        "sk": "Zostaňte na drink a ukážky."
+      },
+      "kind": "networking",
+      "startsAt": "2026-10-15T20:45:00+02:00",
+      "endsAt": "2026-10-15T21:30:00+02:00"
+    }
+  ]
+}

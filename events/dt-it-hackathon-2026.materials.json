@@ -1,0 +1,44 @@
+{
+  "materials": {
+    "opening": [
+      {
+        "kind": "file",
+        "title": "Challenge deck",
+        "url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+        "mime": "application/pdf",
+        "sizeBytes": 13264
+      },
+      {
+        "kind": "link",
+        "title": "Hackathon rules",
+        "url": "https://github.com/github/opensource.guide"
+      }
+    ],
+    "hacking": [
+      {
+        "kind": "link",
+        "title": "Starter kit",
+        "url": "https://github.com/vercel/next.js"
+      },
+      {
+        "kind": "link",
+        "title": "Mentor office hours",
+        "url": "https://calendar.google.com/"
+      }
+    ]
+  },
+  "photos": [
+    {
+      "photo": "hack-floor",
+      "caption": "Team tables on Saturday afternoon"
+    },
+    {
+      "photo": "pair-coding",
+      "caption": "Pairing at midnight"
+    },
+    {
+      "photo": "dinner",
+      "caption": "Dinner break"
+    }
+  ]
+}
