@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { OptionalLocalizedTextSchema } from '../i18n.js';
-import { IdSchema } from './common.js';
+import { IdSchema, partialUpdate } from './common.js';
 
 export const SpeakerSchema = z.object({
   id: IdSchema,
@@ -29,5 +29,5 @@ export const CreateSpeakerInput = z.object({
     .transform((v) => v || null),
 });
 export type CreateSpeakerInput = z.infer<typeof CreateSpeakerInput>;
-export const UpdateSpeakerInput = CreateSpeakerInput.partial();
+export const UpdateSpeakerInput = partialUpdate(CreateSpeakerInput);
 export type UpdateSpeakerInput = z.infer<typeof UpdateSpeakerInput>;

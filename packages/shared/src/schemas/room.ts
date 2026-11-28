@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LocalizedTextSchema } from '../i18n.js';
-import { IdSchema } from './common.js';
+import { IdSchema, partialUpdate } from './common.js';
 
 export const RoomSchema = z.object({
   id: IdSchema,
@@ -33,5 +33,5 @@ export const CreateRoomInput = z.object({
     .transform((v) => v ?? null),
 });
 export type CreateRoomInput = z.infer<typeof CreateRoomInput>;
-export const UpdateRoomInput = CreateRoomInput.partial();
+export const UpdateRoomInput = partialUpdate(CreateRoomInput);
 export type UpdateRoomInput = z.infer<typeof UpdateRoomInput>;

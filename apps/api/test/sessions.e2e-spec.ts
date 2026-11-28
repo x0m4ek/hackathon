@@ -57,6 +57,21 @@ describe('sessions and speakers', () => {
     });
   });
 
+  it('keeps speakers and description when only the time changes', async () => {
+    const speaker = await createSpeaker(app, token, event.id);
+    const session = await createSession({
+      speakerIds: [speaker.id],
+      description: { en: 'About AI', sk: 'O AI' },
+    });
+    const res = await http()
+      .patch(`${sessionsUrl()}/${session.id}`)
+      .set(auth())
+      .send({ startsAt: '2027-05-12T11:10:00+02:00', endsAt: '2027-05-12T12:10:00+02:00' })
+      .expect(200);
+    expect(res.body.speakerIds).toEqual([speaker.id]);
+    expect(res.body.description).toEqual({ en: 'About AI', sk: 'O AI' });
+  });
+
   it('rejects a partial update that would end the session before it starts', async () => {
     const session = await createSession();
     const res = await http()

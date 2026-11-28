@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LocalizedTextSchema, OptionalLocalizedTextSchema } from '../i18n.js';
-import { IdSchema, IsoDateTimeSchema, refineTimeRange } from './common.js';
+import { IdSchema, IsoDateTimeSchema, refineTimeRange, partialUpdate } from './common.js';
 
 export const SESSION_KINDS = ['keynote', 'talk', 'breakout', 'break', 'networking'] as const;
 export const SessionKindSchema = z.enum(SESSION_KINDS);
@@ -45,7 +45,7 @@ const SessionFields = z.object({
 export const SESSION_RANGE_MESSAGE = 'Session must end after it starts';
 export const CreateSessionInput = SessionFields.superRefine(refineTimeRange(SESSION_RANGE_MESSAGE));
 export type CreateSessionInput = z.infer<typeof CreateSessionInput>;
-export const UpdateSessionInput = SessionFields.partial().superRefine(
+export const UpdateSessionInput = partialUpdate(SessionFields).superRefine(
   refineTimeRange(SESSION_RANGE_MESSAGE),
 );
 export type UpdateSessionInput = z.infer<typeof UpdateSessionInput>;

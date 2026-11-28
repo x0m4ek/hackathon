@@ -31,3 +31,21 @@ export function refineTimeRange(message: string) {
     }
   };
 }
+
+/**
+ * `.partial()` for PATCH bodies. Zod 4 applies `.default()` even to omitted optional fields, which would
+ * silently overwrite stored values (e.g. clear a session's speakers when only its time changes).
+ * This strips top-level defaults so an omitted field stays omitted; defaults inside a sent field still apply.
+ */
+export function partialUpdate<Shape extends z.ZodRawShape>(object: z.ZodObject<Shape>) {
+  const shape = Object.fromEntries(
+    Object.entries(object.shape).map(([key, field]) => [
+      key,
+      (field instanceof z.ZodDefault
+        ? (field.unwrap() as z.ZodType)
+        : (field as z.ZodType)
+      ).optional(),
+    ]),
+  );
+  return z.object(shape) as unknown as ReturnType<z.ZodObject<Shape>['partial']>;
+}

@@ -5,6 +5,7 @@ import {
   IsoDateTimeSchema,
   SlugSchema,
   TimeZoneSchema,
+  partialUpdate,
   refineTimeRange,
 } from './common.js';
 
@@ -41,7 +42,9 @@ const EventFields = z.object({
 const EVENT_RANGE = 'Event must end after it starts';
 export const CreateEventInput = EventFields.superRefine(refineTimeRange(EVENT_RANGE));
 export type CreateEventInput = z.infer<typeof CreateEventInput>;
-export const UpdateEventInput = EventFields.partial().superRefine(refineTimeRange(EVENT_RANGE));
+export const UpdateEventInput = partialUpdate(EventFields).superRefine(
+  refineTimeRange(EVENT_RANGE),
+);
 export type UpdateEventInput = z.infer<typeof UpdateEventInput>;
 
 export const SetClockInput = z.object({ simulatedNow: IsoDateTimeSchema.nullable() });
