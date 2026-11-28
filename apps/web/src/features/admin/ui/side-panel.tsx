@@ -3,6 +3,7 @@
 import { X } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { dialogClass, iconButtonClass } from '@/components/ui';
+import { useBackdropClose } from '@/lib/use-backdrop-close';
 
 /** Centered modal for create/edit forms. Native <dialog> for focus + Esc; the body scrolls, header stays. */
 export function SidePanel({
@@ -23,6 +24,7 @@ export function SidePanel({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const body = useRef<HTMLDivElement>(null);
+  const backdrop = useBackdropClose(ref, open, onClose);
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -38,7 +40,7 @@ export function SidePanel({
     <dialog
       ref={ref}
       onClose={onClose}
-      onClick={(e) => e.target === ref.current && onClose()}
+      {...backdrop}
       className={`${dialogClass} max-h-[calc(100dvh-2rem)] max-w-none overflow-clip ${wide ? 'sm:w-[min(100%-2rem,76rem)]' : 'sm:w-[min(100%-2rem,40rem)]'}`}
     >
       <div className="flex max-h-[calc(100dvh-2rem)] flex-col">

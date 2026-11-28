@@ -12,6 +12,7 @@ import {
   iconButtonClass,
   labelClass,
 } from '@/components/ui';
+import { useBackdropClose } from '@/lib/use-backdrop-close';
 import { createPortal } from 'react-dom';
 import { describeError } from '@/lib/api';
 import {
@@ -263,6 +264,7 @@ export function Modal({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const backdrop = useBackdropClose(ref, open, onClose);
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -271,12 +273,7 @@ export function Modal({
   }, [open]);
 
   return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
-      onClick={(e) => e.target === ref.current && onClose()}
-      className={dialogClass}
-    >
+    <dialog ref={ref} onClose={onClose} {...backdrop} className={dialogClass}>
       <div className="max-h-[85dvh] overflow-y-auto p-6">
         <div className="mb-5 flex items-start justify-between gap-4">
           <h2 className="text-xl font-extrabold tracking-[-0.02em]">{title}</h2>

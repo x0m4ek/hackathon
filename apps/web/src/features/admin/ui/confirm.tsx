@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { dialogClass } from '@/components/ui';
-import { Button, TextInput } from './primitives';
+import { Button, Field, TextInput } from './primitives';
 
 interface ConfirmOptions {
   title: string;
@@ -66,13 +66,17 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
               <div className="text-sm leading-relaxed text-ink-2">{pending.body}</div>
             )}
             {pending.typeToConfirm && (
-              <label className="block space-y-1.5 text-sm">
-                <span className="text-ink-2">
-                  Type <strong className="font-mono text-ink">{pending.typeToConfirm}</strong> to
-                  confirm
-                </span>
-                <TextInput autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} />
-              </label>
+              <Field label={`Type “${pending.typeToConfirm}” to confirm`}>
+                {(id) => (
+                  <TextInput
+                    id={id}
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={typed}
+                    onChange={(e) => setTyped(e.target.value)}
+                  />
+                )}
+              </Field>
             )}
             <div className="flex justify-end gap-2 pt-2">
               <Button onClick={() => close(false)}>Cancel</Button>
