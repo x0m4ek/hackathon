@@ -10,9 +10,11 @@ import {
   Heart,
   Mail,
   MapPinCheck,
+  Send,
   Trash2,
 } from 'lucide-react';
 import { useLocale } from 'next-intl';
+import { useState } from 'react';
 import { buttonClass } from '@/components/ui';
 import { fullName } from '@/features/account/avatar';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -20,9 +22,13 @@ import { useLocalize } from '@/i18n/use-localize';
 import { countryName, flagEmoji } from '@/lib/country';
 import { imageSrc } from '@/lib/image-url';
 import { eventCover } from '@/lib/session-photo';
+import { EmailComposer } from '../../email/email-composer';
+import { EmailLog } from '../../email/email-log';
+import { useSendEmail } from '../../email/use-email';
 import { useConfirm } from '../../ui/confirm';
 import { EmptyState } from '../../ui/empty-state';
-import { Button, Card, ErrorNote } from '../../ui/primitives';
+import { Button, Card, ErrorNote, Tip } from '../../ui/primitives';
+import { SidePanel } from '../../ui/side-panel';
 import { Skeleton } from '../../ui/skeleton';
 import { StatTile } from '../../ui/stat-tile';
 import { Badge, DataTable, MediaCell, Thumb } from '../../ui/table';
@@ -37,6 +43,8 @@ export function UserDetailPage({ id }: { id: string }) {
   const toast = useToast();
   const router = useRouter();
   const locale = useLocale();
+  const sendEmail = useSendEmail();
+  const [composing, setComposing] = useState(false);
 
   const back = (
     <Link
@@ -112,7 +120,19 @@ export function UserDetailPage({ id }: { id: string }) {
                 {(user.firstName[0] ?? '') + (user.lastName[0] ?? '')}
               </span>
             )}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5">
+                <Button
+                  size="sm"
+                  disabled={!user.marketingOptIn}
+                  onClick={() => setComposing(true)}
+                >
+                  <Send className="size-3.5" aria-hidden /> Send email
+                </Button>
+                {!user.marketingOptIn && (
+                  <Tip text="They haven't agreed to emails from organizers. They can turn it on in their profile." />
+                )}
+              </span>
               <a
                 href={`/${locale}/u/${user.id}`}
                 target="_blank"
@@ -169,7 +189,28 @@ export function UserDetailPage({ id }: { id: string }) {
         <Card title="Favorites">
           <UserEvents rows={favorites} empty="No saved events." />
         </Card>
+        <Card title="Emails">
+          <EmailLog filter={{ userId: id }} />
+        </Card>
       </div>
+
+      <SidePanel
+        open={composing}
+        onClose={() => setComposing(false)}
+        title={`Email ${name}`}
+        description={`To ${user.email}, in ${user.locale === 'sk' ? 'Slovak' : 'English'}.`}
+        wide
+      >
+        <EmailComposer
+          previewUserId={id}
+          sendLabel="Send"
+          send={async (draft) => {
+            const result = await sendEmail(`/admin/users/${id}/email`, { draft });
+            setComposing(false);
+            return result;
+          }}
+        />
+      </SidePanel>
     </>
   );
 }

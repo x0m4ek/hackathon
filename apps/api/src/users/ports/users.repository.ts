@@ -1,4 +1,4 @@
-import type { AttendanceStatus, PublicUser, UserEvent } from '@eventloop/shared';
+import type { AttendanceStatus, Locale, PublicUser, UserEvent } from '@eventloop/shared';
 
 export interface UserActivity {
   going: number;
@@ -17,15 +17,29 @@ export interface UserRecord {
   lastName: string;
   country: string | null;
   photoUrl: string | null;
+  locale: Locale;
+  remindersEnabled: boolean;
+  marketingOptIn: boolean;
   createdAt: Date;
 }
 
 export type NewUser = Pick<
   UserRecord,
   'email' | 'passwordHash' | 'googleSub' | 'firstName' | 'lastName' | 'photoUrl'
->;
+> &
+  Partial<Pick<UserRecord, 'locale' | 'marketingOptIn'>>;
 export type UserPatch = Partial<
-  Pick<UserRecord, 'firstName' | 'lastName' | 'country' | 'photoUrl' | 'googleSub'>
+  Pick<
+    UserRecord,
+    | 'firstName'
+    | 'lastName'
+    | 'country'
+    | 'photoUrl'
+    | 'googleSub'
+    | 'locale'
+    | 'remindersEnabled'
+    | 'marketingOptIn'
+  >
 >;
 
 /** What check-in and RSVP need to know about an event. */

@@ -46,6 +46,9 @@ export class UsersService {
       lastName: input.lastName,
       country: input.country,
       photoUrl: input.photoUrl,
+      locale: input.locale,
+      remindersEnabled: input.remindersEnabled,
+      marketingOptIn: input.marketingOptIn,
     });
     if (!user) throw new UserNotFoundError();
     return toUser(user);

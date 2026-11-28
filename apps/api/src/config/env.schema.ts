@@ -4,6 +4,16 @@ import { z } from 'zod';
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((v) => (v === '' ? undefined : v), schema.optional());
 
+const blankIsDefault = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((v) => (v === '' ? undefined : v), schema);
+const baseUrl = (fallback: string) =>
+  blankIsDefault(
+    z
+      .url()
+      .default(fallback)
+      .transform((v) => v.replace(/\/+$/, '')),
+  );
+
 const R2_KEYS = [
   'R2_ACCOUNT_ID',
   'R2_ACCESS_KEY_ID',
@@ -28,6 +38,14 @@ export const EnvSchema = z
     R2_PUBLIC_URL: optional(z.url().transform((v) => v.replace(/\/+$/, ''))),
     // Google sign-in for site accounts; unset = /auth/google answers 503 GOOGLE_DISABLED.
     GOOGLE_CLIENT_ID: optional(z.string()),
+    // Email: Resend when the key is set, otherwise Mailpit (local catch-all).
+    RESEND_API_KEY: optional(z.string()),
+    EMAIL_FROM: blankIsDefault(z.string().default('LinkUp <noreply@linkup.local>')),
+    MAILPIT_URL: baseUrl('http://localhost:8025'),
+    /** Public URL of this API, for unsubscribe links in emails. */
+    API_PUBLIC_URL: baseUrl('http://localhost:4000'),
+    /** `off` disables the automatic reminder job (tests). */
+    EMAIL_JOBS: z.enum(['on', 'off']).default('on'),
   })
   .superRefine((env, ctx) => {
     const set = R2_KEYS.filter((key) => env[key]);

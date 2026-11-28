@@ -50,6 +50,9 @@ describe('user accounts', () => {
       photoUrl: null,
       hasPassword: true,
       createdAt: expect.any(String),
+      locale: 'en',
+      remindersEnabled: true,
+      marketingOptIn: false,
     });
     expect(res.body.token).toEqual(expect.any(String));
 
@@ -93,6 +96,36 @@ describe('user accounts', () => {
     await http().patch('/me').set(bearer(token)).send({ country: 'gbr' }).expect(400);
     expect((await http().get('/me').set(bearer(token)).expect(200)).body.firstName).toBe('Augusta');
     await http().patch('/me').set(bearer(token)).send({}).expect(200);
+
+    const prefs = await http()
+      .patch('/me')
+      .set(bearer(token))
+      .send({ locale: 'sk', remindersEnabled: false, marketingOptIn: true })
+      .expect(200);
+    expect(prefs.body).toMatchObject({
+      locale: 'sk',
+      remindersEnabled: false,
+      marketingOptIn: true,
+    });
+    await http().patch('/me').set(bearer(token)).send({ locale: 'de' }).expect(400);
+  });
+
+  it('takes the email language and consent at sign-up', async () => {
+    const res = await http()
+      .post('/auth/register')
+      .send({
+        email: 'sk@x.io',
+        password: PASSWORD,
+        firstName: 'Jana',
+        locale: 'sk',
+        marketingOptIn: true,
+      })
+      .expect(201);
+    expect(res.body.user).toMatchObject({
+      locale: 'sk',
+      marketingOptIn: true,
+      remindersEnabled: true,
+    });
   });
 
   it('uploads a profile photo but no 3D model', async () => {

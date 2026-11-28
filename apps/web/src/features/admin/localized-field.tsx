@@ -9,6 +9,7 @@ export function LocalizedField({
   value,
   onChange,
   multiline = false,
+  rows,
   required = false,
   tip,
 }: {
@@ -16,6 +17,8 @@ export function LocalizedField({
   value: LocalizedText;
   onChange: (value: LocalizedText) => void;
   multiline?: boolean;
+  /** Textarea height when `multiline`. */
+  rows?: number;
   required?: boolean;
   tip?: string;
 }) {
@@ -45,6 +48,7 @@ export function LocalizedField({
           <Input
             id={id}
             required={locale === 'en' && required}
+            {...(multiline && rows ? { rows } : {})}
             value={value[locale]}
             onChange={(e) => onChange({ ...value, [locale]: e.target.value })}
             className="pl-14"

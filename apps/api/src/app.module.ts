@@ -10,6 +10,7 @@ import { ClockModule } from './common/clock';
 import { ConfigModule } from './config';
 import { DashboardModule } from './dashboard';
 import { DbModule } from './database';
+import { EmailModule } from './email';
 import { HttpExceptionFilter } from './errors';
 import { EventsModule } from './events';
 import { HealthModule } from './health/health.module';
@@ -33,6 +34,7 @@ import { UsersModule } from './users';
     AssetsModule,
     DashboardModule,
     UsersModule,
+    EmailModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },

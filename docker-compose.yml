@@ -13,5 +13,11 @@ services:
       test: ['CMD-SHELL', 'pg_isready -U eventloop']
       interval: 2s
       retries: 20
+  # Catches every email in development: web UI on http://localhost:8025, SMTP on 1025.
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - '8025:8025'
+      - '1025:1025'
 volumes:
   pgdata:

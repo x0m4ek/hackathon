@@ -1,6 +1,6 @@
 'use client';
 
-import { UserAuthResult } from '@eventloop/shared';
+import { type Locale, UserAuthResult } from '@eventloop/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -22,7 +22,9 @@ import {
   segmentTrackClass,
 } from '@/components/ui';
 import { ApiError, api, describeError } from '@/lib/api';
+import { fieldIssues } from '@/lib/name';
 import { getUserToken, setUserSession } from '@/lib/user-session';
+import { NameField } from './name-field';
 import { ME } from './use-user';
 
 type Done = () => void;
@@ -42,16 +44,20 @@ export function requireUser(action: Done): void {
   else openAuth(action);
 }
 
+const NAME_FIELDS = ['firstName', 'lastName'] as const;
+
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
 export function AuthDialog() {
   const t = useTranslations('account');
+  const locale = useLocale() as Locale;
   const ref = useRef<HTMLDialogElement>(null);
   const onDone = useRef<Done | undefined>(undefined);
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<'signIn' | 'signUp'>('signIn');
   const [error, setError] = useState<string[] | null>(null);
+  const [nameErrors, setNameErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -95,10 +101,18 @@ export function AuthDialog() {
   const run = async (request: () => Promise<UserAuthResult>) => {
     setBusy(true);
     setError(null);
+    setNameErrors({});
     try {
       finish(await request());
     } catch (e) {
-      setError(explain(e));
+      // Name problems go under their field; the rest in the box above the button.
+      const byField = fieldIssues(e, NAME_FIELDS);
+      setNameErrors(byField);
+      const onlyNames =
+        Object.keys(byField).length > 0 &&
+        e instanceof ApiError &&
+        e.issues.every((i) => String(i.path.at(-1)) in byField);
+      setError(onlyNames ? null : explain(e));
     } finally {
       setBusy(false);
     }
@@ -121,6 +135,8 @@ export function AuthDialog() {
               password: f.password,
               firstName: f.firstName,
               lastName: f.lastName ?? '',
+              locale,
+              marketingOptIn: f.marketingOptIn === 'on',
             },
             schema: UserAuthResult,
           }),
@@ -195,13 +211,19 @@ export function AuthDialog() {
           <form key={mode} onSubmit={submit} className="space-y-4">
             {mode === 'signUp' && (
               <div className="grid grid-cols-2 gap-3">
-                <TextField
+                <NameField
                   name="firstName"
                   label={t('firstName')}
                   autoComplete="given-name"
                   required
+                  serverError={nameErrors.firstName}
                 />
-                <TextField name="lastName" label={t('lastName')} autoComplete="family-name" />
+                <NameField
+                  name="lastName"
+                  label={t('lastName')}
+                  autoComplete="family-name"
+                  serverError={nameErrors.lastName}
+                />
               </div>
             )}
             <TextField name="email" type="email" label={t('email')} autoComplete="email" required />
@@ -214,6 +236,16 @@ export function AuthDialog() {
               hint={mode === 'signUp' ? t('passwordHint') : undefined}
               required
             />
+            {mode === 'signUp' && (
+              <label className="flex cursor-pointer items-start gap-2.5 text-sm font-medium text-ink-2">
+                <input
+                  type="checkbox"
+                  name="marketingOptIn"
+                  className="mt-0.5 size-4 shrink-0 cursor-pointer accent-accent"
+                />
+                {t('marketingOptIn')}
+              </label>
+            )}
             {error && (
               <div
                 role="alert"

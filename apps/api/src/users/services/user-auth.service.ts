@@ -42,6 +42,8 @@ export class UserAuthService {
       firstName: input.firstName,
       lastName: input.lastName ?? '',
       photoUrl: null,
+      locale: input.locale,
+      marketingOptIn: input.marketingOptIn,
     });
     if (!user) throw new UserEmailTakenError();
     return this.issue(user);

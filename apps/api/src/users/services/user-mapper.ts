@@ -14,6 +14,9 @@ export const toUser = (r: UserRecord): User => ({
   email: r.email,
   hasPassword: r.passwordHash !== null,
   createdAt: r.createdAt.toISOString(),
+  locale: r.locale,
+  remindersEnabled: r.remindersEnabled,
+  marketingOptIn: r.marketingOptIn,
 });
 
 export const toAdminUser = (r: UserRecord, a: UserActivity): AdminUser => ({

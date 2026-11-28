@@ -1,4 +1,4 @@
-import { pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
+import { boolean, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
 import { id, tstz } from './columns';
 import { events } from './events';
 
@@ -12,6 +12,12 @@ export const users = pgTable('users', {
   lastName: text().notNull().default(''),
   country: text(),
   photoUrl: text(),
+  /** Language of the emails we send them. */
+  locale: text({ enum: ['en', 'sk'] })
+    .notNull()
+    .default('en'),
+  remindersEnabled: boolean().notNull().default(true),
+  marketingOptIn: boolean().notNull().default(false),
   createdAt: tstz().notNull().defaultNow(),
 });
 

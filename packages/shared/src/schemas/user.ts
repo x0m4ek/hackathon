@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { IdSchema, IsoDateTimeSchema, OptionalImageUrlSchema } from './common.js';
 import { EventSchema } from './event.js';
+import { LocaleSchema } from '../i18n.js';
 
 /**
  * Public site accounts (attendees), separate from admins. Sign-up by email + password or Google.
@@ -9,7 +10,15 @@ import { EventSchema } from './event.js';
 
 const EmailSchema = z.string().trim().toLowerCase().pipe(z.email('Enter a valid email'));
 const NewPasswordSchema = z.string().min(8, 'Use at least 8 characters').max(200);
-const NamePart = z.string().trim().max(60);
+/** Max length of a first or last name; the web inputs use it as maxLength too. */
+export const NAME_MAX_LENGTH = 50;
+/** Letters in any script (with accents), spaces, hyphens, apostrophes and dots. */
+const NAME_PATTERN = /^[\p{L}\p{M}' .\u2019-]*$/u;
+const NamePart = z
+  .string()
+  .trim()
+  .max(NAME_MAX_LENGTH, `Use at most ${NAME_MAX_LENGTH} characters`)
+  .regex(NAME_PATTERN, 'Use letters, spaces, hyphens or apostrophes only');
 
 /** ISO 3166-1 alpha-2, e.g. "SK". Display names come from Intl.DisplayNames on the client. */
 export const CountryCodeSchema = z
@@ -32,6 +41,12 @@ export const UserSchema = PublicUserSchema.extend({
   /** True when the account can sign in with a password (false for Google-only accounts). */
   hasPassword: z.boolean(),
   createdAt: IsoDateTimeSchema,
+  /** Language of the emails we send them. */
+  locale: LocaleSchema,
+  /** Automatic reminders before events they favorited (on by default, one-click unsubscribe). */
+  remindersEnabled: z.boolean(),
+  /** Consent to emails sent by organizers (invitations, news). Off by default (GDPR). */
+  marketingOptIn: z.boolean(),
 });
 export type User = z.infer<typeof UserSchema>;
 
@@ -40,6 +55,8 @@ export const RegisterInput = z.object({
   password: NewPasswordSchema,
   firstName: NamePart.min(1, 'First name is required'),
   lastName: NamePart.default(''),
+  locale: LocaleSchema.default('en'),
+  marketingOptIn: z.boolean().default(false),
 });
 export type RegisterInput = z.input<typeof RegisterInput>;
 
@@ -63,6 +80,9 @@ export const UpdateProfileInput = z
     lastName: NamePart,
     country: CountryCodeSchema.nullable(),
     photoUrl: OptionalImageUrlSchema,
+    locale: LocaleSchema,
+    remindersEnabled: z.boolean(),
+    marketingOptIn: z.boolean(),
   })
   .partial();
 export type UpdateProfileInput = z.input<typeof UpdateProfileInput>;

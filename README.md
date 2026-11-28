@@ -121,8 +121,8 @@ Attendees can create an account (email + password, or Google) to save favorites,
 and check in at the venue. Accounts are separate from admins: own `users` table, own JWT
 (`typ: 'user'`, 30 days, same `JWT_SECRET`); an admin token is refused on user routes and vice versa.
 
-- **Google sign-in (optional):** create an OAuth *Web application* client in Google Cloud Console,
-  add `http://localhost:3000` (and your production origin) to *Authorized JavaScript origins*, then
+- **Google sign-in (optional):** create an OAuth _Web application_ client in Google Cloud Console,
+  add `http://localhost:3000` (and your production origin) to _Authorized JavaScript origins_, then
   set `GOOGLE_CLIENT_ID` (API) and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (web) to the client id. The API
   verifies the ID token via Google's `tokeninfo` endpoint (`aud` must match, email verified).
   Unset = no Google button and `POST /auth/google` answers 503 `GOOGLE_DISABLED`.
@@ -132,17 +132,60 @@ and check in at the venue. Accounts are separate from admins: own `users` table,
   `GET /admin/events/:id/check-in` and can regenerate it (`POST …/check-in/rotate`), which
   invalidates printed codes.
 
-| Endpoint                                   | Auth   | Notes                                                    |
-| ------------------------------------------ | ------ | -------------------------------------------------------- |
-| `POST /auth/register` · `/auth/login`      | –      | 409 `EMAIL_TAKEN` · 401 `INVALID_CREDENTIALS`            |
-| `POST /auth/google` `{ credential }`       | –      | 503 `GOOGLE_DISABLED` · 401 `INVALID_GOOGLE_TOKEN`       |
-| `GET`/`PATCH /me`, `POST /me/assets`       | user   | profile; photo upload (images only)                      |
-| `GET /me/favorites`, `PUT`/`DELETE /me/favorites/:eventId` | user | favorites are private                       |
-| `GET /me/events`                           | user   | going / attended                                         |
-| `GET /events/:slug/me`, `PUT`/`DELETE /events/:slug/rsvp` | user | favorite + attendance state                  |
-| `POST /events/:slug/check-in` `{ code }`   | user   | 400 `CHECKIN_INVALID` / `CHECKIN_CLOSED`                 |
-| `GET /events/:slug/participants`           | public | counts + 24 most recent people                           |
-| `GET /users/:id`                           | public | profile without email; published events only             |
+| Endpoint                                                   | Auth   | Notes                                              |
+| ---------------------------------------------------------- | ------ | -------------------------------------------------- |
+| `POST /auth/register` · `/auth/login`                      | –      | 409 `EMAIL_TAKEN` · 401 `INVALID_CREDENTIALS`      |
+| `POST /auth/google` `{ credential }`                       | –      | 503 `GOOGLE_DISABLED` · 401 `INVALID_GOOGLE_TOKEN` |
+| `GET`/`PATCH /me`, `POST /me/assets`                       | user   | profile; photo upload (images only)                |
+| `GET /me/favorites`, `PUT`/`DELETE /me/favorites/:eventId` | user   | favorites are private                              |
+| `GET /me/events`                                           | user   | going / attended                                   |
+| `GET /events/:slug/me`, `PUT`/`DELETE /events/:slug/rsvp`  | user   | favorite + attendance state                        |
+| `POST /events/:slug/check-in` `{ code }`                   | user   | 400 `CHECKIN_INVALID` / `CHECKIN_CLOSED`           |
+| `GET /events/:slug/participants`                           | public | counts + 24 most recent people                     |
+| `GET /users/:id`                                           | public | profile without email; published events only       |
+
+### Email (Resend, Mailpit locally)
+
+Users can get an automatic **reminder** 24 h before an event they favorited, and admins can email
+one user (from their profile) or an event's audience (favorites / going / attended). Each person
+gets the email in their own language (`locale`, en or sk; Slovak falls back to English).
+
+- **Consent:** `remindersEnabled` (on by default) covers reminders; `marketingOptIn` (off by
+  default, checkbox at sign-up and on /me) covers everything an admin sends. Admin sends skip people
+  without it (`skipped` in the result) and a single-user send answers 409 `EMAIL_NO_CONSENT`.
+  Every email has an unsubscribe link (`GET /email/unsubscribe?token=…`) that turns both off and
+  redirects to `WEB_ORIGIN/<locale>/unsubscribed`.
+- **Provider:** with `RESEND_API_KEY` set the API posts to Resend; without it every email goes to
+  Mailpit. Start it with `docker compose up -d mailpit` and open http://localhost:8025. If Mailpit
+  is not running, sends fail gracefully: `failed` in the result and a `failed` row in the log.
+- **Reminder job:** runs in the API every 5 minutes (real time, not the simulated event clock) and
+  sends each user+event reminder once; failed reminders are logged and not retried.
+  `EMAIL_JOBS=off` disables it (the e2e tests do).
+- **Resend domain setup:** in Resend → _Domains_ → _Add domain_ (e.g. `crazy-staging.online`),
+  copy the shown DNS records (MX + SPF TXT on `send.`, DKIM TXT on `resend._domainkey`) into
+  Cloudflare DNS as **DNS only** (grey cloud), wait for _Verified_, then create an API key with
+  _Sending access_ and set `RESEND_API_KEY` and `EMAIL_FROM` (an address on that domain).
+
+| Variable         | Default                         | Notes                                     |
+| ---------------- | ------------------------------- | ----------------------------------------- |
+| `RESEND_API_KEY` | –                               | unset = Mailpit                           |
+| `EMAIL_FROM`     | `LinkUp <noreply@linkup.local>` | must be on the verified domain for Resend |
+| `MAILPIT_URL`    | `http://localhost:8025`         | Mailpit HTTP API                          |
+| `API_PUBLIC_URL` | `http://localhost:4000`         | base of the unsubscribe links             |
+| `EMAIL_JOBS`     | `on`                            | `off` = no automatic reminders            |
+
+| Endpoint (admin unless noted)                        | Returns                                           |
+| ---------------------------------------------------- | ------------------------------------------------- |
+| `GET /admin/email/template?kind=&eventId=`           | default bilingual subject/body with placeholders  |
+| `POST /admin/email/preview` `{ draft, userId? }`     | `{ subject, html }` for that user, else the admin |
+| `POST /admin/email/test` `{ draft }`                 | SendResult, sent to the signed-in admin           |
+| `POST /admin/users/:id/email` `{ draft }`            | SendResult · 409 `EMAIL_NO_CONSENT`               |
+| `GET /admin/events/:id/email/audiences`              | total / reachable per audience                    |
+| `POST /admin/events/:id/email` `{ audience, draft }` | SendResult `{ sent, skipped, failed }`            |
+| `GET /admin/email/log?eventId=&userId=&limit=`       | newest first, default 50                          |
+| `GET /email/unsubscribe?token=` (public)             | 302 to the web page · 400 bad token               |
+
+Placeholders: `{{firstName}}`, `{{eventName}}`, `{{eventDate}}`, `{{eventVenue}}`, `{{eventLink}}`.
 
 ## Demo script (2 minutes)
 

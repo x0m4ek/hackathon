@@ -9,3 +9,4 @@ export * from './announcements';
 export * from './admins';
 export * from './assets';
 export * from './users';
+export * from './email';

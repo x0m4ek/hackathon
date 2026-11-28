@@ -3,6 +3,7 @@ import {
   DoorOpen,
   FileJson,
   LayoutDashboard,
+  Mail,
   Map,
   Megaphone,
   Mic2,
@@ -22,6 +23,7 @@ export type EventPageId =
   | 'map'
   | 'import'
   | 'share'
+  | 'emails'
   | 'settings';
 
 export interface NavItem {
@@ -53,6 +55,7 @@ export const EVENT_NAV: { title: string; items: NavItem[] }[] = [
     title: 'Event',
     items: [
       { id: 'share', label: 'Share', icon: QrCode },
+      { id: 'emails', label: 'Emails', icon: Mail },
       { id: 'import', label: 'Import & export', icon: FileJson },
       { id: 'settings', label: 'Settings', icon: Settings },
     ],

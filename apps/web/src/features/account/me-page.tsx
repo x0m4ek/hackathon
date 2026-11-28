@@ -1,27 +1,35 @@
 'use client';
 
-import { ALLOWED_IMAGE_TYPES, UploadAssetResult, type User, UserSchema } from '@eventloop/shared';
+import {
+  ALLOWED_IMAGE_TYPES,
+  LOCALES,
+  type UpdateProfileInput,
+  UploadAssetResult,
+  type User,
+  UserSchema,
+} from '@eventloop/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowUpRight, Camera, Heart, Ticket, Trash2, UserRound } from 'lucide-react';
+import { ArrowUpRight, Camera, Heart, Mail, Ticket, Trash2, UserRound } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useId, useState } from 'react';
 import {
   buttonClass,
   cardClass,
-  controlClass,
   labelClass,
   segmentClass,
   segmentTrackClass,
 } from '@/components/ui';
 import { Link } from '@/i18n/navigation';
 import { describeError } from '@/lib/api';
+import { fieldIssues, isValidName } from '@/lib/name';
 import { updateStoredUser, userApi } from '@/lib/user-session';
 import { readImage } from '../admin/read-image';
 import { useToast } from '../admin/ui/toast';
 import { openAuth } from './auth-dialog';
 import { Avatar } from './avatar';
 import { CountrySelect } from './country-select';
+import { NameField } from './name-field';
 import { UserEventList } from './user-event-list';
 import { ME, userEventsQuery, useUser } from './use-user';
 
@@ -50,10 +58,13 @@ export function MePage() {
   return (
     <div className="grid gap-8 lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start">
       {/* Remount when the saved profile changes (e.g. /me refreshed the cached copy). */}
-      <ProfileForm
-        key={[user.id, user.firstName, user.lastName, user.country].join('|')}
-        user={user}
-      />
+      <div className="space-y-8">
+        <ProfileForm
+          key={[user.id, user.firstName, user.lastName, user.country].join('|')}
+          user={user}
+        />
+        <EmailSettings user={user} />
+      </div>
       <MyEvents />
     </div>
   );
@@ -61,9 +72,7 @@ export function MePage() {
 
 function useSaveProfile() {
   const client = useQueryClient();
-  return async (
-    patch: Partial<Pick<User, 'firstName' | 'lastName' | 'country'>> & { photoUrl?: string },
-  ) => {
+  return async (patch: UpdateProfileInput) => {
     const user = await userApi('/me', { method: 'PATCH', body: patch, schema: UserSchema });
     client.setQueryData([...ME, 'profile'], user);
     updateStoredUser(user);
@@ -75,23 +84,28 @@ function ProfileForm({ user }: { user: User }) {
   const t = useTranslations('account');
   const toast = useToast();
   const save = useSaveProfile();
-  const ids = { first: useId(), last: useId(), country: useId(), photo: useId() };
+  const ids = { country: useId(), photo: useId() };
   const [firstName, setFirstName] = useState(user.firstName);
   const [lastName, setLastName] = useState(user.lastName);
   const [country, setCountry] = useState(user.country);
   const [busy, setBusy] = useState(false);
+  const [nameErrors, setNameErrors] = useState<Record<string, string>>({});
   const [photoBusy, setPhotoBusy] = useState(false);
   const dirty =
     firstName !== user.firstName || lastName !== user.lastName || country !== user.country;
+  const valid = isValidName(firstName) && isValidName(lastName);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
+    setNameErrors({});
     try {
       await save({ firstName, lastName, country });
       toast.success(t('saved'));
     } catch (err) {
-      toast.error(err);
+      const byField = fieldIssues(err, ['firstName', 'lastName']);
+      if (Object.keys(byField).length) setNameErrors(byField);
+      else toast.error(err);
     } finally {
       setBusy(false);
     }
@@ -166,33 +180,21 @@ function ProfileForm({ user }: { user: User }) {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1.5">
-          <label htmlFor={ids.first} className={labelClass}>
-            {t('firstName')}
-          </label>
-          <input
-            id={ids.first}
-            required
-            maxLength={60}
-            autoComplete="given-name"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-            className={`h-11 ${controlClass}`}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor={ids.last} className={labelClass}>
-            {t('lastName')}
-          </label>
-          <input
-            id={ids.last}
-            maxLength={60}
-            autoComplete="family-name"
-            value={lastName}
-            onChange={(e) => setLastName(e.target.value)}
-            className={`h-11 ${controlClass}`}
-          />
-        </div>
+        <NameField
+          label={t('firstName')}
+          required
+          autoComplete="given-name"
+          defaultValue={user.firstName}
+          onChange={setFirstName}
+          serverError={nameErrors.firstName}
+        />
+        <NameField
+          label={t('lastName')}
+          autoComplete="family-name"
+          defaultValue={user.lastName}
+          onChange={setLastName}
+          serverError={nameErrors.lastName}
+        />
       </div>
 
       <div className="space-y-1.5">
@@ -209,7 +211,11 @@ function ProfileForm({ user }: { user: User }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5">
-        <button type="submit" disabled={busy || !dirty} className={buttonClass('primary')}>
+        <button
+          type="submit"
+          disabled={busy || !dirty || !valid}
+          className={buttonClass('primary')}
+        >
           {t('save')}
         </button>
         <Link href={`/u/${user.id}`} className={buttonClass('ghost')}>
@@ -217,6 +223,118 @@ function ProfileForm({ user }: { user: User }) {
         </Link>
       </div>
     </form>
+  );
+}
+
+/** Language of our emails and the two consents; each change saves right away. */
+function EmailSettings({ user }: { user: User }) {
+  const t = useTranslations('account');
+  const toast = useToast();
+  const save = useSaveProfile();
+  const [busy, setBusy] = useState(false);
+  const update = async (patch: UpdateProfileInput) => {
+    setBusy(true);
+    try {
+      await save(patch);
+      toast.success(t('saved'));
+    } catch (err) {
+      toast.error(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className={`${cardClass} space-y-5 p-6`} aria-labelledby="email-settings">
+      <h2 id="email-settings" className="flex items-center gap-2 text-lg font-extrabold">
+        <Mail className="size-5 text-ink-3" aria-hidden /> {t('emailSettings')}
+      </h2>
+      <div className="space-y-1.5">
+        <p className={labelClass} id="email-language">
+          {t('emailLanguage')}
+        </p>
+        <div
+          className={`${segmentTrackClass} w-fit`}
+          role="radiogroup"
+          aria-labelledby="email-language"
+        >
+          {LOCALES.map((l) => (
+            <button
+              key={l}
+              type="button"
+              role="radio"
+              aria-checked={user.locale === l}
+              disabled={busy}
+              onClick={() => user.locale !== l && void update({ locale: l })}
+              className={segmentClass(user.locale === l)}
+            >
+              {l === 'en' ? 'English' : 'Slovenčina'}
+            </button>
+          ))}
+        </div>
+      </div>
+      <Switch
+        label={t('remindersLabel')}
+        hint={t('remindersHint')}
+        checked={user.remindersEnabled}
+        disabled={busy}
+        onChange={(remindersEnabled) => void update({ remindersEnabled })}
+      />
+      <Switch
+        label={t('marketingLabel')}
+        hint={t('marketingHint')}
+        checked={user.marketingOptIn}
+        disabled={busy}
+        onChange={(marketingOptIn) => void update({ marketingOptIn })}
+      />
+    </section>
+  );
+}
+
+function Switch({
+  label,
+  hint,
+  checked,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  checked: boolean;
+  disabled: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <div className="min-w-0">
+        <label htmlFor={id} className={`${labelClass} cursor-pointer`}>
+          {label}
+        </label>
+        <p id={`${id}-hint`} className="mt-0.5 text-[13px] font-medium text-ink-3">
+          {hint}
+        </p>
+      </div>
+      <button
+        id={id}
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-describedby={`${id}-hint`}
+        disabled={disabled}
+        onClick={() => onChange(!checked)}
+        className={`relative mt-0.5 h-7 w-12 shrink-0 cursor-pointer rounded-full transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 ${
+          checked ? 'bg-accent' : 'bg-surface-2 ring-1 ring-line ring-inset'
+        }`}
+      >
+        <span
+          aria-hidden
+          className={`absolute top-1 left-1 size-5 rounded-full bg-card shadow transition-transform duration-150 ${
+            checked ? 'translate-x-5' : ''
+          }`}
+        />
+      </button>
+    </div>
   );
 }
 

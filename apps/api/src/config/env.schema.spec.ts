@@ -33,3 +33,20 @@ describe('R2 env', () => {
     expect(() => loadConfig({ ...base, ...r2, R2_BUCKET: '' })).toThrow(/missing: R2_BUCKET/);
   });
 });
+
+describe('email env', () => {
+  it('defaults to Mailpit and the jobs on', () => {
+    expect(loadConfig(base)).toMatchObject({
+      EMAIL_FROM: 'LinkUp <noreply@linkup.local>',
+      MAILPIT_URL: 'http://localhost:8025',
+      API_PUBLIC_URL: 'http://localhost:4000',
+      EMAIL_JOBS: 'on',
+    });
+  });
+
+  it('treats a blank Resend key as unset and trims URL slashes', () => {
+    const env = loadConfig({ ...base, RESEND_API_KEY: '', API_PUBLIC_URL: 'https://api.x.io/' });
+    expect(env.RESEND_API_KEY).toBeUndefined();
+    expect(env.API_PUBLIC_URL).toBe('https://api.x.io');
+  });
+});

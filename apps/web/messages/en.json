@@ -148,7 +148,8 @@
     "errors": {
       "emailTaken": "An account with this email already exists. Sign in instead.",
       "invalidCredentials": "Wrong email or password.",
-      "network": "Cannot reach the server. Check your connection."
+      "network": "Cannot reach the server. Check your connection.",
+      "nameChars": "Use letters, spaces, hyphens or apostrophes only"
     },
     "menu": "Account",
     "myProfile": "My profile",
@@ -198,7 +199,14 @@
     "statGoing": "{count, plural, =0 {Not going anywhere yet} one {Going to # event} other {Going to # events}}",
     "statAttended": "{count, plural, =0 {No check-ins yet} one {Attended # event} other {Attended # events}}",
     "events": "Events",
-    "noPublicEvents": "No events yet."
+    "noPublicEvents": "No events yet.",
+    "marketingOptIn": "Send me news and invitations from organizers",
+    "emailSettings": "Email",
+    "emailLanguage": "Language of our emails",
+    "remindersLabel": "Remind me before my favorite events",
+    "remindersHint": "One email a day before each event you saved.",
+    "marketingLabel": "News and invitations from organizers",
+    "marketingHint": "Invitations, updates and thank-you notes. Unsubscribe any time."
   },
   "notFound": {
     "code": "Error 404",
@@ -208,5 +216,11 @@
     "events": "Browse events",
     "tip": "Scanned a QR code? Ask the organizers for the new one.",
     "eventTitle": "We couldn't find this event"
+  },
+  "unsubscribed": {
+    "title": "You're unsubscribed",
+    "lead": "We won't send you reminders or emails from organizers anymore. Changed your mind? You can turn them back on in your profile.",
+    "manage": "Email settings",
+    "home": "Back home"
   }
 }

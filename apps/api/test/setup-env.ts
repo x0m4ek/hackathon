@@ -6,3 +6,4 @@ process.env.ADMIN_PASSWORD ??= 'test-admin-password';
 process.env.JWT_SECRET ??= 'test-jwt-secret-that-is-long-enough';
 process.env.PORT ??= '0';
 process.env.WEB_ORIGIN ??= 'http://localhost:3000';
+process.env.EMAIL_JOBS = 'off';

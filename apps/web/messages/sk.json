@@ -148,7 +148,8 @@
     "errors": {
       "emailTaken": "Účet s týmto e-mailom už existuje. Prihláste sa.",
       "invalidCredentials": "Nesprávny e-mail alebo heslo.",
-      "network": "Server je nedostupný. Skontrolujte pripojenie."
+      "network": "Server je nedostupný. Skontrolujte pripojenie.",
+      "nameChars": "Použite len písmená, medzery, spojovníky alebo apostrofy"
     },
     "menu": "Účet",
     "myProfile": "Môj profil",
@@ -198,7 +199,14 @@
     "statGoing": "{count, plural, =0 {Zatiaľ nikam nejde} one {Príde na # podujatie} few {Príde na # podujatia} other {Príde na # podujatí}}",
     "statAttended": "{count, plural, =0 {Zatiaľ bez odbavenia} one {Navštívil(a) # podujatie} few {Navštívil(a) # podujatia} other {Navštívil(a) # podujatí}}",
     "events": "Podujatia",
-    "noPublicEvents": "Zatiaľ žiadne podujatia."
+    "noPublicEvents": "Zatiaľ žiadne podujatia.",
+    "marketingOptIn": "Posielajte mi novinky a pozvánky od organizátorov",
+    "emailSettings": "E-mail",
+    "emailLanguage": "Jazyk našich e-mailov",
+    "remindersLabel": "Pripomeň mi obľúbené podujatia",
+    "remindersHint": "Jeden e-mail deň pred každým uloženým podujatím.",
+    "marketingLabel": "Novinky a pozvánky od organizátorov",
+    "marketingHint": "Pozvánky, novinky a poďakovania. Odhlásiť sa môžete kedykoľvek."
   },
   "notFound": {
     "code": "Chyba 404",
@@ -208,5 +216,11 @@
     "events": "Prehľad podujatí",
     "tip": "Naskenovali ste QR kód? Požiadajte organizátorov o nový.",
     "eventTitle": "Toto podujatie sme nenašli"
+  },
+  "unsubscribed": {
+    "title": "Odhlásenie prebehlo",
+    "lead": "Už vám nebudeme posielať pripomienky ani e-maily od organizátorov. Rozmysleli ste si to? Môžete ich znova zapnúť vo svojom profile.",
+    "manage": "Nastavenia e-mailov",
+    "home": "Späť domov"
   }
 }
