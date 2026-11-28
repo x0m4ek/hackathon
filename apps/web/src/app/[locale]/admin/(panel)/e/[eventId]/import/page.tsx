@@ -1,5 +1,5 @@
-import { InterimImport } from '@/features/admin/pages/interim';
+import { ImportPage } from '@/features/admin/pages/import/import-page';
 
 export default function Page() {
-  return <InterimImport />;
+  return <ImportPage />;
 }

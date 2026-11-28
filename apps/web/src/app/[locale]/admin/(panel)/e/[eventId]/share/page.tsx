@@ -1,5 +1,5 @@
-import { InterimShare } from '@/features/admin/pages/interim';
+import { SharePage } from '@/features/admin/pages/share/share-page';
 
 export default function Page() {
-  return <InterimShare />;
+  return <SharePage />;
 }

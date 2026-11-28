@@ -8,7 +8,7 @@ import { useSidebarState } from './sidebar-state';
 export function Topbar({ children, actions }: { children?: ReactNode; actions?: ReactNode }) {
   const { setOpen } = useSidebarState();
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-bg/85 px-4 backdrop-blur-md sm:px-6">
+    <header className="sticky top-0 z-20 flex h-16 print:hidden items-center gap-3 border-b border-line bg-bg/85 px-4 backdrop-blur-md sm:px-6">
       <button
         type="button"
         onClick={() => setOpen(true)}

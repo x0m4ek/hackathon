@@ -40,7 +40,7 @@ export function Sidebar() {
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-bg transition-transform duration-300 ease-smooth md:sticky md:top-0 md:h-dvh md:translate-x-0 md:max-lg:w-16 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 print:hidden flex-col border-r border-line bg-bg transition-transform duration-300 ease-smooth md:sticky md:top-0 md:h-dvh md:translate-x-0 md:max-lg:w-16 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
         aria-label="Admin navigation"

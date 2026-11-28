@@ -1,4 +1,4 @@
-import { ComingSoon } from '@/features/admin/pages/interim';
+import { AdminsPage } from '@/features/admin/pages/admins/admins-page';
 import { AdminContent } from '@/features/admin/shell/admin-shell';
 import { Topbar } from '@/features/admin/shell/topbar';
 
@@ -7,7 +7,7 @@ export default function Page() {
     <>
       <Topbar />
       <AdminContent>
-        <ComingSoon title="Admins" />
+        <AdminsPage />
       </AdminContent>
     </>
   );
