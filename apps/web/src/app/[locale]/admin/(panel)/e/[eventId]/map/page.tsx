@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/features/admin/pages/interim';
+import { MapEditor } from '@/features/admin/pages/map/map-editor';
 
 export default function Page() {
-  return <ComingSoon title="Venue map" />;
+  return <MapEditor />;
 }
