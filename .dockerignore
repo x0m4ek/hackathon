@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/coverage
+.git
+.env
+.env.*
+!.env.example
+.superpowers
+mystudent-landing
+source
+docs
+*.pptx
+**/.DS_Store
