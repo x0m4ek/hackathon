@@ -1,0 +1,73 @@
+# Lint, typecheck, unit tests, API e2e against Postgres, and production builds.
+# Node 24 matches the Dockerfiles used for the Dokploy deploy.
+name: CI
+
+on:
+  push:
+    branches: [main, feat/mvp]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, typecheck, unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # version from package.json "packageManager"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile # postinstall builds @eventloop/shared
+      - run: pnpm lint
+      - run: pnpm --filter web lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  e2e:
+    name: API e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: eventloop
+          POSTGRES_PASSWORD: eventloop
+          POSTGRES_DB: eventloop_test
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U eventloop"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://eventloop:eventloop@localhost:5433/eventloop_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:e2e # global setup applies all migrations to the test DB
+
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build

@@ -13,6 +13,14 @@ export default tseslint.config(
     },
   },
   {
+    // Plain Node scripts (e.g. the venue-model generator).
+    files: ['tools/**/*.mjs'],
+    languageOptions: {
+      globals: { process: 'readonly', Buffer: 'readonly', console: 'readonly', URL: 'readonly' },
+    },
+    rules: { '@typescript-eslint/no-unused-expressions': ['error', { allowTernary: true }] },
+  },
+  {
     rules: {
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/consistent-type-imports': 'error',
