@@ -23,7 +23,8 @@ import {
 } from '@/components/ui';
 import { ApiError, api, describeError } from '@/lib/api';
 import { fieldIssues } from '@/lib/name';
-import { getUserToken, setUserSession } from '@/lib/user-session';
+import { useBackdropClose } from '@/lib/use-backdrop-close';
+import { getUserSession, setUserSession } from '@/lib/user-session';
 import { NameField } from './name-field';
 import { ME } from './use-user';
 
@@ -40,7 +41,7 @@ export function openAuth(onDone?: Done): void {
 
 /** Runs `action` now when signed in, otherwise after the user signs in. */
 export function requireUser(action: Done): void {
-  if (getUserToken()) action();
+  if (getUserSession().signedIn) action();
   else openAuth(action);
 }
 
@@ -59,6 +60,7 @@ export function AuthDialog() {
   const [error, setError] = useState<string[] | null>(null);
   const [nameErrors, setNameErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const backdrop = useBackdropClose(ref, open, () => setOpen(false));
 
   useEffect(() => {
     opener = (done) => {
@@ -82,7 +84,7 @@ export function AuthDialog() {
   }, [open]);
 
   const finish = (result: UserAuthResult) => {
-    setUserSession(result);
+    setUserSession(result.user);
     client.removeQueries({ queryKey: ME });
     setOpen(false);
     const done = onDone.current;
@@ -148,7 +150,7 @@ export function AuthDialog() {
       ref={ref}
       aria-labelledby="auth-title"
       onClose={() => setOpen(false)}
-      onClick={(e) => e.target === ref.current && setOpen(false)}
+      {...backdrop}
       className={`${dialogClass} max-w-md`}
     >
       {open && (

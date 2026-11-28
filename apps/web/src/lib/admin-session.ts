@@ -1,57 +1,51 @@
 import { type Admin, AdminSchema } from '@eventloop/shared';
-import { z } from 'zod';
+import { api } from './api';
 
-const KEY = 'eventloop:admin';
-const StoredSession = z.object({ token: z.string(), admin: AdminSchema });
-type StoredSession = z.infer<typeof StoredSession>;
-
+/**
+ * Admin session. The token lives in an httpOnly cookie set by the API; here we only remember
+ * who is signed in, learned from GET /admin/me on first use.
+ */
+type State = { signedIn: boolean | null; admin: Admin | null };
+const SERVER: State = { signedIn: null, admin: null };
+let state: State = SERVER;
+let probing = false;
 const listeners = new Set<() => void>();
-const notify = () => listeners.forEach((l) => l());
+const set = (next: State) => {
+  state = next;
+  listeners.forEach((l) => l());
+};
 
-function read(): StoredSession | null {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return null;
-    const parsed = StoredSession.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
+// Sessions from before the cookie switch kept the token in localStorage: drop it.
+try {
+  if (typeof window !== 'undefined') localStorage.removeItem('eventloop:admin');
+} catch {
+  // ignore
 }
 
-export function getAdminToken(): string | null {
-  return read()?.token ?? null;
+export const getAdminSession = (): State => state;
+export const getServerAdminSession = (): State => SERVER;
+
+export function setAdminSession(admin: Admin): void {
+  set({ signedIn: true, admin });
 }
 
-export function getStoredAdmin(): Admin | null {
-  return read()?.admin ?? null;
+/** Forgets the session in this tab (e.g. after a 401). */
+export function clearAdminSession(): void {
+  set({ signedIn: false, admin: null });
 }
 
-export function setAdminSession(session: { token: string; admin: Admin }): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(session));
-  } catch {
-    // ignore: session lasts for this tab only
-  }
-  notify();
+/** Clears the cookie on the API too. */
+export async function signOutAdmin(): Promise<void> {
+  clearAdminSession();
+  await api('/admin/logout', { method: 'POST' }).catch(() => undefined);
 }
 
-export function clearAdminToken(): void {
-  try {
-    localStorage.removeItem(KEY);
-  } catch {
-    // ignore
-  }
-  notify();
-}
-
-/** For useSyncExternalStore: re-render when the session changes in this tab or another one. */
+/** For useSyncExternalStore; the first subscriber asks the API who is signed in. */
 export function subscribeAdminSession(listener: () => void): () => void {
   listeners.add(listener);
-  const onStorage = (e: StorageEvent) => e.key === KEY && listener();
-  window.addEventListener('storage', onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener('storage', onStorage);
-  };
+  if (state.signedIn === null && !probing) {
+    probing = true;
+    api('/admin/me', { schema: AdminSchema }).then(setAdminSession, clearAdminSession);
+  }
+  return () => listeners.delete(listener);
 }

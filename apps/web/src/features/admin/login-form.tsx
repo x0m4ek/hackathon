@@ -16,8 +16,8 @@ export function LoginForm() {
   const login = useMutation({
     mutationFn: () =>
       api('/admin/login', { method: 'POST', body: { email, password }, schema: AdminLoginResult }),
-    onSuccess: ({ token, admin }) => {
-      setAdminSession({ token, admin });
+    onSuccess: ({ admin }) => {
+      setAdminSession(admin);
       router.replace('/admin');
     },
   });

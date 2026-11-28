@@ -3,7 +3,7 @@
 import { LogOut, UserRound } from 'lucide-react';
 import { useRef } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
-import { clearAdminToken } from '@/lib/admin-session';
+import { signOutAdmin } from '@/lib/admin-session';
 import { useAdminSession } from './use-admin-session';
 
 export function AccountMenu() {
@@ -40,7 +40,7 @@ export function AccountMenu() {
         <button
           type="button"
           onClick={() => {
-            clearAdminToken();
+            void signOutAdmin();
             router.replace('/admin/login');
           }}
           className="flex h-10 w-full items-center gap-2 rounded-full px-3 text-sm font-bold text-ink-2 hover:bg-surface hover:text-ink"

@@ -12,7 +12,7 @@ import {
 } from '../ports/admins.repository';
 import { toAdmin } from './admin-mapper';
 
-const TOKEN_TTL_SECONDS = 12 * 60 * 60;
+export const ADMIN_TOKEN_TTL_SECONDS = 12 * 60 * 60;
 // Verified against when the email is unknown, so both failure paths cost the same time.
 const DUMMY_HASH = hashPassword('dummy-password-for-timing');
 
@@ -31,10 +31,13 @@ export class AdminAuthService {
 
     const now = this.clock.now();
     await this.admins.touchLastLogin(admin.id, now);
-    const token = await this.jwt.signAsync({ sub: admin.id }, { expiresIn: TOKEN_TTL_SECONDS });
+    const token = await this.jwt.signAsync(
+      { sub: admin.id },
+      { expiresIn: ADMIN_TOKEN_TTL_SECONDS },
+    );
     return {
       token,
-      expiresAt: new Date(now.getTime() + TOKEN_TTL_SECONDS * 1000).toISOString(),
+      expiresAt: new Date(now.getTime() + ADMIN_TOKEN_TTL_SECONDS * 1000).toISOString(),
       admin: toAdmin({ ...admin, lastLoginAt: now }),
     };
   }

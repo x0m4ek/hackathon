@@ -1,80 +1,71 @@
 import { type User, UserSchema } from '@eventloop/shared';
-import { z } from 'zod';
 import { ApiError, api } from './api';
 
-/** Site account session (attendees), separate from the admin one in admin-session.ts. */
-const KEY = 'eventloop:user';
-const StoredSession = z.object({ token: z.string(), user: UserSchema });
-type StoredSession = z.infer<typeof StoredSession>;
-
+/**
+ * Site account session (attendees), separate from the admin one. The token lives in an
+ * httpOnly cookie set by the API; here we only remember the user, learned from GET /me.
+ */
+type State = { signedIn: boolean | null; user: User | null };
+const SERVER: State = { signedIn: null, user: null };
+let state: State = SERVER;
+let probing = false;
 const listeners = new Set<() => void>();
-const notify = () => listeners.forEach((l) => l());
+const set = (next: State) => {
+  state = next;
+  listeners.forEach((l) => l());
+};
 
-function read(): StoredSession | null {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return null;
-    const parsed = StoredSession.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
+// Sessions from before the cookie switch kept the token in localStorage: drop it.
+try {
+  if (typeof window !== 'undefined') localStorage.removeItem('eventloop:user');
+} catch {
+  // ignore
 }
 
-export function getUserToken(): string | null {
-  return read()?.token ?? null;
+export const getUserSession = (): State => state;
+export const getServerUserSession = (): State => SERVER;
+
+export function setUserSession(user: User): void {
+  set({ signedIn: true, user });
 }
 
-export function getStoredUser(): User | null {
-  return read()?.user ?? null;
-}
-
-export function setUserSession(session: { token: string; user: User }): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ token: session.token, user: session.user }));
-  } catch {
-    // ignore: session lasts for this tab only
-  }
-  notify();
-}
-
-/** Keeps the token, refreshes the cached profile (after /me or PATCH /me). */
+/** Refreshes the cached profile (after /me or PATCH /me). */
 export function updateStoredUser(user: User): void {
-  const token = getUserToken();
-  if (token) setUserSession({ token, user });
+  if (state.signedIn) set({ signedIn: true, user });
 }
 
+/** Forgets the session in this tab (e.g. after a 401). */
 export function clearUserSession(): void {
-  try {
-    localStorage.removeItem(KEY);
-  } catch {
-    // ignore
-  }
-  notify();
+  set({ signedIn: false, user: null });
 }
 
-/** For useSyncExternalStore: re-render when the session changes in this tab or another one. */
+/** Clears the cookie on the API too. */
+export async function signOutUser(): Promise<void> {
+  clearUserSession();
+  await api('/auth/logout', { method: 'POST' }).catch(() => undefined);
+}
+
+/** For useSyncExternalStore; the first subscriber asks the API who is signed in. */
 export function subscribeUserSession(listener: () => void): () => void {
   listeners.add(listener);
-  const onStorage = (e: StorageEvent) => e.key === KEY && listener();
-  window.addEventListener('storage', onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener('storage', onStorage);
-  };
+  if (state.signedIn === null && !probing) {
+    probing = true;
+    api('/me', { schema: UserSchema }).then(setUserSession, clearUserSession);
+  }
+  return () => listeners.delete(listener);
 }
 
 type ApiArgs<T> = Parameters<typeof api<T>>;
 
-/** `api()` with the user token; a 401 means the session expired, so it is dropped. */
+/** `api()` for signed-in calls (the cookie rides along); a 401 means the session expired. */
 export async function userApi<T = void>(
   path: ApiArgs<T>[0],
   options: Omit<NonNullable<ApiArgs<T>[1]>, 'token'> = {},
 ): Promise<T> {
   try {
-    return await api<T>(path, { ...options, token: getUserToken() });
+    return await api<T>(path, options);
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401 && getUserToken()) clearUserSession();
+    if (error instanceof ApiError && error.status === 401 && state.signedIn) clearUserSession();
     throw error;
   }
 }

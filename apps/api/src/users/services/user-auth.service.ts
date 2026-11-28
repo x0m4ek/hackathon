@@ -19,7 +19,7 @@ import {
 import { USERS_REPOSITORY, type UserRecord, type UsersRepository } from '../ports/users.repository';
 import { toUser } from './user-mapper';
 
-const TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60;
+export const USER_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60;
 /** Distinguishes user tokens from admin tokens (both signed with JWT_SECRET). */
 export const USER_TOKEN_TYPE = 'user';
 // Verified against when the account is unknown or Google-only, so failures cost the same time.
@@ -100,11 +100,11 @@ export class UserAuthService {
   private async issue(user: UserRecord): Promise<UserAuthResult> {
     const token = await this.jwt.signAsync(
       { sub: user.id, typ: USER_TOKEN_TYPE },
-      { expiresIn: TOKEN_TTL_SECONDS },
+      { expiresIn: USER_TOKEN_TTL_SECONDS },
     );
     return {
       token,
-      expiresAt: new Date(this.clock.now().getTime() + TOKEN_TTL_SECONDS * 1000).toISOString(),
+      expiresAt: new Date(this.clock.now().getTime() + USER_TOKEN_TTL_SECONDS * 1000).toISOString(),
       user: toUser(user),
     };
   }

@@ -28,7 +28,7 @@ interface ApiOptions<T> {
   signal?: AbortSignal;
 }
 
-/** Fetch wrapper for the EventLoop API: JSON in/out, bearer auth, typed errors. */
+/** Fetch wrapper for the EventLoop API: JSON in/out, cookie or bearer auth, typed errors. */
 export async function api<T = void>(path: string, options: ApiOptions<T> = {}): Promise<T> {
   const { method = 'GET', body, token, schema, signal } = options;
   const headers = new Headers({ accept: 'application/json' });
@@ -42,6 +42,8 @@ export async function api<T = void>(path: string, options: ApiOptions<T> = {}): 
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       signal,
+      // Session cookies (httpOnly, set by the API) ride along.
+      credentials: 'include',
     });
   } catch {
     throw new ApiError('NETWORK_ERROR', 'Cannot reach the server. Check your connection.', 0);

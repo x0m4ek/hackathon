@@ -12,9 +12,9 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import { useRouter } from '@/i18n/navigation';
 import {
-  clearUserSession,
-  getStoredUser,
-  getUserToken,
+  getServerUserSession,
+  getUserSession,
+  signOutUser,
   subscribeUserSession,
   updateStoredUser,
   userApi,
@@ -23,20 +23,10 @@ import {
 /** Every per-user query lives under this key, so sign-in/out can drop them all at once. */
 export const ME = ['me'] as const;
 
-// useSyncExternalStore needs a stable snapshot: compare by serialized value.
-function getStoredUserJson(): string | null {
-  const user = getStoredUser();
-  return user ? JSON.stringify(user) : null;
-}
-
-/** `signedIn`: null on the server (unknown), boolean in the browser. `user` refreshes from /me. */
+/** `signedIn`: null until known (server, or while asking the API). `user` refreshes from /me. */
 export function useUser(): { signedIn: boolean | null; user: User | null } {
-  const signedIn = useSyncExternalStore(
-    subscribeUserSession,
-    () => Boolean(getUserToken()),
-    () => null,
-  );
-  const stored = useSyncExternalStore(subscribeUserSession, getStoredUserJson, () => null);
+  const session = useSyncExternalStore(subscribeUserSession, getUserSession, getServerUserSession);
+  const signedIn = session.signedIn;
   const me = useQuery({
     queryKey: [...ME, 'profile'],
     queryFn: ({ signal }) => userApi('/me', { schema: UserSchema, signal }),
@@ -48,7 +38,7 @@ export function useUser(): { signedIn: boolean | null; user: User | null } {
   }, [me.data]);
   return {
     signedIn,
-    user: signedIn ? (me.data ?? (stored ? (JSON.parse(stored) as User) : null)) : null,
+    user: signedIn ? (me.data ?? session.user) : null,
   };
 }
 
@@ -57,7 +47,7 @@ export function useSignOut() {
   const client = useQueryClient();
   const router = useRouter();
   return () => {
-    clearUserSession();
+    void signOutUser();
     client.removeQueries({ queryKey: ME });
     router.push('/');
   };
