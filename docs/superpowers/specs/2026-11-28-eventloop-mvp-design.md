@@ -73,7 +73,7 @@ Styling: **Tailwind v4 with design tokens in `@theme`** + shadcn/ui for admin fo
 ## Stack (decided)
 
 - **Monorepo:** pnpm workspaces — `apps/api`, `apps/web`, `packages/shared`.
-- **API:** NestJS, Drizzle ORM + `drizzle-kit`, PostgreSQL, `@nestjs/websockets` + Socket.IO,
+- **API:** NestJS with the **Fastify adapter** (user decision), Drizzle ORM + `drizzle-kit`, PostgreSQL, `@nestjs/websockets` + Socket.IO,
   `nestjs-zod` (DTOs from zod → validation + Swagger at `/docs`), `@nestjs/config` with zod-validated env.
 - **Web:** Next.js 16 App Router, Tailwind v4, shadcn/ui (admin), TanStack Query, socket.io-client, next-intl.
 - **Shared:** zod schemas + inferred types (entities, API contracts, event config, socket events).

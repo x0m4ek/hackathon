@@ -6,7 +6,7 @@
 
 **Architecture:** pnpm monorepo. `packages/shared` holds zod schemas, inferred types, socket contract and pure time logic used by both apps. `apps/api` is modular NestJS (controllers / dto / domain / ports / services / errors / infrastructure per module) over Drizzle + Postgres; writes via REST, broadcasts via Socket.IO. `apps/web` is Next.js 16 App Router with Tailwind v4 tokens, next-intl (en/sk), TanStack Query and one socket per tab.
 
-**Tech Stack:** TypeScript strict, pnpm 10.20.0, NestJS 11, Drizzle ORM + drizzle-kit, PostgreSQL 17, Socket.IO, nestjs-zod, zod, Next.js 16.3.6, React 19.3, Tailwind v4, shadcn/ui (admin only), TanStack Query, next-intl, vitest (+ unplugin-swc for Nest), supertest.
+**Tech Stack:** TypeScript strict, pnpm 10.20.0, NestJS 11 (Fastify adapter), Drizzle ORM + drizzle-kit, PostgreSQL 17, Socket.IO, nestjs-zod, zod, Next.js 16.3.6, React 19.3, Tailwind v4, shadcn/ui (admin only), TanStack Query, next-intl, vitest (+ unplugin-swc for Nest), supertest.
 
 **Spec:** `docs/superpowers/specs/2026-11-28-eventloop-mvp-design.md`
 

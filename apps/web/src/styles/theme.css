@@ -1,0 +1,72 @@
+/*
+ * Theme colors — the ONLY place colors are defined.
+ * Values are neutral placeholders until the brand palette is chosen; swap them here.
+ * Components use these via Tailwind utilities (bg-surface, text-ink-2, border-line, bg-accent…).
+ */
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #f4f4f5;
+  --color-surface-2: #e9e9eb;
+  --color-ink: #111113;
+  --color-ink-2: #45454b;
+  --color-ink-3: #71717a;
+  --color-line: #e4e4e7;
+
+  --color-accent: #3f3f46;
+  --color-accent-ink: #18181b;
+  --color-accent-soft: #e4e4e7;
+  --color-on-accent: #ffffff;
+
+  --color-ok: #3f7d4f;
+  --color-ok-soft: #e3efe6;
+  --color-warn: #8a6a1f;
+  --color-warn-soft: #f3ecd9;
+  --color-danger: #9b3b3b;
+  --color-danger-soft: #f3e1e1;
+}
+
+:root[data-theme='dark'] {
+  --color-bg: #0e0e10;
+  --color-surface: #18181b;
+  --color-surface-2: #222226;
+  --color-ink: #f4f4f5;
+  --color-ink-2: #c4c4c9;
+  --color-ink-3: #8e8e96;
+  --color-line: #2a2a2f;
+
+  --color-accent: #d4d4d8;
+  --color-accent-ink: #fafafa;
+  --color-accent-soft: #2a2a2f;
+  --color-on-accent: #111113;
+
+  --color-ok: #7cc493;
+  --color-ok-soft: #1c2e22;
+  --color-warn: #e0bf6e;
+  --color-warn-soft: #2f2817;
+  --color-danger: #e08b8b;
+  --color-danger-soft: #331d1d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-bg: #0e0e10;
+    --color-surface: #18181b;
+    --color-surface-2: #222226;
+    --color-ink: #f4f4f5;
+    --color-ink-2: #c4c4c9;
+    --color-ink-3: #8e8e96;
+    --color-line: #2a2a2f;
+
+    --color-accent: #d4d4d8;
+    --color-accent-ink: #fafafa;
+    --color-accent-soft: #2a2a2f;
+    --color-on-accent: #111113;
+
+    --color-ok: #7cc493;
+    --color-ok-soft: #1c2e22;
+    --color-warn: #e0bf6e;
+    --color-warn-soft: #2f2817;
+    --color-danger: #e08b8b;
+    --color-danger-soft: #331d1d;
+  }
+}
