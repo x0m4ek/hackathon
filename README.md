@@ -39,9 +39,9 @@ an announcement, and every open phone updates within a second. A whole new event
 - **All events** table with search and category filter; **Categories** (icon, EN/SK name, order)
 - **Users**: everyone who signed up, their RSVPs, check-ins and favorites; profile page; delete
 - Per event:
-  - **Overview** of the event day; **Live control** (`+5 / +10 min`, move room, cancel, demo clock)
+  - **Overview** of the event day; **Live control** (`+5 / +10 min`, move room, cancel, announcements to everyone or about one session, optionally by email)
   - **Sessions** as a searchable table or a **rooms × time grid** that highlights overlaps
-  - Rooms & zones, speakers, announcements, settings with **cover, logo, category, published**
+  - Rooms & zones, speakers, settings with **cover, logo, category, published**
   - **Venue map editor**: upload a floor plan, place rooms, preview in 3D (or upload a GLB model)
   - **Share**: QR code with the check-in link, printable entrance card, going / checked-in counts
   - **Emails**: compose to favorites / going / checked-in with a live preview, in each person's
@@ -71,7 +71,7 @@ tools/
   The API builds DTOs, validation and Swagger from these schemas; the web app validates responses
   and forms with them.
 - **Writes over REST, broadcasts over sockets.** Clients join `event:{id}` and receive
-  `session.updated`, `session.deleted`, `announcement.created`, `clock.updated` and `event.updated`.
+  `session.updated`, `session.deleted`, `announcement.created` and `event.updated`.
   On reconnect they refetch, so a dropped connection never leaves stale data.
 - **Modular backend.** Each feature module has the same layout:
 
@@ -85,7 +85,7 @@ tools/
           /errors        domain errors → { error: { code, message } }
   ```
 
-  Modules: `events` (+ rooms, floors, JSON import for the seed, stats, public read model, demo clock),
+  Modules: `events` (+ rooms, floors, JSON import for the seed, stats, public read model),
   `sessions` (+ speakers), `announcements`, `attendees` (anonymous identity + schedule), `users`
   (accounts, Google sign-in, favorites, RSVP, check-in, public profiles), `email` (Resend / Mailpit,
   templates, reminders, log), `assets` (uploads: R2 or Postgres), `categories`, `dashboard`,
@@ -95,8 +95,8 @@ tools/
   behind ports, so local development needs no cloud keys.
 - **3D from data.** A floor is a plan image and rooms are rectangles on it in normalized coordinates;
   the attendee app builds a react-three-fiber scene from them (or loads an uploaded GLB).
-- **Time is injected.** Services never call `new Date()` for "now"; they use a `Clock` port, and the
-  attendee view uses the shared `effectiveNow()`. That is what makes the demo clock possible.
+- **Time is injected.** Services never call `new Date()` for "now"; they use a `Clock` port, so
+  tests can pin the time (e.g. the check-in window).
 
 ## Run locally
 
@@ -152,8 +152,7 @@ The web app keeps no tokens in `localStorage`: sign-in sets an httpOnly `SameSit
   verifies the ID token via Google's `tokeninfo` endpoint (`aud` must match, email verified).
   Unset = no Google button and `POST /auth/google` answers 503 `GOOGLE_DISABLED`.
 - **QR check-in:** every event has a secret `checkin_code`; the entrance QR links to
-  `/e/<slug>?checkin=<code>`. It counts from 2 h before the start until the end, in event time (so
-  the simulated clock applies). Admins see the code and counts at
+  `/e/<slug>?checkin=<code>`. It counts from 2 h before the start until the end. Admins see the code and counts at
   `GET /admin/events/:id/check-in` and can regenerate it (`POST …/check-in/rotate`), which
   invalidates printed codes.
 
@@ -189,10 +188,10 @@ gets the email in their own language (`locale`, en or sk; Slovak falls back to E
   to one or more groups. The same job fires each one once per person, only within 2 h of its moment (so
   one created late never blasts). Reminders need `remindersEnabled`, the after-end one
   `marketingOptIn`.
-- **Announcements by email:** `email: true` on an announcement copies it to favorites + checked-in
+- **Announcements by email:** `email: true` on an announcement (Live control → Tell everyone) copies it to favorites + checked-in
   people with reminders on, in the background; send failures are logged and never fail the
   announcement.
-- **Reminder job:** runs in the API every minute (real time, not the simulated event clock) and
+- **Reminder job:** runs in the API every minute and
   sends each user+event reminder once; failed reminders are logged and not retried.
   `EMAIL_JOBS=off` disables it (the e2e tests do).
 - **Resend domain setup:** in Resend → _Domains_ → _Add domain_ (e.g. `crazy-staging.online`),
@@ -245,10 +244,10 @@ Deleting a session or event deletes its materials or photos. `/me/assets` still 
    You are checked in ("You were there ✓"), and the **Checked in** counter goes up on the laptop.
 2. Phone → **Map**: the building you are standing in, in 3D. Tap _Catering_ — dinner is next.
 3. Laptop → **Live control** → `+10 min` on dinner: the phone updates within a second.
-4. **Announcements** → send a warning: a banner appears on every phone.
-5. **Live control** → demo clock to Sunday 13:05: four semifinals run in parallel on the side stages.
-6. Switch the phone to **SK**: interface and content are in Slovak.
-7. Laptop → **Emails** → invite everyone who favorited the event; the email lands in Mailpit / Resend.
+4. **Live control → Tell everyone** → send a warning about a session: a banner with a link to it
+   appears on every phone.
+5. Switch the phone to **SK**: interface and content are in Slovak.
+6. Laptop → **Emails** → invite everyone who favorited the event; the email lands in Mailpit / Resend.
 
 ## Reusing it for the next event
 
@@ -270,6 +269,10 @@ pnpm test        # unit tests: shared schemas & time logic, API domain, web help
 pnpm test:e2e    # API end-to-end against the Postgres test database, including sockets
 pnpm build
 ```
+
+Tests never sit next to the code: each package keeps them in its own `test/` folder, mirroring `src/`
+(`packages/shared/test`, `apps/web/test`, `apps/api/test/unit` for unit specs, `apps/api/test/*.e2e-spec.ts`
+for end-to-end).
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the same on every push to `main` / `feat/mvp` and on
 pull requests: lint + typecheck + unit tests, API e2e against a Postgres 17 service, and a production
