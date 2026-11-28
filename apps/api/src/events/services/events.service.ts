@@ -56,6 +56,7 @@ export class EventsService {
     });
     if (!event) throw new EventNotFoundError();
     this.realtime.toEvent(id, 'clock.updated', {
+      eventId: id,
       simulatedNow: event.simulatedNow,
       simulatedSetAt: event.simulatedSetAt,
     });

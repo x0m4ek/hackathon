@@ -1,6 +1,6 @@
 'use client';
 
-import type { PublicEvent } from '@eventloop/shared';
+import type { Announcement, PublicEvent, ServerEventPayload, Session } from '@eventloop/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { getSocket } from '@/lib/socket';
@@ -29,9 +29,9 @@ export function useLiveEvent(slug: string, eventId: string | undefined): { conne
     };
     const onDisconnect = () => setConnected(false);
 
-    socket.on('connect', onConnect);
-    socket.on('disconnect', onDisconnect);
-    socket.on('session.updated', ({ session }) =>
+    // The tab's socket can still receive another event's messages right after navigating: ignore them.
+    const onSessionUpdated = ({ session }: { session: Session }) => {
+      if (session.eventId !== eventId) return;
       patch((event) => {
         const exists = event.sessions.some((s) => s.id === session.id);
         const sessions = exists
@@ -41,32 +41,48 @@ export function useLiveEvent(slug: string, eventId: string | undefined): { conne
           ...event,
           sessions: sessions.sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
         };
-      }),
-    );
-    socket.on('session.deleted', ({ sessionId }) =>
-      patch((event) => ({ ...event, sessions: event.sessions.filter((s) => s.id !== sessionId) })),
-    );
-    socket.on('announcement.created', ({ announcement }) =>
+      });
+    };
+    const onSessionDeleted = ({ sessionId }: { sessionId: string }) =>
+      patch((event) => ({ ...event, sessions: event.sessions.filter((s) => s.id !== sessionId) }));
+    const onAnnouncement = ({ announcement }: { announcement: Announcement }) => {
+      if (announcement.eventId !== eventId) return;
       patch((event) => ({
         ...event,
         announcements: [announcement, ...event.announcements].slice(0, 5),
-      })),
-    );
-    socket.on('clock.updated', ({ simulatedNow, simulatedSetAt }) =>
-      patch((event) => ({ ...event, event: { ...event.event, simulatedNow, simulatedSetAt } })),
-    );
-    socket.on('event.updated', refetch);
+      }));
+    };
+    const onClock = ({
+      eventId: id,
+      simulatedNow,
+      simulatedSetAt,
+    }: ServerEventPayload<'clock.updated'>) => {
+      if (id !== eventId) return;
+      patch((event) => ({ ...event, event: { ...event.event, simulatedNow, simulatedSetAt } }));
+    };
+    const onEventUpdated = ({ eventId: id }: ServerEventPayload<'event.updated'>) => {
+      if (id === eventId) refetch();
+    };
+
+    socket.on('connect', onConnect);
+    socket.on('disconnect', onDisconnect);
+    socket.on('session.updated', onSessionUpdated);
+    socket.on('session.deleted', onSessionDeleted);
+    socket.on('announcement.created', onAnnouncement);
+    socket.on('clock.updated', onClock);
+    socket.on('event.updated', onEventUpdated);
 
     if (socket.connected) onConnect();
 
     return () => {
+      socket.emit('event:leave', { eventId });
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
-      socket.off('session.updated');
-      socket.off('session.deleted');
-      socket.off('announcement.created');
-      socket.off('clock.updated');
-      socket.off('event.updated', refetch);
+      socket.off('session.updated', onSessionUpdated);
+      socket.off('session.deleted', onSessionDeleted);
+      socket.off('announcement.created', onAnnouncement);
+      socket.off('clock.updated', onClock);
+      socket.off('event.updated', onEventUpdated);
     };
   }, [eventId, slug, queryClient]);
 

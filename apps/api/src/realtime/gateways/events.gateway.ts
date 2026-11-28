@@ -40,6 +40,17 @@ export class EventsGateway implements RealtimePublisher {
     return { ok: true };
   }
 
+  @SubscribeMessage(SOCKET_EVENTS.leave)
+  async leave(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: unknown,
+  ): Promise<{ ok: boolean }> {
+    const parsed = JoinPayload.safeParse(body);
+    if (!parsed.success) return { ok: false };
+    await client.leave(eventRoom(parsed.data.eventId));
+    return { ok: true };
+  }
+
   toEvent<E extends ServerEventName>(
     eventId: string,
     name: E,

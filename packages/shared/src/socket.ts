@@ -3,6 +3,7 @@ import type { Session } from './schemas/session.js';
 
 export const SOCKET_EVENTS = {
   join: 'event:join',
+  leave: 'event:leave',
   sessionUpdated: 'session.updated',
   sessionDeleted: 'session.deleted',
   announcementCreated: 'announcement.created',
@@ -15,6 +16,7 @@ export interface ServerToClientEvents {
   'session.deleted': (payload: { sessionId: string }) => void;
   'announcement.created': (payload: { announcement: Announcement }) => void;
   'clock.updated': (payload: {
+    eventId: string;
     simulatedNow: string | null;
     simulatedSetAt: string | null;
   }) => void;
@@ -24,6 +26,7 @@ export interface ServerToClientEvents {
 
 export interface ClientToServerEvents {
   'event:join': (payload: { eventId: string }) => void;
+  'event:leave': (payload: { eventId: string }) => void;
 }
 
 export type ServerEventName = keyof ServerToClientEvents;

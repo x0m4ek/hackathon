@@ -1,5 +1,6 @@
 import type { Announcement } from '@eventloop/shared';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import type { Socket } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { REALTIME_PUBLISHER, type RealtimePublisher } from '../src/realtime';
 import { createTestApp } from './app';
@@ -41,5 +42,20 @@ describe('realtime gateway', () => {
 
     await expect(receivedX).resolves.toEqual({ announcement });
     await expect(receivedY).rejects.toThrow('no "announcement.created"');
+  });
+
+  it('stops delivering an event after the client leaves it', async () => {
+    const socket = await joinEvent(app, EVENT_X);
+    sockets.push(socket);
+    await (socket.timeout(3000) as unknown as Socket).emitWithAck('event:leave', {
+      eventId: EVENT_X,
+    });
+
+    const received = nextMessage(socket, 'event.updated', 300);
+    app
+      .get<RealtimePublisher>(REALTIME_PUBLISHER)
+      .toEvent(EVENT_X, 'event.updated', { eventId: EVENT_X });
+
+    await expect(received).rejects.toThrow('no "event.updated"');
   });
 });
