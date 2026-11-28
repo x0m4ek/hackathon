@@ -2,13 +2,15 @@ import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { AdminAuthModule } from './admin-auth';
+import { ClockModule } from './common/clock';
 import { ConfigModule } from './config';
 import { DbModule } from './database';
 import { HttpExceptionFilter } from './errors';
 import { HealthModule } from './health/health.module';
+import { RealtimeModule } from './realtime';
 
 @Module({
-  imports: [ConfigModule, DbModule, HealthModule, AdminAuthModule],
+  imports: [ConfigModule, DbModule, ClockModule, RealtimeModule, HealthModule, AdminAuthModule],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },
     { provide: APP_FILTER, useClass: HttpExceptionFilter },

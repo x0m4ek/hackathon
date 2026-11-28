@@ -2,11 +2,14 @@ import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { APP_CONFIG, type AppConfig } from './config';
+import { CorsIoAdapter } from './realtime';
 
 /** Cross-cutting HTTP setup shared by `main.ts` and e2e tests. */
 export function configureApp(app: INestApplication): void {
   const config = app.get<AppConfig>(APP_CONFIG);
-  app.enableCors({ origin: config.WEB_ORIGIN.split(',') });
+  const origins = config.WEB_ORIGIN.split(',');
+  app.enableCors({ origin: origins });
+  app.useWebSocketAdapter(new CorsIoAdapter(app, origins));
   app.enableShutdownHooks();
 
   const document = SwaggerModule.createDocument(
