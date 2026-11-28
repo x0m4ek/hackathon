@@ -13,6 +13,7 @@ import { ClockTab } from './clock-tab';
 import { EventForm } from './event-form';
 import { RoomsTab } from './rooms-tab';
 import { SessionsTab } from './sessions-tab';
+import { ShareCard } from './share-card';
 import { SpeakersTab } from './speakers-tab';
 import { Card, ErrorNote } from './ui';
 import { useAdminApi } from './use-admin-api';
@@ -25,6 +26,7 @@ const TABS = [
   { id: 'rooms', label: 'Rooms' },
   { id: 'speakers', label: 'Speakers' },
   { id: 'details', label: 'Details' },
+  { id: 'share', label: 'Share' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
@@ -92,6 +94,7 @@ export function EventEditor({ eventId }: { eventId: string }) {
       {tab === 'rooms' && <RoomsTab data={data} />}
       {tab === 'speakers' && <SpeakersTab data={data} />}
       {tab === 'details' && adminEvent.data && <DetailsTab event={adminEvent.data} />}
+      {tab === 'share' && <ShareCard slug={data.event.slug} />}
     </div>
   );
 }

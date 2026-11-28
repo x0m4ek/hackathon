@@ -2,7 +2,9 @@
   "name": "eventloop",
   "private": true,
   "packageManager": "pnpm@10.20.0",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "pnpm -r --parallel --filter api --filter web dev",
     "build": "pnpm -r build",
@@ -10,7 +12,14 @@
     "test": "pnpm -r test",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "db:up": "docker compose up -d --wait db && (docker compose exec -T db createdb -U eventloop eventloop_test 2>/dev/null || true)"
+    "db:up": "docker compose up -d --wait db && (docker compose exec -T db createdb -U eventloop eventloop_test 2>/dev/null || true)",
+    "predev": "pnpm --filter @eventloop/shared build",
+    "prebuild": "pnpm --filter @eventloop/shared build",
+    "pretest": "pnpm --filter @eventloop/shared build",
+    "pretypecheck": "pnpm --filter @eventloop/shared build",
+    "db:migrate": "pnpm --filter api db:migrate",
+    "db:seed": "pnpm --filter api seed ../../events/tech-forward-2027.json",
+    "test:e2e": "pnpm --filter api test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
