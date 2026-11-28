@@ -59,6 +59,14 @@ export function DateTimePicker({
   const locale = useLocale();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const hiddenRef = useRef<HTMLInputElement>(null);
+  // A picked value is set from code, which fires no `input` event, so the surrounding Field would
+  // keep showing "required" until some other field was typed into. Announce real changes.
+  const shownValue = useRef(value);
+  useEffect(() => {
+    if (shownValue.current === value) return;
+    shownValue.current = value;
+    hiddenRef.current?.dispatchEvent(new Event('input', { bubbles: true }));
+  }, [value]);
   const popRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ left: number; top?: number; bottom?: number }>();

@@ -233,8 +233,10 @@ export function EventForm({
         hint="Wide photo, 16:9. Without one, LinkUp picks a stock photo."
         value={value.coverUrl}
         onChange={(v) => set('coverUrl', v)}
-        // The stock photo attendees see until a cover is uploaded (picked by slug, like the site).
-        placeholder={value.slug ? photoUrl(eventPhoto(value.slug)) : undefined}
+        // Existing events: the stock photo attendees see until a cover is uploaded (by saved slug).
+        // New events get a plain drop zone; a stock preview that changes with every typed letter
+        // of the slug is noise.
+        placeholder={event ? photoUrl(eventPhoto(event.slug)) : undefined}
       />
       <ImageUpload
         label="Logo"
