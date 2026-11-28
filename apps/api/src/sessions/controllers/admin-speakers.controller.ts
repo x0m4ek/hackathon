@@ -10,7 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { AdminGuard } from '../../admin-auth';
+import { AdminGuard } from '../../admins';
 import { CreateSpeakerDto, SpeakerDto, UpdateSpeakerDto } from '../dto/session.dto';
 import { SpeakersService } from '../services/speakers.service';
 

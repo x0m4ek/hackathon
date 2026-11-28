@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { ZodValidationPipe } from 'nestjs-zod';
-import { AdminAuthModule } from './admin-auth';
+import { AdminsModule } from './admins';
 import { AnnouncementsModule } from './announcements';
 import { AttendeesModule } from './attendees';
 import { ClockModule } from './common/clock';
@@ -20,7 +20,7 @@ import { SessionsModule } from './sessions';
     ClockModule,
     RealtimeModule,
     HealthModule,
-    AdminAuthModule,
+    AdminsModule,
     EventsModule,
     SessionsModule,
     AnnouncementsModule,

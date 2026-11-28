@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { AdminGuard } from '../../admin-auth';
+import { AdminGuard } from '../../admins';
 import { EventConfigDto, ImportResultDto } from '../dto/event.dto';
 import { EventImportService } from '../services/event-import.service';
 

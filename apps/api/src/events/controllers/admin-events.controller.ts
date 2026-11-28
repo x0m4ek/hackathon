@@ -12,7 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { AdminGuard } from '../../admin-auth';
+import { AdminGuard } from '../../admins';
 import { CreateEventDto, EventDto, SetClockDto, UpdateEventDto } from '../dto/event.dto';
 import { EventsService } from '../services/events.service';
 

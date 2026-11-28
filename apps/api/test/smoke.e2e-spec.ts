@@ -24,7 +24,10 @@ describe('smoke: organizer moves a session, attendees see it live', () => {
   it('login → import → join → move breakout → broadcast → public view updated', async () => {
     const http = request(app.getHttpServer());
     const { token } = (
-      await http.post('/admin/login').send({ password: process.env.ADMIN_PASSWORD }).expect(200)
+      await http
+        .post('/admin/login')
+        .send({ email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD })
+        .expect(200)
     ).body;
     const auth = { Authorization: `Bearer ${token}` };
     const config = JSON.parse(

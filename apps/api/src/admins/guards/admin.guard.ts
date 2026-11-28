@@ -2,17 +2,20 @@ import { type CanActivate, type ExecutionContext, Injectable } from '@nestjs/com
 import type { FastifyRequest } from 'fastify';
 import { bearerToken } from '../../common/bearer-token';
 import { UnauthorizedError } from '../../errors';
+import type { AdminRecord } from '../ports/admins.repository';
 import { AdminAuthService } from '../services/admin-auth.service';
+
+export type AdminRequest = FastifyRequest & { admin?: AdminRecord };
 
 @Injectable()
 export class AdminGuard implements CanActivate {
   constructor(private readonly auth: AdminAuthService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request = context.switchToHttp().getRequest<FastifyRequest>();
+    const request = context.switchToHttp().getRequest<AdminRequest>();
     const token = bearerToken(request.headers);
     if (!token) throw new UnauthorizedError();
-    await this.auth.verify(token);
+    request.admin = await this.auth.authenticate(token);
     return true;
   }
 }

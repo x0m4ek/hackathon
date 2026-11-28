@@ -3,7 +3,8 @@ import { z } from 'zod';
 export const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(0).default(4000),
   DATABASE_URL: z.string().startsWith('postgres'),
-  ADMIN_PASSWORD: z.string().min(1),
+  ADMIN_EMAIL: z.email(),
+  ADMIN_PASSWORD: z.string().min(8, 'ADMIN_PASSWORD must be at least 8 characters'),
   JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters'),
   WEB_ORIGIN: z.string().min(1),
 });

@@ -5,7 +5,7 @@ import request from 'supertest';
 export async function adminToken(app: NestFastifyApplication): Promise<string> {
   const res = await request(app.getHttpServer())
     .post('/admin/login')
-    .send({ password: process.env.ADMIN_PASSWORD })
+    .send({ email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD })
     .expect(200);
   return res.body.token as string;
 }

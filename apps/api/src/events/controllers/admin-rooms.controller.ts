@@ -10,7 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { AdminGuard } from '../../admin-auth';
+import { AdminGuard } from '../../admins';
 import { CreateRoomDto, RoomDto, UpdateRoomDto } from '../dto/event.dto';
 import { RoomsService } from '../services/rooms.service';
 

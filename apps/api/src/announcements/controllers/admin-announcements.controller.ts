@@ -9,7 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { AdminGuard } from '../../admin-auth';
+import { AdminGuard } from '../../admins';
 import { AnnouncementDto, CreateAnnouncementDto } from '../dto/announcement.dto';
 import { AnnouncementsService } from '../services/announcements.service';
 

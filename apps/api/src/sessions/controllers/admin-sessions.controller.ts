@@ -10,7 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { AdminGuard } from '../../admin-auth';
+import { AdminGuard } from '../../admins';
 import { CreateSessionDto, SessionDto, UpdateSessionDto } from '../dto/session.dto';
 import { SessionsService } from '../services/sessions.service';
 
