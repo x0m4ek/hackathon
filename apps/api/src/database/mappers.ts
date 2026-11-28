@@ -1,5 +1,12 @@
-import type { Announcement, Event, Room, Session, Speaker } from '@eventloop/shared';
-import type { AnnouncementRow, EventRow, RoomRow, SessionRow, SpeakerRow } from './schema';
+import type { Announcement, Event, Floor, Room, Session, Speaker } from '@eventloop/shared';
+import type {
+  AnnouncementRow,
+  EventRow,
+  FloorRow,
+  RoomRow,
+  SessionRow,
+  SpeakerRow,
+} from './schema';
 
 const iso = (date: Date): string => date.toISOString();
 const isoOrNull = (date: Date | null): string | null => (date ? date.toISOString() : null);
@@ -30,6 +37,19 @@ export const toRoom = (row: RoomRow): Room => ({
   building: row.building,
   floor: row.floor,
   capacity: row.capacity,
+  zone: row.zone,
+  floorId: row.floorId,
+  area: row.area,
+});
+
+export const toFloor = (row: FloorRow): Floor => ({
+  id: row.id,
+  eventId: row.eventId,
+  key: row.key,
+  name: row.name,
+  level: row.level,
+  planUrl: row.planUrl,
+  aspect: row.aspect,
 });
 
 export const toSpeaker = (row: SpeakerRow): Speaker => ({

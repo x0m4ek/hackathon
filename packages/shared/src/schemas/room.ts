@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { LocalizedTextSchema } from '../i18n.js';
 import { IdSchema, partialUpdate } from './common.js';
+import { MapAreaSchema, ZoneKindSchema } from './map.js';
 
 export const RoomSchema = z.object({
   id: IdSchema,
@@ -10,6 +11,9 @@ export const RoomSchema = z.object({
   building: z.string().nullable(),
   floor: z.string().nullable(),
   capacity: z.number().int().nullable(),
+  zone: ZoneKindSchema,
+  floorId: IdSchema.nullable(),
+  area: MapAreaSchema.nullable(),
 });
 export type Room = z.infer<typeof RoomSchema>;
 
@@ -31,6 +35,9 @@ export const CreateRoomInput = z.object({
     .positive()
     .nullish()
     .transform((v) => v ?? null),
+  zone: ZoneKindSchema.default('room'),
+  floorId: IdSchema.nullish().transform((v) => v ?? null),
+  area: MapAreaSchema.nullish().transform((v) => v ?? null),
 });
 export type CreateRoomInput = z.infer<typeof CreateRoomInput>;
 export const UpdateRoomInput = partialUpdate(CreateRoomInput);

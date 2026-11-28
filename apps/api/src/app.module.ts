@@ -3,6 +3,7 @@ import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { AdminsModule } from './admins';
 import { AnnouncementsModule } from './announcements';
+import { AssetsModule } from './assets';
 import { AttendeesModule } from './attendees';
 import { ClockModule } from './common/clock';
 import { ConfigModule } from './config';
@@ -25,6 +26,7 @@ import { SessionsModule } from './sessions';
     SessionsModule,
     AnnouncementsModule,
     AttendeesModule,
+    AssetsModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },

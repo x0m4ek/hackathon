@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, notInArray } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { DB, type Database } from '../../database';
-import { events, rooms, sessionSpeakers, sessions, speakers } from '../../database/schema';
+import { events, floors, rooms, sessionSpeakers, sessions, speakers } from '../../database/schema';
 import type { EventImportRepository, ImportResult } from '../ports/event-import.repository';
 
 type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
@@ -19,6 +19,7 @@ export class DrizzleEventImportRepository implements EventImportRepository {
       const track = (existed: boolean) => (existed ? counts.updated++ : counts.created++);
 
       const {
+        floors: floorConfigs,
         rooms: roomConfigs,
         speakers: speakerConfigs,
         sessions: sessionConfigs,
@@ -41,13 +42,25 @@ export class DrizzleEventImportRepository implements EventImportRepository {
         .returning({ id: events.id });
       const eventId = event!.id;
 
+      const floorIds = await this.existingKeys(tx, floors, eventId);
+      for (const { key, ...floor } of floorConfigs) {
+        track(floorIds.has(key));
+        const [row] = await tx
+          .insert(floors)
+          .values({ ...floor, eventId, key })
+          .onConflictDoUpdate({ target: [floors.eventId, floors.key], set: floor })
+          .returning({ id: floors.id });
+        floorIds.set(key, row!.id);
+      }
+
       const roomIds = await this.existingKeys(tx, rooms, eventId);
-      for (const { key, ...room } of roomConfigs) {
+      for (const { key, floorKey, ...room } of roomConfigs) {
         track(roomIds.has(key));
+        const values = { ...room, floorId: floorKey ? floorIds.get(floorKey)! : null };
         const [row] = await tx
           .insert(rooms)
-          .values({ ...room, eventId, key })
-          .onConflictDoUpdate({ target: [rooms.eventId, rooms.key], set: room })
+          .values({ ...values, eventId, key })
+          .onConflictDoUpdate({ target: [rooms.eventId, rooms.key], set: values })
           .returning({ id: rooms.id });
         roomIds.set(key, row!.id);
       }
@@ -106,6 +119,13 @@ export class DrizzleEventImportRepository implements EventImportRepository {
         rooms,
         eventId,
         roomConfigs.map((r) => r.key),
+      );
+      // Rooms keep pointing at floors until here; deleting a floor just un-places its rooms (ON DELETE SET NULL).
+      counts.deleted += await this.deleteMissing(
+        tx,
+        floors,
+        eventId,
+        floorConfigs.map((f) => f.key),
       );
 
       return { eventId, ...counts };

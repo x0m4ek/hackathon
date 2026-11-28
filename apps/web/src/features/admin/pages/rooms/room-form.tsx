@@ -1,9 +1,24 @@
 'use client';
 
-import type { CreateRoomInput, LocalizedText, Room } from '@eventloop/shared';
+import {
+  type CreateRoomInput,
+  type LocalizedText,
+  type Room,
+  ZONE_KINDS,
+  type ZoneKind,
+} from '@eventloop/shared';
 import { useState } from 'react';
 import { LocalizedField, emptyText } from '../../localized-field';
-import { Button, ErrorNote, Field, TextInput } from '../../ui/primitives';
+import { Button, ErrorNote, Field, SelectInput, TextInput } from '../../ui/primitives';
+
+export const ZONE_LABELS: Record<ZoneKind, string> = {
+  stage: 'Stage',
+  room: 'Room',
+  food: 'Food & drinks',
+  registration: 'Registration',
+  lounge: 'Lounge',
+  other: 'Other',
+};
 
 export function RoomForm({
   room,
@@ -20,6 +35,7 @@ export function RoomForm({
   const [building, setBuilding] = useState(room?.building ?? '');
   const [floor, setFloor] = useState(room?.floor ?? '');
   const [capacity, setCapacity] = useState(room?.capacity?.toString() ?? '');
+  const [zone, setZone] = useState<ZoneKind>(room?.zone ?? 'room');
   return (
     <form
       className="space-y-4"
@@ -30,10 +46,25 @@ export function RoomForm({
           building: building || null,
           floor: floor || null,
           capacity: capacity ? Number(capacity) : null,
+          zone,
+          // Placement on the venue map is edited on the Venue map page.
+          floorId: room?.floorId ?? null,
+          area: room?.area ?? null,
         });
       }}
     >
       <LocalizedField label="Name" required value={name} onChange={setName} />
+      <Field label="Kind of place" hint="Sets its color and icon on the venue map">
+        {(id) => (
+          <SelectInput id={id} value={zone} onChange={(e) => setZone(e.target.value as ZoneKind)}>
+            {ZONE_KINDS.map((kind) => (
+              <option key={kind} value={kind}>
+                {ZONE_LABELS[kind]}
+              </option>
+            ))}
+          </SelectInput>
+        )}
+      </Field>
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label="Building">
           {(id) => (

@@ -10,6 +10,9 @@ const room: Room = {
   building: null,
   floor: null,
   capacity: null,
+  zone: 'room',
+  floorId: null,
+  area: null,
 };
 const g031: Room = { ...room, id: 'r2', key: 'g-0-31', name: { en: 'G.0.31', sk: '' } };
 const speaker: Speaker = {

@@ -1,0 +1,22 @@
+import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
+import { AdminGuard } from '../../admins';
+import { UploadAssetDto, UploadAssetResultDto } from '../dto/asset.dto';
+import { AssetsService } from '../services/assets.service';
+
+@ApiTags('admin · assets')
+@ApiBearerAuth()
+@UseGuards(AdminGuard)
+@Controller('admin/assets')
+export class AdminAssetsController {
+  constructor(private readonly assets: AssetsService) {}
+
+  @Post()
+  @ApiCreatedResponse({
+    type: UploadAssetResultDto,
+    description: 'Upload a floor plan image (base64)',
+  })
+  upload(@Body() body: UploadAssetDto): Promise<UploadAssetResultDto> {
+    return this.assets.upload(body);
+  }
+}

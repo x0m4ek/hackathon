@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { LocaleSchema, LocalizedTextSchema, OptionalLocalizedTextSchema } from '../i18n.js';
 import { IsoDateTimeSchema, SlugSchema, TimeZoneSchema, refineTimeRange } from './common.js';
+import { FloorConfigSchema, MapAreaSchema, ZoneKindSchema } from './map.js';
 import { SESSION_RANGE_MESSAGE, SessionKindSchema, SessionStatusSchema } from './session.js';
 
 const KeySchema = SlugSchema;
@@ -22,6 +23,9 @@ const RoomConfig = z.object({
     .positive()
     .nullish()
     .transform((v) => v ?? null),
+  zone: ZoneKindSchema.default('room'),
+  floorKey: KeySchema.nullish().transform((v) => v ?? null),
+  area: MapAreaSchema.nullish().transform((v) => v ?? null),
 });
 
 const SpeakerConfig = z.object({
@@ -69,13 +73,31 @@ export const EventConfigSchema = z
     venueName: z.string().trim().min(1),
     venueAddress: z.string().trim().default(''),
     defaultLocale: LocaleSchema.default('en'),
+    floors: z.array(FloorConfigSchema).default([]),
     rooms: z.array(RoomConfig).default([]),
     speakers: z.array(SpeakerConfig).default([]),
     sessions: z.array(SessionConfig).default([]),
   })
   .superRefine(refineTimeRange('Event must end after it starts'))
   .superRefine((config, ctx) => {
+    const floorKeys = uniqueKeys(config.floors, 'floors', ctx);
     const roomKeys = uniqueKeys(config.rooms, 'rooms', ctx);
+    config.rooms.forEach((room, i) => {
+      if (room.floorKey && !floorKeys.has(room.floorKey)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Unknown floor "${room.floorKey}"`,
+          path: ['rooms', i, 'floorKey'],
+        });
+      }
+      if (room.area && !room.floorKey) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'A room with a map area needs a floorKey',
+          path: ['rooms', i, 'area'],
+        });
+      }
+    });
     const speakerKeys = uniqueKeys(config.speakers, 'speakers', ctx);
     uniqueKeys(config.sessions, 'sessions', ctx);
 

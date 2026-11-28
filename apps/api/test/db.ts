@@ -10,5 +10,7 @@ export function createTestDb(): { db: Database; close: () => Promise<void> } {
 }
 
 export async function resetDb(db: Database): Promise<void> {
-  await db.execute(sql`TRUNCATE TABLE events, attendees, announcements RESTART IDENTITY CASCADE`);
+  await db.execute(
+    sql`TRUNCATE TABLE events, attendees, announcements, assets RESTART IDENTITY CASCADE`,
+  );
 }

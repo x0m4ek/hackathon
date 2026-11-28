@@ -5,6 +5,7 @@ import { DB, type Database } from '../../database';
 import {
   attendees,
   events,
+  floors,
   rooms,
   scheduleItems,
   sessionSpeakers,
@@ -39,7 +40,12 @@ export class DrizzleEventInsightsReader implements EventInsightsReader {
     const [event] = await this.db.select().from(events).where(eq(events.id, eventId));
     if (!event) return null;
 
-    const [roomRows, speakerRows, sessionRows] = await Promise.all([
+    const [floorRows, roomRows, speakerRows, sessionRows] = await Promise.all([
+      this.db
+        .select()
+        .from(floors)
+        .where(eq(floors.eventId, eventId))
+        .orderBy(asc(floors.level), asc(floors.key)),
       this.db.select().from(rooms).where(eq(rooms.eventId, eventId)).orderBy(asc(rooms.key)),
       this.db
         .select()
@@ -67,6 +73,7 @@ export class DrizzleEventInsightsReader implements EventInsightsReader {
           )
       : [];
     const roomKeyById = new Map(roomRows.map((r) => [r.id, r.key]));
+    const floorKeyById = new Map(floorRows.map((f) => [f.id, f.key]));
 
     return {
       slug: event.slug,
@@ -78,12 +85,22 @@ export class DrizzleEventInsightsReader implements EventInsightsReader {
       venueName: event.venueName,
       venueAddress: event.venueAddress,
       defaultLocale: event.defaultLocale,
-      rooms: roomRows.map(({ key, name, building, floor, capacity }) => ({
+      rooms: roomRows.map(({ key, name, building, floor, capacity, zone, floorId, area }) => ({
         key,
         name,
         building,
         floor,
         capacity,
+        zone,
+        floorKey: floorId ? (floorKeyById.get(floorId) ?? null) : null,
+        area,
+      })),
+      floors: floorRows.map(({ key, name, level, planUrl, aspect }) => ({
+        key,
+        name,
+        level,
+        planUrl,
+        aspect,
       })),
       speakers: speakerRows.map(({ key, name, title, company, bio, photoUrl }) => ({
         key,

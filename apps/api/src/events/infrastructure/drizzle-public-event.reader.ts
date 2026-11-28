@@ -6,6 +6,7 @@ import {
   type Database,
   toAnnouncement,
   toEvent,
+  toFloor,
   toRoom,
   toSession,
   toSpeaker,
@@ -13,6 +14,7 @@ import {
 import {
   announcements,
   events,
+  floors,
   rooms,
   sessionSpeakers,
   sessions,
@@ -30,7 +32,12 @@ export class DrizzlePublicEventReader implements PublicEventReader {
     const [event] = await this.db.select().from(events).where(eq(events.slug, slug));
     if (!event) return null;
 
-    const [roomRows, speakerRows, sessionRows, announcementRows] = await Promise.all([
+    const [floorRows, roomRows, speakerRows, sessionRows, announcementRows] = await Promise.all([
+      this.db
+        .select()
+        .from(floors)
+        .where(eq(floors.eventId, event.id))
+        .orderBy(asc(floors.level), asc(floors.key)),
       this.db.select().from(rooms).where(eq(rooms.eventId, event.id)).orderBy(asc(rooms.key)),
       this.db
         .select()
@@ -71,6 +78,7 @@ export class DrizzlePublicEventReader implements PublicEventReader {
 
     return {
       event: toEvent(event),
+      floors: floorRows.map(toFloor),
       rooms: roomRows.map(toRoom),
       speakers: speakerRows.map(toSpeaker),
       sessions: sessionRows.map((s) => toSession(s, speakersBySession.get(s.id) ?? [])),

@@ -12,3 +12,4 @@ export * from './schemas/admin.js';
 export * from './schemas/public-event.js';
 export * from './schemas/event-config.js';
 export * from './schemas/stats.js';
+export * from './schemas/map.js';

@@ -1,6 +1,9 @@
 import {
   CreateEventInput,
+  CreateFloorInput,
   CreateRoomInput,
+  FloorSchema,
+  UpdateFloorInput,
   EventConfigSchema,
   EventSchema,
   EventStatsSchema,
@@ -28,3 +31,6 @@ export class ImportResultDto extends createZodDto(
   z.object({ eventId: z.uuid(), created: z.number(), updated: z.number(), deleted: z.number() }),
 ) {}
 export class EventStatsDto extends createZodDto(EventStatsSchema) {}
+export class CreateFloorDto extends createZodDto(CreateFloorInput) {}
+export class UpdateFloorDto extends createZodDto(UpdateFloorInput) {}
+export class FloorDto extends createZodDto(FloorSchema) {}
