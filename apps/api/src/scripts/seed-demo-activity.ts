@@ -1,6 +1,7 @@
 /**
  * Fills the dashboard with SYNTHETIC attendee activity for demos — never run it against real data.
- * Rows are tagged (`demo:` token hash) and replaced on every run; `--clear` only removes them.
+ * Rows are tagged (`demo:` token hash, `@demo.invalid` accounts) and replaced on every run;
+ * `--clear` only removes them. Demo accounts have every email setting off, so nothing is sent.
  * Usage: pnpm --filter api seed:demo [--clear]
  */
 import { randomUUID } from 'node:crypto';
@@ -8,9 +9,93 @@ import { and, eq, like, ne } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import * as schema from '../database/schema';
-import { attendees, events, scheduleItems, sessions } from '../database/schema';
+import {
+  attendees,
+  eventAttendance,
+  events,
+  favorites,
+  scheduleItems,
+  sessions,
+  users,
+} from '../database/schema';
 
 const DAY = 86_400_000;
+const DEMO_DOMAIN = '@demo.invalid';
+/** Site accounts with portraits, so "who's going" and the admin user list look alive. */
+const FIRST = {
+  women: [
+    'Lucia',
+    'Katarína',
+    'Eva',
+    'Zuzana',
+    'Mária',
+    'Anna',
+    'Sofia',
+    'Nina',
+    'Laura',
+    'Ema',
+    'Petra',
+    'Dominika',
+    'Hana',
+    'Olena',
+    'Iveta',
+    'Klára',
+    'Barbora',
+    'Simona',
+    'Veronika',
+    'Tereza',
+  ],
+  men: [
+    'Martin',
+    'Peter',
+    'Tomáš',
+    'Jakub',
+    'Lukáš',
+    'Michal',
+    'Adam',
+    'Filip',
+    'Marek',
+    'Samuel',
+    'Daniel',
+    'Oliver',
+    'Matej',
+    'Andrej',
+    'Dmytro',
+    'Juraj',
+    'Patrik',
+    'Erik',
+    'Viktor',
+    'Richard',
+  ],
+};
+const LAST = [
+  'Novák',
+  'Kováč',
+  'Horváth',
+  'Varga',
+  'Tóth',
+  'Baláž',
+  'Szabó',
+  'Molnár',
+  'Lukáč',
+  'Kollár',
+  'Šimko',
+  'Fečo',
+  'Bartoš',
+  'Hudák',
+  'Kráľ',
+  'Polák',
+  'Bielik',
+  'Mráz',
+  'Sokol',
+  'Urban',
+];
+const COUNTRIES = ['SK', 'SK', 'SK', 'SK', 'CZ', 'UA', 'HU', 'PL', 'AT', 'DE'];
+/** Per event slug: share of demo accounts that favorited, said "going", or checked in. */
+const SOCIAL: Record<string, { favorite: number; going: number; attended: number }> = {
+  'dt-it-hackathon-2026': { favorite: 0.5, going: 0.15, attended: 0.6 },
+  'tech-forward-2027': { favorite: 0.6, going: 0.45, attended: 0 },
+};
 /** Per event slug: attendees and how many days before now they start arriving. */
 const PLAN: Record<string, { attendees: number; days: number }> = {
   'dt-it-hackathon-2026': { attendees: 220, days: 14 },
@@ -35,9 +120,47 @@ async function main(): Promise<void> {
   const db = drizzle(pool, { schema, casing: 'snake_case' });
   try {
     await db.delete(attendees).where(like(attendees.tokenHash, 'demo:%'));
+    await db.delete(users).where(like(users.email, `%${DEMO_DOMAIN}`));
     if (process.argv.includes('--clear')) return console.log('Removed demo activity');
 
     const now = Date.now();
+    const accounts = (['women', 'men'] as const).flatMap((g) =>
+      FIRST[g].map((firstName, i) => {
+        const lastName = LAST[(i * 7 + (g === 'men' ? 3 : 0)) % LAST.length]!;
+        const handle = `${firstName}.${lastName}`.normalize('NFD').replace(/[^a-zA-Z.]/g, '');
+        return {
+          id: randomUUID(),
+          email: `${handle.toLowerCase()}${DEMO_DOMAIN}`,
+          firstName,
+          // Slovak surnames take -ová for women.
+          lastName: g === 'women' ? femaleSurname(lastName) : lastName,
+          country: COUNTRIES[Math.floor(rand() * COUNTRIES.length)]!,
+          photoUrl: `https://randomuser.me/api/portraits/${g}/${(i * 3 + 5) % 99}.jpg`,
+          remindersEnabled: false,
+          marketingOptIn: false,
+          createdAt: new Date(now - Math.floor(rand() * 30) * DAY - Math.floor(rand() * DAY)),
+        };
+      }),
+    );
+    await db.insert(users).values(accounts);
+    for (const [slug, share] of Object.entries(SOCIAL)) {
+      const [event] = await db.select({ id: events.id }).from(events).where(eq(events.slug, slug));
+      if (!event) continue;
+      const faves = accounts.filter(() => rand() < share.favorite);
+      if (faves.length)
+        await db.insert(favorites).values(faves.map((u) => ({ userId: u.id, eventId: event.id })));
+      const attendance = accounts.flatMap((u) => {
+        const r = rand();
+        const status =
+          r < share.attended ? 'attended' : r < share.attended + share.going ? 'going' : null;
+        return status ? [{ userId: u.id, eventId: event.id, status } as const] : [];
+      });
+      if (attendance.length) await db.insert(eventAttendance).values(attendance);
+      console.log(
+        `"${slug}": ${faves.length} favorites, ${attendance.length} going or checked in (demo accounts)`,
+      );
+    }
+
     for (const [slug, plan] of Object.entries(PLAN)) {
       const [event] = await db.select().from(events).where(eq(events.slug, slug));
       if (!event) {
@@ -88,6 +211,12 @@ async function main(): Promise<void> {
   } finally {
     await pool.end();
   }
+}
+
+function femaleSurname(name: string): string {
+  if (name.endsWith('ý')) return `${name.slice(0, -1)}á`;
+  if (/[aeiouáéíóú]$/.test(name)) return `${name.slice(0, -1)}ová`;
+  return `${name}ová`;
 }
 
 main().catch((error: unknown) => {

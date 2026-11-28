@@ -45,6 +45,7 @@
   "speakers": [
     {
       "key": "elena-novak",
+      "photoUrl": "https://randomuser.me/api/portraits/women/44.jpg",
       "name": "Elena Novák",
       "title": { "en": "Head of Engineering", "sk": "Vedúca inžinierstva" },
       "company": "Northbridge Labs",
@@ -55,6 +56,7 @@
     },
     {
       "key": "marco-rossi",
+      "photoUrl": "https://randomuser.me/api/portraits/men/32.jpg",
       "name": "Marco Rossi",
       "title": { "en": "Principal Cloud Architect", "sk": "Hlavný cloudový architekt" },
       "company": "Skyline Systems",
@@ -65,6 +67,7 @@
     },
     {
       "key": "aisha-karim",
+      "photoUrl": "https://randomuser.me/api/portraits/women/68.jpg",
       "name": "Aisha Karim",
       "title": { "en": "AI Research Lead", "sk": "Vedúca výskumu AI" },
       "company": "Lumen AI",
@@ -75,6 +78,7 @@
     },
     {
       "key": "tomas-horvath",
+      "photoUrl": "https://randomuser.me/api/portraits/men/75.jpg",
       "name": "Tomáš Horváth",
       "title": { "en": "Security Engineer", "sk": "Bezpečnostný inžinier" },
       "company": "Danube Security",
@@ -85,6 +89,7 @@
     },
     {
       "key": "sofia-lindqvist",
+      "photoUrl": "https://randomuser.me/api/portraits/women/21.jpg",
       "name": "Sofia Lindqvist",
       "title": { "en": "Accessibility Lead", "sk": "Vedúca prístupnosti" },
       "company": "Nordic Design Group",

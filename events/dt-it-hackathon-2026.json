@@ -204,7 +204,92 @@
       "zone": "room"
     }
   ],
-  "speakers": [],
+  "speakers": [
+    {
+      "key": "lucia-hornakova",
+      "photoUrl": "https://randomuser.me/api/portraits/women/12.jpg",
+      "name": "Lucia Horňáková",
+      "title": {
+        "en": "Hackathon lead & host",
+        "sk": "Vedúca hackathonu a moderátorka"
+      },
+      "company": "DT IT Hackathon team",
+      "bio": {
+        "en": "Runs the hackathon from the first coffee to the group photo. Ask her anything.",
+        "sk": "Vedie hackathon od prvej kávy po skupinovú fotku. Pýtaj sa jej na čokoľvek."
+      }
+    },
+    {
+      "key": "daniel-varga",
+      "photoUrl": "https://randomuser.me/api/portraits/men/22.jpg",
+      "name": "Daniel Varga",
+      "title": {
+        "en": "Jury chair, software architect",
+        "sk": "Predseda poroty, softvérový architekt"
+      },
+      "company": "Jury",
+      "bio": {
+        "en": "Twenty years of building large systems; looks for solutions that would survive real users.",
+        "sk": "Dvadsať rokov stavia veľké systémy; hľadá riešenia, ktoré prežijú skutočných používateľov."
+      }
+    },
+    {
+      "key": "natalia-petrenko",
+      "photoUrl": "https://randomuser.me/api/portraits/women/57.jpg",
+      "name": "Natália Petrenko",
+      "title": {
+        "en": "Jury, data & AI lead",
+        "sk": "Porotkyňa, vedúca pre dáta a AI"
+      },
+      "company": "Jury",
+      "bio": {
+        "en": "Turns messy data into products. Cares about honest metrics and clear demos.",
+        "sk": "Mení neporiadne dáta na produkty. Záleží jej na poctivých metrikách a jasných demách."
+      }
+    },
+    {
+      "key": "martin-kollar",
+      "photoUrl": "https://randomuser.me/api/portraits/men/41.jpg",
+      "name": "Martin Kollár",
+      "title": {
+        "en": "Mentor, cloud & DevOps",
+        "sk": "Mentor, cloud a DevOps"
+      },
+      "company": "Mentor",
+      "bio": {
+        "en": "Helps teams ship: containers, CI and the 3 a.m. deploy that has to work.",
+        "sk": "Pomáha tímom nasadzovať: kontajnery, CI a nasadenie o tretej ráno, ktoré musí fungovať."
+      }
+    },
+    {
+      "key": "zuzana-fecova",
+      "photoUrl": "https://randomuser.me/api/portraits/women/33.jpg",
+      "name": "Zuzana Fečová",
+      "title": {
+        "en": "Mentor, UX & product",
+        "sk": "Mentorka, UX a produkt"
+      },
+      "company": "Mentor",
+      "bio": {
+        "en": "Product designer who makes sure the demo tells a story people remember.",
+        "sk": "Produktová dizajnérka, ktorá dbá, aby demo rozprávalo príbeh, ktorý si ľudia zapamätajú."
+      }
+    },
+    {
+      "key": "jakub-simko",
+      "photoUrl": "https://randomuser.me/api/portraits/men/64.jpg",
+      "name": "Jakub Šimko",
+      "title": {
+        "en": "Mentor, security",
+        "sk": "Mentor, bezpečnosť"
+      },
+      "company": "Mentor",
+      "bio": {
+        "en": "Breaks things for a living so your app does not break in public.",
+        "sk": "Živí sa tým, že veci rozbíja, aby sa tvoja aplikácia nerozbila na verejnosti."
+      }
+    }
+  ],
   "sessions": [
     {
       "key": "check-in",
@@ -224,6 +309,7 @@
     {
       "key": "opening",
       "roomKey": "main-stage",
+      "speakerKeys": ["lucia-hornakova", "daniel-varga"],
       "title": {
         "en": "Opening, keynote & challenge announcement",
         "sk": "Otvorenie, keynote a predstavenie zadaní"
@@ -239,6 +325,7 @@
     {
       "key": "hacking",
       "roomKey": "hacking-area",
+      "speakerKeys": ["martin-kollar", "zuzana-fecova", "jakub-simko"],
       "title": {
         "en": "Hacking time",
         "sk": "Hackovanie"
@@ -310,6 +397,7 @@
     {
       "key": "semifinal-1",
       "roomKey": "side-stage-1",
+      "speakerKeys": ["daniel-varga", "natalia-petrenko"],
       "title": {
         "en": "Semifinals · Challenges 1 & 2",
         "sk": "Semifinále · zadania 1 a 2"
@@ -326,6 +414,7 @@
     {
       "key": "semifinal-2",
       "roomKey": "side-stage-2",
+      "speakerKeys": ["natalia-petrenko", "martin-kollar"],
       "title": {
         "en": "Semifinals · Challenges 3 & 4",
         "sk": "Semifinále · zadania 3 a 4"
@@ -342,6 +431,7 @@
     {
       "key": "semifinal-3",
       "roomKey": "side-stage-3",
+      "speakerKeys": ["daniel-varga", "zuzana-fecova"],
       "title": {
         "en": "Semifinals · Challenge 5",
         "sk": "Semifinále · zadanie 5"
@@ -358,6 +448,7 @@
     {
       "key": "semifinal-4",
       "roomKey": "side-stage-4",
+      "speakerKeys": ["jakub-simko", "martin-kollar"],
       "title": {
         "en": "Semifinals · Challenge 6",
         "sk": "Semifinále · zadanie 6"
@@ -385,6 +476,7 @@
     {
       "key": "winners",
       "roomKey": "main-stage",
+      "speakerKeys": ["daniel-varga", "natalia-petrenko"],
       "title": {
         "en": "Challenge winners' presentations",
         "sk": "Prezentácie víťazov zadaní"
@@ -396,6 +488,7 @@
     {
       "key": "awards",
       "roomKey": "main-stage",
+      "speakerKeys": ["lucia-hornakova", "daniel-varga"],
       "title": {
         "en": "Awards, closing & group photo",
         "sk": "Odovzdanie cien, záver a spoločná fotka"
