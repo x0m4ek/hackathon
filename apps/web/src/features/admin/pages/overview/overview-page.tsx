@@ -171,7 +171,7 @@ export function OverviewPage() {
                 {data.announcements.slice(0, 3).map((a) => (
                   <li key={a.id} className="text-ink-2">
                     {a.level === 'warning' && (
-                      <span className="mr-1.5 rounded-[7px] bg-warn-soft px-1.5 py-0.5 text-xs text-warn">
+                      <span className="mr-1.5 rounded-full bg-warn-soft px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-warn">
                         Warning
                       </span>
                     )}

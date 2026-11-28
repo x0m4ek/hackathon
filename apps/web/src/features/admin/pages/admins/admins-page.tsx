@@ -90,7 +90,7 @@ export function AdminsPage() {
                   <Td className="font-medium text-ink">
                     {admin.name}
                     {isMe && (
-                      <span className="ml-2 rounded-[7px] bg-surface-2 px-1.5 py-0.5 text-xs text-ink-2">
+                      <span className="ml-2 rounded-full bg-surface-2 px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-ink-2">
                         You
                       </span>
                     )}

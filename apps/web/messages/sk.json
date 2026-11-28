@@ -1,9 +1,11 @@
 {
   "home": {
-    "title": "Vaše podujatie vo vrecku.",
-    "lead": "Živý program, miestnosti a váš osobný harmonogram. Naskenujte QR kód, bez aplikácie.",
+    "lead": "Živý program, miestnosti, mapa areálu a váš vlastný harmonogram. Naskenujte QR kód pri vchode a ste dnu.",
     "openDemo": "Otvoriť TECH FORWARD 2027",
-    "organizers": "Pre organizátorov"
+    "organizers": "Pre organizátorov",
+    "titleTop": "Každé podujatie,",
+    "titleAccent": "naživo v každom vrecku.",
+    "noApp": "Bez aplikácie · Bez registrácie · Zmeny za sekundu"
   },
   "common": {
     "loading": "Načítava sa…",
@@ -35,7 +37,7 @@
     "emptySchedule": "Váš program je prázdny. Ťuknite na hviezdičku pri prednáške a uložte si ju sem.",
     "browseAgenda": "Prezrieť program",
     "noSpeakers": "Rečníkov čoskoro oznámime.",
-    "noSessions": "V tejto miestnosti nie sú žiadne prednášky.",
+    "noSessions": "Týmto filtrom nezodpovedá žiadna prednáška.",
     "back": "Späť",
     "where": "Kde",
     "when": "Kedy",
@@ -51,7 +53,24 @@
       "breakout": "Sekcia",
       "break": "Prestávka",
       "networking": "Networking"
-    }
+    },
+    "search": "Hľadať prednášky",
+    "clearSearch": "Vymazať hľadanie",
+    "filterRoom": "Miestnosť",
+    "filterKind": "Typ",
+    "filterTrack": "Sekcia",
+    "results": "{count, plural, =0 {Žiadne prednášky} one {# prednáška} few {# prednášky} other {# prednášok}}",
+    "myNext": "Ďalej v mojom programe",
+    "announcements": "Oznámenia",
+    "inSchedule": "V mojom programe",
+    "capacity": "Kapacita",
+    "welcome": "Vitajte na {name}",
+    "liveUntil": "Práve prebieha · do {day} {time}",
+    "findWay": "Nájsť cestu",
+    "statSessions": "Programových bodov",
+    "statRooms": "Miestností",
+    "statSpeakers": "Spíkrov",
+    "statSaved": "V mojom programe"
   },
   "map": {
     "title": "Mapa podujatia",

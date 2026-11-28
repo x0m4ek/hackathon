@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { setAdminSession } from '@/lib/admin-session';
+import { Logo } from '@/components/logo';
 import { Button, ErrorNote, Field, TextInput } from './ui/primitives';
 
 export function LoginForm() {
@@ -29,11 +30,14 @@ export function LoginForm() {
         login.mutate();
       }}
     >
-      <div className="space-y-2">
-        <p className="text-sm font-medium tracking-wide text-ink-3 uppercase">
-          EventLoop · Organizer
-        </p>
-        <h1 className="text-[32px] leading-tight font-light tracking-[-0.03em]">
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <Logo size={32} />
+          <span className="rounded-full bg-surface px-2.5 py-1 font-mono text-[11px] font-bold tracking-[0.06em] text-ink-3 uppercase">
+            Organizer
+          </span>
+        </div>
+        <h1 className="text-[34px] leading-tight font-extrabold tracking-[-0.035em]">
           Sign in to run your event
         </h1>
       </div>
@@ -63,7 +67,13 @@ export function LoginForm() {
         )}
       </Field>
       <ErrorNote error={login.error} />
-      <Button type="submit" variant="primary" className="w-full" loading={login.isPending}>
+      <Button
+        type="submit"
+        variant="primary"
+        size="lg"
+        className="w-full"
+        loading={login.isPending}
+      >
         Sign in
       </Button>
     </form>

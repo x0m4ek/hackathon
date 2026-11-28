@@ -9,11 +9,17 @@ export default function AdminLoginPage() {
       <div className="flex items-center justify-center px-6 py-16">
         <LoginForm />
       </div>
-      <aside className="hidden flex-col justify-end bg-surface p-12 lg:flex" aria-hidden>
-        <p className="max-w-md text-[40px] leading-[1.05] font-light tracking-[-0.035em] text-ink">
-          Move a session, and every phone in the building knows within a second.
+      <aside
+        className="hidden flex-col justify-end bg-accent-soft p-12 text-ink lg:flex"
+        aria-hidden
+      >
+        <p className="max-w-md text-[44px] leading-[1.04] font-extrabold tracking-[-0.035em]">
+          Move a session, and every phone in the building knows within a second
+          <span className="text-accent-ink">.</span>
         </p>
-        <p className="mt-4 text-sm text-ink-3">Live agenda · rooms · announcements · venue map</p>
+        <p className="mt-5 font-mono text-xs font-bold tracking-[0.06em] text-accent-ink uppercase">
+          Live agenda · rooms · announcements · venue map
+        </p>
       </aside>
     </main>
   );

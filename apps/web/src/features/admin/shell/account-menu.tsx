@@ -19,21 +19,21 @@ export function AccountMenu() {
   return (
     <details ref={details} className="relative">
       <summary
-        className="grid size-9 cursor-pointer list-none place-items-center rounded-full bg-surface-2 text-xs font-medium text-ink-2 hover:text-ink [&::-webkit-details-marker]:hidden"
+        className="grid size-9 cursor-pointer list-none place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent-ink hover:brightness-95 [&::-webkit-details-marker]:hidden"
         aria-label="Account"
       >
         {initials}
       </summary>
-      <div className="absolute right-0 z-30 mt-2 w-64 rounded-md border border-line bg-bg p-2 shadow-lg shadow-shadow">
+      <div className="absolute right-0 z-30 mt-2 w-64 rounded-md border-[1.5px] border-line bg-card p-2 shadow-lg shadow-shadow">
         <div className="px-3 py-2">
-          <p className="truncate text-sm font-medium">{admin?.name}</p>
+          <p className="truncate text-sm font-bold">{admin?.name}</p>
           <p className="truncate text-xs text-ink-3">{admin?.email}</p>
         </div>
         <div className="my-1 h-px bg-line" />
         <Link
           href="/admin/account"
           onClick={() => details.current?.removeAttribute('open')}
-          className="flex items-center gap-2 rounded-sm px-3 py-2 text-sm text-ink-2 hover:bg-surface hover:text-ink"
+          className="flex h-10 items-center gap-2 rounded-full px-3 text-sm font-bold text-ink-2 hover:bg-surface hover:text-ink"
         >
           <UserRound className="size-4" aria-hidden /> My account
         </Link>
@@ -43,7 +43,7 @@ export function AccountMenu() {
             clearAdminToken();
             router.replace('/admin/login');
           }}
-          className="flex w-full items-center gap-2 rounded-sm px-3 py-2 text-sm text-ink-2 hover:bg-surface hover:text-ink"
+          className="flex h-10 w-full items-center gap-2 rounded-full px-3 text-sm font-bold text-ink-2 hover:bg-surface hover:text-ink"
         >
           <LogOut className="size-4" aria-hidden /> Sign out
         </button>

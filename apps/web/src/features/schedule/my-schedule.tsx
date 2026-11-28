@@ -17,7 +17,7 @@ export function MySchedule() {
 
   return (
     <div className="space-y-5">
-      <h2 className="text-lg font-medium tracking-[-0.01em]">{t('event.nav.my')}</h2>
+      <h2 className="text-xl font-extrabold tracking-[-0.02em]">{t('event.nav.my')}</h2>
       {schedule.failed && (
         <p className="rounded-md bg-danger-soft p-3 text-sm text-danger">
           {t('event.scheduleUnavailable')}

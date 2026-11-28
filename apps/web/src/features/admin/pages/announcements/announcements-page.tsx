@@ -1,5 +1,6 @@
 'use client';
 
+import { chipClass } from '@/components/ui';
 import type { Announcement, AnnouncementLevel, LocalizedText } from '@eventloop/shared';
 import { Megaphone, Send, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -57,7 +58,7 @@ export function AnnouncementsPage() {
               {(['info', 'warning'] as const).map((l) => (
                 <label
                   key={l}
-                  className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-sm capitalize transition-colors ${level === l ? 'border-ink bg-ink text-bg' : 'border-line text-ink-2 hover:bg-surface'}`}
+                  className={`cursor-pointer capitalize has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring ${chipClass(level === l)}`}
                 >
                   <input
                     type="radio"
@@ -86,7 +87,9 @@ export function AnnouncementsPage() {
         </Card>
 
         <section>
-          <h2 className="mb-3 text-sm font-medium tracking-wide text-ink-3 uppercase">Sent</h2>
+          <h2 className="mb-3 font-mono text-xs font-bold tracking-[0.06em] text-ink-3 uppercase">
+            Sent
+          </h2>
           {data.announcements.length === 0 ? (
             <EmptyState icon={Megaphone} title="Nothing sent yet" />
           ) : (
@@ -94,7 +97,7 @@ export function AnnouncementsPage() {
               {data.announcements.map((a) => (
                 <li
                   key={a.id}
-                  className="flex items-start gap-3 rounded-md border border-line bg-bg p-4"
+                  className="flex items-start gap-3 rounded-md border-[1.5px] border-line bg-card p-4"
                 >
                   <span
                     className={`mt-1.5 size-2 shrink-0 rounded-full ${a.level === 'warning' ? 'bg-warn' : 'bg-accent'}`}

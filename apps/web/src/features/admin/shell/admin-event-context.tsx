@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClass } from '@/components/ui';
 import {
   type Event,
   EventSchema,
@@ -66,7 +67,7 @@ export function AdminEventProvider({
             <Link
               href={`/e/${data.event.slug}`}
               target="_blank"
-              className="hidden h-9 items-center gap-1.5 rounded-full border border-line px-3 text-sm text-ink-2 hover:bg-surface hover:text-ink sm:inline-flex"
+              className={`${buttonClass('secondary', 'sm')} hidden sm:inline-flex`}
             >
               Attendee view <ExternalLink className="size-3.5" aria-hidden />
             </Link>
@@ -87,7 +88,7 @@ export function AdminEventProvider({
               {formatTime(now.toISOString(), event.timezone, locale)}
             </span>
             {event.simulatedNow && (
-              <span className="rounded-[7px] bg-warn-soft px-1.5 py-0.5 text-[11px] font-medium text-warn">
+              <span className="rounded-full bg-warn-soft px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-warn">
                 demo clock
               </span>
             )}

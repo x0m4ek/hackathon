@@ -3,11 +3,14 @@
 import { type Locale } from '@eventloop/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { Suspense, type ReactNode } from 'react';
+import { LogoMark } from '@/components/logo';
+import { buttonClass } from '@/components/ui';
+import { usePathname } from '@/i18n/navigation';
 import { useLocalize } from '@/i18n/use-localize';
 import { ApiError } from '@/lib/api';
 import { formatDay } from '@/lib/format';
 import { AnnouncementBanner } from './announcement-banner';
-import { BottomNav } from './bottom-nav';
+import { BottomNav, TopNav } from './bottom-nav';
 import { EventProvider } from './event-context';
 import { LocaleSwitch } from './locale-switch';
 import { useLiveEvent } from './use-live-event';
@@ -19,6 +22,8 @@ export function EventShell({ slug, children }: { slug: string; children: ReactNo
   const localize = useLocalize();
   const query = usePublicEvent(slug);
   const { connected } = useLiveEvent(slug, query.data?.event.id);
+  // On desktop the Now page lists every announcement in its side column, so the banner would repeat it.
+  const onNowPage = usePathname() === `/e/${slug}`;
 
   if (query.isPending) {
     return <CenteredMessage>{t('common.loading')}</CenteredMessage>;
@@ -32,7 +37,7 @@ export function EventShell({ slug, children }: { slug: string; children: ReactNo
           <button
             type="button"
             onClick={() => void query.refetch()}
-            className="mt-4 rounded-full border border-line px-4 py-2 text-sm"
+            className={`mt-4 ${buttonClass('secondary')}`}
           >
             {t('common.retry')}
           </button>
@@ -44,32 +49,40 @@ export function EventShell({ slug, children }: { slug: string; children: ReactNo
   const data = query.data;
   return (
     <EventProvider slug={slug} data={data}>
-      <div className="mx-auto min-h-dvh max-w-xl px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-28">
-        <header className="flex items-start justify-between gap-4 pb-5">
-          <div className="min-w-0">
-            <h1 className="truncate text-[22px] leading-tight font-medium tracking-[-0.02em]">
-              {localize(data.event.name)}
-            </h1>
-            <p className="mt-1 flex items-center gap-2 text-sm font-light text-ink-2">
-              <span className="first-letter:uppercase">
-                {formatDay(data.event.startsAt, data.event.timezone, locale)}
-              </span>
-              <span aria-hidden>·</span>
-              <LiveDot
-                connected={connected}
-                label={connected ? t('event.live') : t('event.reconnecting')}
-              />
-            </p>
+      <header className="lg:sticky lg:top-0 lg:z-20 lg:border-b lg:border-line lg:bg-bg/90 lg:backdrop-blur-md">
+        <div className="mx-auto flex max-w-xl items-start justify-between gap-4 px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-5 lg:max-w-6xl lg:items-center lg:px-8 lg:py-3">
+          <div className="flex min-w-0 items-start gap-3 lg:items-center">
+            <LogoMark size={32} className="mt-0.5 text-ink lg:mt-0" />
+            <div className="min-w-0">
+              <h1 className="truncate text-[22px] leading-tight font-extrabold tracking-[-0.02em] lg:text-lg">
+                {localize(data.event.name)}
+              </h1>
+              <p className="mt-1 flex items-center gap-2 text-sm font-medium text-ink-3 lg:mt-0 lg:text-[13px]">
+                <span className="first-letter:uppercase">
+                  {formatDay(data.event.startsAt, data.event.timezone, locale)}
+                </span>
+                <span aria-hidden>·</span>
+                <LiveDot
+                  connected={connected}
+                  label={connected ? t('event.live') : t('event.reconnecting')}
+                />
+              </p>
+            </div>
           </div>
+          <TopNav slug={slug} />
           <Suspense>
             <LocaleSwitch />
           </Suspense>
-        </header>
-        <div className="space-y-5">
-          <AnnouncementBanner announcement={data.announcements[0]} />
-          {children}
         </div>
-      </div>
+      </header>
+      <main className="mx-auto min-h-[60dvh] max-w-xl space-y-5 px-4 pb-28 lg:max-w-6xl lg:px-8 lg:pt-8 lg:pb-16">
+        {data.announcements[0] && (
+          <div className={onNowPage ? 'lg:hidden' : ''}>
+            <AnnouncementBanner announcement={data.announcements[0]} />
+          </div>
+        )}
+        {children}
+      </main>
       <BottomNav slug={slug} />
     </EventProvider>
   );

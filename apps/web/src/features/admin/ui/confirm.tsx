@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { dialogClass } from '@/components/ui';
 import { Button, TextInput } from './primitives';
 
 interface ConfirmOptions {
@@ -51,11 +52,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   return (
     <ConfirmContext.Provider value={confirm}>
       {children}
-      <dialog
-        ref={dialog}
-        onCancel={() => close(false)}
-        className="m-auto w-[min(100%-2rem,28rem)] rounded-lg border border-line bg-bg p-0 text-ink shadow-2xl backdrop:bg-black/40"
-      >
+      <dialog ref={dialog} onCancel={() => close(false)} className={`${dialogClass} max-w-md`}>
         {pending && (
           <form
             className="space-y-4 p-6"
@@ -64,7 +61,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
               if (!blocked) close(true);
             }}
           >
-            <h2 className="text-lg font-medium tracking-[-0.01em]">{pending.title}</h2>
+            <h2 className="text-xl font-extrabold tracking-[-0.02em]">{pending.title}</h2>
             {pending.body && (
               <div className="text-sm leading-relaxed text-ink-2">{pending.body}</div>
             )}

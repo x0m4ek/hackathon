@@ -6,6 +6,7 @@ import { dayKey, formatDay, formatTime } from '@/lib/format';
 import { useEvent } from '../event/event-context';
 import { useSchedule } from '../schedule/use-schedule';
 import { SessionCard } from './session-card';
+import { sessionState } from './session-state';
 
 /** Sessions grouped by start time — parallel sessions share one time label; multi-day lists get day headers. */
 export function SessionList({
@@ -16,7 +17,7 @@ export function SessionList({
   dimUpcoming?: boolean;
 }) {
   const locale = useLocale() as Locale;
-  const { slug, timeZone } = useEvent();
+  const { slug, timeZone, now } = useEvent();
   const schedule = useSchedule(slug);
 
   const groups = new Map<string, Session[]>();
@@ -27,31 +28,51 @@ export function SessionList({
   let lastDay = '';
 
   return (
-    <div className="space-y-6">
+    // Timeline: a dashed rail on the left with a dot per time slot (lime while something in it runs).
+    <div className="space-y-6 border-l-[1.5px] border-dashed border-line pl-5 sm:pl-6">
       {[...groups].map(([startsAt, group]) => {
         const day = dayKey(startsAt, timeZone);
         const newDay = multiDay && day !== lastDay;
         lastDay = day;
         return (
-          <section key={startsAt} aria-label={formatTime(startsAt, timeZone, locale)}>
+          <section
+            key={startsAt}
+            aria-label={formatTime(startsAt, timeZone, locale)}
+            className="relative"
+          >
             {newDay && (
-              <h2 className="mb-4 pt-2 text-base font-medium tracking-[-0.01em] first-letter:uppercase">
+              <h2 className="relative mb-4 pt-2 text-base font-bold tracking-[-0.01em] first-letter:uppercase">
+                <span
+                  aria-hidden
+                  className="absolute top-[13px] -left-[27px] size-3 rounded-full bg-ink sm:-left-[31px]"
+                />
                 {formatDay(startsAt, timeZone, locale)}
               </h2>
             )}
-            <h3 className="mb-2 text-xs font-light tracking-wide text-ink-3">
-              {formatTime(startsAt, timeZone, locale)}
-            </h3>
-            <div className="space-y-3">
-              {group.map((session) => (
-                <SessionCard
-                  key={session.id}
-                  session={session}
-                  starred={schedule.sessionIds.has(session.id)}
-                  onToggleStar={() => schedule.toggle(session.id)}
-                  dimUpcoming={dimUpcoming}
+            <div className="lg:grid lg:grid-cols-[64px_minmax(0,1fr)] lg:gap-4">
+              <h3 className="relative mb-2 font-mono text-xs font-bold tracking-[0.06em] text-ink-3 uppercase lg:mb-0 lg:pt-6 lg:text-sm">
+                <span
+                  aria-hidden
+                  className={`absolute top-[3px] -left-[26px] size-2.5 rounded-full border-2 sm:-left-[30px] lg:top-[27px] ${
+                    group.some((s) => sessionState(s, now) === 'live')
+                      ? 'border-accent-ink bg-lime'
+                      : 'border-field bg-card'
+                  }`}
                 />
-              ))}
+                {formatTime(startsAt, timeZone, locale)}
+              </h3>
+              {/* auto-fit: one session fills the row, parallel sessions split it */}
+              <div className="grid gap-3 lg:grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
+                {group.map((session) => (
+                  <SessionCard
+                    key={session.id}
+                    session={session}
+                    starred={schedule.sessionIds.has(session.id)}
+                    onToggleStar={() => schedule.toggle(session.id)}
+                    dimUpcoming={dimUpcoming}
+                  />
+                ))}
+              </div>
             </div>
           </section>
         );

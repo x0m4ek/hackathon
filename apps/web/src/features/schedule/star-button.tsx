@@ -3,15 +3,7 @@
 import { Star } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-export function StarButton({
-  starred,
-  onToggle,
-  size = 'md',
-}: {
-  starred: boolean;
-  onToggle: () => void;
-  size?: 'md' | 'lg';
-}) {
+export function StarButton({ starred, onToggle }: { starred: boolean; onToggle: () => void }) {
   const t = useTranslations('event');
   return (
     <button
@@ -23,14 +15,12 @@ export function StarButton({
       }}
       aria-pressed={starred}
       aria-label={starred ? t('unstar') : t('star')}
-      className={`grid shrink-0 place-items-center rounded-full transition-[transform,color,background-color] duration-200 ease-spring active:scale-90 ${
-        size === 'lg' ? 'size-12 bg-surface' : 'size-9'
-      } ${starred ? 'text-accent-ink' : 'text-ink-3 hover:text-ink-2'}`}
+      className={`grid size-10 shrink-0 place-items-center rounded-full transition-[transform,color,background-color] duration-200 ease-spring active:scale-90 ${starred ? 'bg-accent-soft text-accent-ink' : 'text-ink-3 hover:bg-surface hover:text-ink'}`}
     >
       <Star
-        className={size === 'lg' ? 'size-6' : 'size-5'}
+        className="size-5"
         fill={starred ? 'currentColor' : 'none'}
-        strokeWidth={1.8}
+        strokeWidth={2}
         aria-hidden
       />
     </button>

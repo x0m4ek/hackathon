@@ -1,5 +1,17 @@
 'use client';
 
+import { ChevronDown, X } from 'lucide-react';
+import {
+  type ButtonSize,
+  type ButtonVariant,
+  buttonClass,
+  cardClass,
+  controlClass,
+  dialogClass,
+  hintClass,
+  iconButtonClass,
+  labelClass,
+} from '@/components/ui';
 import { describeError } from '@/lib/api';
 import {
   type ButtonHTMLAttributes,
@@ -12,19 +24,6 @@ import {
   useRef,
 } from 'react';
 
-const control =
-  'w-full rounded-sm border border-line bg-bg px-3 py-2 text-sm text-ink placeholder:text-ink-3 focus:border-ink-3 focus:outline-none disabled:opacity-60';
-
-type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'danger-solid' | 'ghost';
-const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-on-accent hover:bg-accent-ink',
-  secondary: 'border border-line bg-bg text-ink hover:bg-surface',
-  danger: 'text-danger hover:bg-danger-soft',
-  'danger-solid': 'bg-danger text-on-accent hover:opacity-90',
-  ghost: 'text-ink-2 hover:bg-surface hover:text-ink',
-};
-const buttonSizes = { sm: 'h-8 px-3 text-xs', md: 'h-10 px-4 text-sm' } as const;
-
 /** Covers default · hover · focus-visible · active · disabled · loading. */
 export function Button({
   variant = 'secondary',
@@ -36,7 +35,7 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
-  size?: keyof typeof buttonSizes;
+  size?: ButtonSize;
   loading?: boolean;
 }) {
   return (
@@ -45,7 +44,7 @@ export function Button({
       {...props}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-[background-color,color,opacity,transform] duration-200 ease-smooth active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 ${buttonSizes[size]} ${buttonVariants[variant]} ${className}`}
+      className={`${buttonClass(variant, size)} ${className}`}
     >
       {loading && (
         <span
@@ -69,26 +68,36 @@ export function Field({
 }) {
   const id = useId();
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-xs font-medium text-ink-2">
+    <div className="space-y-2">
+      <label htmlFor={id} className={labelClass}>
         {label}
       </label>
       {children(id)}
-      {hint && <p className="text-xs text-ink-3">{hint}</p>}
+      {hint && <p className={hintClass}>{hint}</p>}
     </div>
   );
 }
 
 export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={`${control} ${props.className ?? ''}`} />;
+  return <input {...props} className={`h-11 ${controlClass} ${props.className ?? ''}`} />;
 }
 
 export function TextArea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea rows={3} {...props} className={`${control} ${props.className ?? ''}`} />;
+  return (
+    <textarea rows={3} {...props} className={`py-2.5 ${controlClass} ${props.className ?? ''}`} />
+  );
 }
 
-export function SelectInput(props: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={`${control} ${props.className ?? ''}`} />;
+export function SelectInput({ className = '', ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <span className={`relative block ${className}`}>
+      <select {...props} className={`h-11 cursor-pointer appearance-none pr-10 ${controlClass}`} />
+      <ChevronDown
+        className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-ink-3"
+        aria-hidden
+      />
+    </span>
+  );
 }
 
 export function Card({
@@ -101,10 +110,10 @@ export function Card({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-md border border-line bg-bg p-5 sm:p-6">
+    <section className={`${cardClass} p-5 sm:p-6`}>
       {(title || actions) && (
         <div className="mb-4 flex items-center justify-between gap-3">
-          {title && <h2 className="text-base font-medium">{title}</h2>}
+          {title && <h2 className="text-base font-bold tracking-[-0.01em]">{title}</h2>}
           {actions}
         </div>
       )}
@@ -117,7 +126,10 @@ export function ErrorNote({ error }: { error: unknown }) {
   if (!error) return null;
   const lines = describeError(error);
   return (
-    <div role="alert" className="rounded-sm bg-danger-soft px-3 py-2 text-sm text-danger">
+    <div
+      role="alert"
+      className="rounded-sm border-[1.5px] border-danger/30 bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger"
+    >
       {lines.length === 1 ? (
         <p>{lines[0]}</p>
       ) : (
@@ -156,10 +168,20 @@ export function Modal({
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-auto w-[min(100%-2rem,36rem)] rounded-lg border border-line bg-bg p-0 text-ink shadow-2xl backdrop:bg-black/40"
+      className={dialogClass}
     >
       <div className="max-h-[85dvh] overflow-y-auto p-6">
-        <h2 className="mb-5 text-lg font-medium">{title}</h2>
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <h2 className="text-xl font-extrabold tracking-[-0.02em]">{title}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className={`-m-2 ${iconButtonClass}`}
+            aria-label="Close"
+          >
+            <X className="size-5" aria-hidden />
+          </button>
+        </div>
         {open && children}
       </div>
     </dialog>

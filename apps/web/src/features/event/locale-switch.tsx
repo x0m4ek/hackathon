@@ -13,7 +13,7 @@ export function LocaleSwitch() {
 
   return (
     <div
-      className="flex rounded-full bg-surface p-0.5 text-xs font-medium"
+      className="flex rounded-full border-[1.5px] border-line bg-card p-1 font-mono text-xs font-bold"
       role="group"
       aria-label="Language"
     >
@@ -23,8 +23,8 @@ export function LocaleSwitch() {
           href={href}
           locale={locale}
           aria-current={locale === current ? 'true' : undefined}
-          className={`rounded-full px-2.5 py-1 uppercase transition-colors duration-200 ${
-            locale === current ? 'bg-bg text-ink shadow-sm' : 'text-ink-3'
+          className={`rounded-full px-2.5 py-1.5 uppercase transition-colors duration-[120ms] ${
+            locale === current ? 'bg-accent text-on-accent' : 'text-ink-3 hover:text-ink'
           }`}
         >
           {locale}

@@ -1,6 +1,6 @@
 import type { Room, Session, Speaker } from '@eventloop/shared';
 import { describe, expect, it } from 'vitest';
-import { matchesSearch } from './search';
+import { matchesSearch } from './session-search';
 
 const room: Room = {
   id: 'r1',

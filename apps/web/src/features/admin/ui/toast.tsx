@@ -62,7 +62,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             role={t.tone === 'error' ? 'alert' : 'status'}
-            className="pointer-events-auto flex items-start gap-3 rounded-sm border border-line bg-bg px-4 py-3 text-sm shadow-lg shadow-shadow animate-[toast-in_200ms_var(--ease-smooth)]"
+            className="pointer-events-auto flex items-start gap-3 rounded-sm border-[1.5px] border-line bg-card px-4 py-3 text-sm font-medium shadow-lg shadow-shadow animate-[toast-in_200ms_var(--ease-smooth)]"
           >
             {t.tone === 'success' ? (
               <CircleCheck className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden />
@@ -73,7 +73,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => dismiss(t.id)}
-              className="text-ink-3 hover:text-ink"
+              className="-m-1 rounded-full p-1 text-ink-3 hover:bg-surface hover:text-ink"
               aria-label="Dismiss"
             >
               <X className="size-4" aria-hidden />

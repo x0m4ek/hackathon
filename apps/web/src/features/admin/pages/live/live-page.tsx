@@ -97,11 +97,13 @@ function Section({
 }) {
   return (
     <section>
-      <h2 className="mb-3 text-sm font-medium tracking-wide text-ink-3 uppercase">{title}</h2>
+      <h2 className="mb-3 font-mono text-xs font-bold tracking-[0.06em] text-ink-3 uppercase">
+        {title}
+      </h2>
       {children.length ? (
         <div className="space-y-3">{children}</div>
       ) : (
-        <p className="rounded-md bg-bg p-5 text-sm text-ink-2">{empty}</p>
+        <p className="rounded-md bg-card p-5 text-sm text-ink-2">{empty}</p>
       )}
     </section>
   );
@@ -141,7 +143,9 @@ function LiveSessionCard({ session, live = false }: { session: Session; live?: b
   );
 
   return (
-    <article className={`rounded-md border border-line bg-bg p-5 ${cancelled ? 'opacity-70' : ''}`}>
+    <article
+      className={`rounded-md border-[1.5px] border-line bg-card p-5 ${cancelled ? 'opacity-70' : ''}`}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs text-ink-3 tabular-nums">

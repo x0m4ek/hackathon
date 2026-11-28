@@ -1,5 +1,6 @@
 'use client';
 
+import { iconButtonClass } from '@/components/ui';
 import { Menu } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { AccountMenu } from './account-menu';
@@ -12,7 +13,7 @@ export function Topbar({ children, actions }: { children?: ReactNode; actions?: 
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="-ml-1 rounded-sm p-1.5 text-ink-2 hover:bg-surface md:hidden"
+        className={`-ml-2 ${iconButtonClass} md:hidden`}
         aria-label="Open navigation"
       >
         <Menu className="size-5" aria-hidden />

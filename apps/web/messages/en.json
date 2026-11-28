@@ -1,9 +1,11 @@
 {
   "home": {
-    "title": "Your event in your pocket.",
-    "lead": "Live agenda, rooms and your personal schedule. Scan a QR code, no app needed.",
+    "lead": "Live agenda, rooms, a venue map and your own schedule. Scan the QR code at the door and you're in.",
     "openDemo": "Open TECH FORWARD 2027",
-    "organizers": "For organizers"
+    "organizers": "For organizers",
+    "titleTop": "Every event,",
+    "titleAccent": "live in every pocket.",
+    "noApp": "No app · No sign-up · Updates in a second"
   },
   "common": {
     "loading": "Loading…",
@@ -35,7 +37,7 @@
     "emptySchedule": "Your schedule is empty. Tap the star on any session to save it here.",
     "browseAgenda": "Browse the agenda",
     "noSpeakers": "Speakers will be announced soon.",
-    "noSessions": "No sessions in this room.",
+    "noSessions": "No sessions match these filters.",
     "back": "Back",
     "where": "Where",
     "when": "When",
@@ -51,7 +53,24 @@
       "breakout": "Breakout",
       "break": "Break",
       "networking": "Networking"
-    }
+    },
+    "search": "Search sessions",
+    "clearSearch": "Clear search",
+    "filterRoom": "Room",
+    "filterKind": "Type",
+    "filterTrack": "Track",
+    "results": "{count, plural, =0 {No sessions} one {# session} other {# sessions}}",
+    "myNext": "Next in my schedule",
+    "announcements": "Announcements",
+    "inSchedule": "In my schedule",
+    "capacity": "Capacity",
+    "welcome": "Welcome to {name}",
+    "liveUntil": "Live now · until {day} {time}",
+    "findWay": "Find your way",
+    "statSessions": "Sessions",
+    "statRooms": "Rooms & places",
+    "statSpeakers": "Speakers",
+    "statSaved": "In my schedule"
   },
   "map": {
     "title": "Venue map",

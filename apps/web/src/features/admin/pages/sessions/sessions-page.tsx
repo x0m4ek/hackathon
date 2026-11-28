@@ -1,5 +1,6 @@
 'use client';
 
+import { segmentClass, segmentTrackClass } from '@/components/ui';
 import type { CreateSessionInput, Locale, Session } from '@eventloop/shared';
 import {
   Ban,
@@ -27,7 +28,7 @@ import { IconButton, Table, Td, Th, Tr } from '../../ui/table';
 import { useAdminApi } from '../../use-admin-api';
 import { useEventAction } from '../../use-event-action';
 import { useEventStats } from '../../use-event-stats';
-import { matchesSearch } from './search';
+import { matchesSearch } from '@/lib/session-search';
 import { SessionForm } from './session-form';
 import { SessionsGrid } from './sessions-grid';
 
@@ -135,11 +136,7 @@ export function SessionsPage() {
           <option value="scheduled">Scheduled</option>
           <option value="cancelled">Cancelled</option>
         </SelectInput>
-        <div
-          className="flex rounded-full border border-line bg-bg p-0.5"
-          role="group"
-          aria-label="View"
-        >
+        <div className={segmentTrackClass} role="group" aria-label="View">
           {(
             [
               ['table', List, 'Table'],
@@ -151,7 +148,7 @@ export function SessionsPage() {
               type="button"
               aria-pressed={view === id}
               onClick={() => setView(id)}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm transition-colors ${view === id ? 'bg-surface-2 text-ink' : 'text-ink-3 hover:text-ink'}`}
+              className={segmentClass(view === id)}
             >
               <Icon className="size-4" aria-hidden /> {label}
             </button>
@@ -176,8 +173,6 @@ export function SessionsPage() {
             ) : undefined
           }
         />
-      ) : view === 'grid' ? (
-        <SessionsGrid data={data} onEdit={(s) => setEditing(s)} />
       ) : visible.length === 0 ? (
         <EmptyState
           icon={Search}
@@ -195,6 +190,8 @@ export function SessionsPage() {
             </Button>
           }
         />
+      ) : view === 'grid' ? (
+        <SessionsGrid data={{ ...data, sessions: visible }} onEdit={(s) => setEditing(s)} />
       ) : (
         <Table label="Sessions">
           <thead>
@@ -237,7 +234,7 @@ export function SessionsPage() {
                       {s.track && <span>· {s.track}</span>}
                       {names && <span>· {names}</span>}
                       {cancelled && (
-                        <span className="rounded-[7px] bg-danger-soft px-1.5 py-0.5 font-medium text-danger">
+                        <span className="rounded-full bg-danger-soft px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-danger">
                           Cancelled
                         </span>
                       )}

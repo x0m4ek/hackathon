@@ -6,6 +6,8 @@
   --color-bg: var(--color-bg);
   --color-surface: var(--color-surface);
   --color-surface-2: var(--color-surface-2);
+  --color-card: var(--color-card);
+  --color-field: var(--color-field);
   --color-ink: var(--color-ink);
   --color-ink-2: var(--color-ink-2);
   --color-ink-3: var(--color-ink-3);
@@ -14,6 +16,9 @@
   --color-accent-ink: var(--color-accent-ink);
   --color-accent-soft: var(--color-accent-soft);
   --color-on-accent: var(--color-on-accent);
+  --color-lime: var(--color-lime);
+  --color-on-lime: var(--color-on-lime);
+  --color-ring: var(--color-ring);
   --color-ok: var(--color-ok);
   --color-ok-soft: var(--color-ok-soft);
   --color-warn: var(--color-warn);
@@ -28,12 +33,13 @@
   --color-zone-lounge: var(--color-zone-lounge);
   --color-zone-other: var(--color-zone-other);
   --font-sans: var(--font-app), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-data), ui-monospace, monospace;
 }
 
-/* Style language (from the design reference): radii, fluid type, motion. No colors here. */
+/* Style language (LinkUp brand book): 14 fields, 24 cards, pill for anything you tap. No colors here. */
 @theme {
-  --radius-sm: 12px;
-  --radius-md: 20px;
+  --radius-sm: 14px;
+  --radius-md: 24px;
   --radius-lg: 28px;
 
   --text-display: clamp(2.6rem, 1.2rem + 5.2vw, 5.5rem);
@@ -53,21 +59,49 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Full-bleed sections use 100vw, which includes the scrollbar; never let that scroll sideways. */
+  overflow-x: clip;
 }
 
 body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-weight: 500;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-  border-radius: 6px;
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* Modals and drawers (native <dialog>): fade + lift in, backdrop fades. Entry only — close is instant. */
+dialog[open] {
+  transition:
+    opacity 220ms var(--ease-smooth),
+    transform 220ms var(--ease-smooth);
+}
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  dialog[open].drawer {
+    transform: translateX(32px);
+  }
+}
+dialog::backdrop {
+  background: rgb(17 20 17 / 0.45);
+  backdrop-filter: blur(2px);
+  transition: opacity 220ms var(--ease-smooth);
+}
+@starting-style {
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -79,16 +113,20 @@ body {
   }
 }
 
+/* Gentle bob for decorative cards; each card sets its own --tilt. */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--tilt, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--tilt, 0deg));
+  }
+}
+
 @keyframes toast-in {
   from {
     opacity: 0;
     transform: translateY(8px);
-  }
-}
-
-@keyframes panel-in {
-  from {
-    transform: translateX(24px);
-    opacity: 0;
   }
 }

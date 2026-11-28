@@ -3,6 +3,7 @@
 import { Layers, Users } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useEffect } from 'react';
+import { LogoMark } from '@/components/logo';
 import { Link, usePathname } from '@/i18n/navigation';
 import { EVENT_NAV, eventNavHref, navItemActive } from './nav';
 import { useSidebarState } from './sidebar-state';
@@ -21,11 +22,11 @@ export function Sidebar() {
       href={href}
       aria-current={active ? 'page' : undefined}
       title={label}
-      className={`group flex h-10 items-center gap-3 rounded-sm px-3 text-sm whitespace-nowrap transition-colors duration-200 ${
-        active ? 'bg-surface-2 font-medium text-ink' : 'text-ink-2 hover:bg-surface hover:text-ink'
+      className={`group flex h-10 items-center gap-3 rounded-full px-3.5 text-sm font-bold whitespace-nowrap transition-colors duration-[120ms] ${
+        active ? 'bg-accent-soft text-accent-ink' : 'text-ink-2 hover:bg-surface hover:text-ink'
       }`}
     >
-      <Icon className="size-[18px] shrink-0" strokeWidth={active ? 2.1 : 1.7} aria-hidden />
+      <Icon className="size-[18px] shrink-0" strokeWidth={2} aria-hidden />
       <span className="md:max-lg:sr-only">{label}</span>
     </Link>
   );
@@ -46,13 +47,10 @@ export function Sidebar() {
         aria-label="Admin navigation"
       >
         <div className="flex h-16 items-center gap-2.5 px-5 md:max-lg:justify-center md:max-lg:px-0">
-          <span
-            className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-ink text-sm font-semibold text-bg"
-            aria-hidden
-          >
-            E
+          <LogoMark size={28} className="text-ink" />
+          <span className="text-lg font-extrabold tracking-[-0.04em] md:max-lg:sr-only">
+            LinkUp
           </span>
-          <span className="font-medium tracking-[-0.01em] md:max-lg:sr-only">EventLoop</span>
         </div>
 
         <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-2">
@@ -62,7 +60,7 @@ export function Sidebar() {
           {eventId &&
             EVENT_NAV.map((group) => (
               <div key={group.title} className="space-y-0.5">
-                <p className="px-3 pb-1 text-[11px] font-medium tracking-wider text-ink-3 uppercase md:max-lg:sr-only">
+                <p className="px-3.5 pb-1.5 font-mono text-[11px] font-bold tracking-[0.06em] text-ink-3 uppercase md:max-lg:sr-only">
                   {group.title}
                 </p>
                 {group.items.map(({ id, label, icon }) =>

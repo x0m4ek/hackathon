@@ -1,16 +1,18 @@
 'use client';
 
 import { type Locale } from '@eventloop/shared';
-import { ArrowLeft, Clock, MapPin } from 'lucide-react';
+import { ArrowLeft, Check, MapPin, Plus, Users } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { buttonClass, cardClass } from '@/components/ui';
 import { useLocalize } from '@/i18n/use-localize';
+import { photoForSession, photoUrl } from '@/lib/session-photo';
 import { Link, useRouter } from '@/i18n/navigation';
-import { formatRange, minutesLeft, progress, formatDuration } from '@/lib/format';
+import { formatDay, formatRange, minutesLeft, progress, formatDuration } from '@/lib/format';
 import { sessionState } from '../agenda/session-state';
 import { EmptyCard } from '../agenda/now-next';
 import { useEvent } from '../event/event-context';
 import { ShowOnMapLink } from '../map/venue-map';
-import { StarButton } from '../schedule/star-button';
+
 import { useSchedule } from '../schedule/use-schedule';
 
 export function SessionDetail({ sessionId }: { sessionId: string }) {
@@ -26,7 +28,10 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
     return (
       <div className="space-y-4">
         <EmptyCard>{t('sessionNotFound')}</EmptyCard>
-        <Link href={`/e/${slug}/agenda`} className="text-sm font-medium text-ink-2 underline">
+        <Link
+          href={`/e/${slug}/agenda`}
+          className="text-sm font-bold text-ink underline decoration-[1.5px] underline-offset-4"
+        >
           {t('browseAgenda')}
         </Link>
       </div>
@@ -39,114 +44,192 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
     .map((id) => speakersById.get(id))
     .filter((s) => s !== undefined);
   const description = localize(session.description);
+  const starred = schedule.sessionIds.has(session.id);
 
   return (
-    <article className="space-y-6">
-      <button
-        type="button"
-        onClick={() => router.back()}
-        className="-ml-1 inline-flex items-center gap-1.5 text-sm text-ink-2"
-      >
-        <ArrowLeft className="size-4" aria-hidden /> {t('back')}
-      </button>
+    <article className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_auto_1fr] lg:gap-x-12">
+      <div className="lg:col-span-2">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="-ml-3 inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+        >
+          <ArrowLeft className="size-4" aria-hidden /> {t('back')}
+        </button>
+      </div>
 
-      <header className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-ink-3">{t(`kind.${session.kind}`)}</span>
-          {session.track && (
-            <span className="rounded-[7px] bg-surface px-2 py-0.5 text-ink-2">{session.track}</span>
-          )}
-          {state === 'live' && (
-            <span className="rounded-[7px] bg-ok-soft px-2 py-0.5 font-medium text-ok">
-              {t('live')}
-            </span>
-          )}
-          {state === 'cancelled' && (
-            <span className="rounded-[7px] bg-danger-soft px-2 py-0.5 font-medium text-danger">
-              {t('cancelled')}
-            </span>
-          )}
-        </div>
-        <div className="flex items-start gap-3">
+      <div className="space-y-6 lg:col-start-1 lg:row-start-2">
+        {/* eslint-disable-next-line @next/next/no-img-element -- static stock cover from /public */}
+        <img
+          src={photoUrl(photoForSession(session, room))}
+          alt=""
+          className={`aspect-[16/9] w-full rounded-lg bg-surface object-cover shadow-[0_20px_40px_-24px_rgb(17_20_17/0.45)] ${state === 'cancelled' ? 'grayscale' : ''}`}
+        />
+        <header className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-medium text-ink-3">{t(`kind.${session.kind}`)}</span>
+            {session.track && (
+              <span className="rounded-full bg-surface-2 px-2.5 py-1 font-bold text-ink">
+                {session.track}
+              </span>
+            )}
+            {state === 'live' && (
+              <span className="rounded-full bg-lime px-2.5 py-1 font-mono font-bold uppercase text-on-lime">
+                {t('live')}
+              </span>
+            )}
+            {state === 'cancelled' && (
+              <span className="rounded-full bg-danger-soft px-2.5 py-1 font-mono font-bold uppercase text-danger">
+                {t('cancelled')}
+              </span>
+            )}
+          </div>
           <h2
-            className={`flex-1 text-h3 ${state === 'cancelled' ? 'text-ink-3 line-through' : ''}`}
+            className={`text-h3 font-extrabold ${state === 'cancelled' ? 'text-ink-3 line-through' : ''}`}
           >
             {localize(session.title)}
           </h2>
-          <StarButton
-            size="lg"
-            starred={schedule.sessionIds.has(session.id)}
-            onToggle={() => schedule.toggle(session.id)}
-          />
-        </div>
-      </header>
+        </header>
+      </div>
 
-      <dl className="grid gap-3 rounded-md bg-surface p-5 text-sm">
-        <div className="flex items-center gap-3">
-          <Clock className="size-4 text-ink-3" aria-hidden />
-          <dt className="sr-only">{t('when')}</dt>
-          <dd>{formatRange(session.startsAt, session.endsAt, timeZone, locale)}</dd>
-        </div>
-        {room && (
-          <div className="flex items-start gap-3">
-            <MapPin className="mt-0.5 size-4 text-ink-3" aria-hidden />
-            <dt className="sr-only">{t('where')}</dt>
+      <aside className="space-y-3 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:self-start">
+        <dl className={`grid gap-3 p-5 text-sm font-medium ${cardClass}`}>
+          <div className="flex items-center gap-4">
+            <span
+              aria-hidden
+              className="grid w-14 shrink-0 overflow-hidden rounded-sm border-[1.5px] border-line text-center"
+            >
+              <span className="bg-surface py-0.5 font-mono text-[10px] font-bold text-ink-3 uppercase">
+                {new Intl.DateTimeFormat(locale, { month: 'short', timeZone }).format(
+                  new Date(session.startsAt),
+                )}
+              </span>
+              <span className="py-1 text-xl leading-none font-extrabold">
+                {new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone }).format(
+                  new Date(session.startsAt),
+                )}
+              </span>
+            </span>
+            <dt className="sr-only">{t('when')}</dt>
             <dd>
-              {localize(room.name)}
-              {(room.building || room.floor) && (
-                <span className="block text-ink-3">
-                  {[room.building, room.floor].filter(Boolean).join(' · ')}
-                </span>
-              )}
-              <ShowOnMapLink room={room} />
+              <span className="block font-bold first-letter:uppercase">
+                {formatDay(session.startsAt, timeZone, locale)}
+              </span>
+              <span className="font-mono text-ink-3">
+                {formatRange(session.startsAt, session.endsAt, timeZone, locale)}
+              </span>
             </dd>
           </div>
-        )}
-        {state === 'live' && (
-          <div className="flex items-center gap-3 pt-1">
-            <div className="h-[5px] flex-1 overflow-hidden rounded-full bg-accent-soft">
-              <div
-                className="h-full rounded-full bg-accent"
-                style={{ width: `${progress(session.startsAt, session.endsAt, now) * 100}%` }}
-              />
+          {room && (
+            <div className="flex items-start gap-4">
+              <span className="grid size-14 shrink-0 place-items-center rounded-sm border-[1.5px] border-line text-ink-2">
+                <MapPin className="size-5" aria-hidden />
+              </span>
+              <dt className="sr-only">{t('where')}</dt>
+              <dd className="min-w-0 pt-1">
+                <span className="block font-bold">{localize(room.name)}</span>
+                {(room.building || room.floor) && (
+                  <span className="block text-ink-3">
+                    {[room.building, room.floor].filter(Boolean).join(' · ')}
+                  </span>
+                )}
+                <ShowOnMapLink room={room} />
+              </dd>
             </div>
-            <span className="text-xs font-medium text-accent-ink">
-              {t('minLeft', { time: formatDuration(minutesLeft(session.endsAt, now)) })}
-            </span>
-          </div>
+          )}
+          {room?.capacity && (
+            <div className="flex items-center gap-3">
+              <Users className="size-4 text-ink-3" aria-hidden />
+              <dt className="sr-only">{t('capacity')}</dt>
+              <dd>{t('seats', { count: room.capacity })}</dd>
+            </div>
+          )}
+          {state === 'live' && (
+            <div className="flex items-center gap-3 pt-1">
+              <div className="h-[5px] flex-1 overflow-hidden rounded-full bg-surface-2">
+                <div
+                  className="h-full rounded-full bg-lime"
+                  style={{ width: `${progress(session.startsAt, session.endsAt, now) * 100}%` }}
+                />
+              </div>
+              <span className="font-mono text-xs font-bold text-ink-3 uppercase">
+                {t('minLeft', { time: formatDuration(minutesLeft(session.endsAt, now)) })}
+              </span>
+            </div>
+          )}
+        </dl>
+        {state !== 'cancelled' && (
+          <button
+            type="button"
+            aria-pressed={starred}
+            onClick={() => schedule.toggle(session.id)}
+            className={`w-full ${buttonClass(starred ? 'secondary' : 'primary', 'lg')}`}
+          >
+            {starred ? (
+              <Check className="size-4" aria-hidden />
+            ) : (
+              <Plus className="size-4" aria-hidden />
+            )}
+            {starred ? t('inSchedule') : t('star')}
+          </button>
         )}
-      </dl>
+      </aside>
 
-      {description && (
-        <section>
-          <h3 className="mb-2 text-sm font-medium text-ink-3">{t('about')}</h3>
-          <p className="leading-relaxed text-ink-2">{description}</p>
-        </section>
-      )}
+      <div className="space-y-6 lg:col-start-1 lg:row-start-3">
+        {description && (
+          <section>
+            <h3 className="mb-2 font-mono text-xs font-bold tracking-[0.06em] text-ink-3 uppercase">
+              {t('about')}
+            </h3>
+            <p className="leading-relaxed text-ink-2">{description}</p>
+          </section>
+        )}
 
-      {speakers.length > 0 && (
-        <section>
-          <h3 className="mb-3 text-sm font-medium text-ink-3">{t('speakersHeading')}</h3>
-          <ul className="space-y-3">
-            {speakers.map((speaker) => (
-              <li key={speaker.id} className="flex items-center gap-3">
-                <Avatar name={speaker.name} />
-                <div>
-                  <p className="font-medium">{speaker.name}</p>
-                  <p className="text-sm font-light text-ink-2">
-                    {[localize(speaker.title), speaker.company].filter(Boolean).join(' · ')}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+        {speakers.length > 0 && (
+          <section>
+            <h3 className="mb-3 font-mono text-xs font-bold tracking-[0.06em] text-ink-3 uppercase">
+              {t('speakersHeading')}
+            </h3>
+            <ul className="space-y-3">
+              {speakers.map((speaker) => (
+                <li key={speaker.id} className="flex items-center gap-3">
+                  <Avatar name={speaker.name} photoUrl={speaker.photoUrl} />
+                  <div>
+                    <p className="font-bold">{speaker.name}</p>
+                    <p className="text-sm font-medium text-ink-3">
+                      {[localize(speaker.title), speaker.company].filter(Boolean).join(' · ')}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     </article>
   );
 }
 
-export function Avatar({ name }: { name: string }) {
+export function Avatar({
+  name,
+  photoUrl,
+  size = 'md',
+}: {
+  name: string;
+  photoUrl?: string | null;
+  size?: 'md' | 'lg';
+}) {
+  const box = size === 'lg' ? 'size-16 text-lg' : 'size-11 text-sm';
+  if (photoUrl)
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- speaker photos come from arbitrary hosts
+      <img
+        src={photoUrl}
+        alt=""
+        loading="lazy"
+        className={`${box} shrink-0 rounded-full bg-surface object-cover`}
+      />
+    );
   const initials = name
     .split(/\s+/)
     .map((part) => part[0])
@@ -155,7 +238,7 @@ export function Avatar({ name }: { name: string }) {
   return (
     <span
       aria-hidden
-      className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-medium text-accent-ink"
+      className={`grid ${box} shrink-0 place-items-center rounded-full bg-accent-soft font-bold text-accent-ink`}
     >
       {initials}
     </span>

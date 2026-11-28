@@ -1,5 +1,6 @@
 'use client';
 
+import { segmentClass, segmentTrackClass } from '@/components/ui';
 import type { Locale, PublicEvent, Session } from '@eventloop/shared';
 import { useLocale } from 'next-intl';
 import { useState } from 'react';
@@ -35,7 +36,7 @@ export function SessionsGrid({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {days.length > 1 ? (
-          <div className="flex gap-1 rounded-full bg-bg p-1" role="tablist" aria-label="Day">
+          <div className={segmentTrackClass} role="tablist" aria-label="Day">
             {days.map((d) => (
               <button
                 key={d}
@@ -43,7 +44,7 @@ export function SessionsGrid({
                 role="tab"
                 aria-selected={d === day}
                 onClick={() => setDay(d)}
-                className={`rounded-full px-3.5 py-1.5 text-sm transition-colors first-letter:uppercase ${d === day ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-surface'}`}
+                className={`first-letter:uppercase ${segmentClass(d === day)}`}
               >
                 {formatDay(`${d}T12:00:00Z`, 'UTC', locale)}
               </button>
@@ -53,13 +54,13 @@ export function SessionsGrid({
           <span />
         )}
         {clashes > 0 && (
-          <p className="rounded-full bg-danger-soft px-3 py-1 text-xs font-medium text-danger">
+          <p className="rounded-full bg-danger-soft px-3 py-1 text-xs font-bold text-danger">
             {clashes} sessions overlap in the same room
           </p>
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-md border border-line bg-bg">
+      <div className="overflow-x-auto rounded-md border-[1.5px] border-line bg-card">
         <div
           className="relative grid min-w-max"
           style={{

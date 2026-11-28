@@ -3,7 +3,9 @@
 import { type Locale, type Session } from '@eventloop/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useLocalize } from '@/i18n/use-localize';
+import { MapPin, Users } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { photoForSession, photoUrl } from '@/lib/session-photo';
 import { formatRange, minutesLeft, minutesUntil, progress, formatDuration } from '@/lib/format';
 import { useEvent } from '../event/event-context';
 import { StarButton } from '../schedule/star-button';
@@ -39,51 +41,80 @@ export function SessionCard({
   return (
     <Link
       href={`/e/${slug}/sessions/${session.id}`}
-      className={`group relative block overflow-hidden rounded-md border border-line bg-bg p-5 transition-[transform,box-shadow,opacity] duration-200 ease-smooth hover:shadow-[0_12px_32px_-20px_rgb(0_0_0/0.35)] active:scale-[0.99] ${
-        (dimUpcoming && state === 'upcoming') || state === 'past' ? 'opacity-60' : ''
-      }`}
+      className={`group relative block overflow-hidden rounded-md border-[1.5px] bg-card p-5 transition-[transform,box-shadow,border-color,opacity] duration-200 ease-smooth hover:-translate-y-0.5 hover:border-ink hover:shadow-[0_10px_24px_rgb(17_20_17/0.12)] active:scale-[0.99] ${
+        state === 'live' ? 'border-ink' : 'border-line'
+      } ${(dimUpcoming && state === 'upcoming') || state === 'past' ? 'opacity-60' : ''}`}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
-            {room && (
-              <span className="rounded-[7px] bg-accent px-2 py-0.5 font-medium text-on-accent">
-                {localize(room.name)}
+          <p
+            className={`flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-sm font-bold ${cancelled ? 'text-ink-3' : 'text-ink'}`}
+          >
+            {state === 'live' && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-lime px-2 py-0.5 text-[11px] text-on-lime uppercase">
+                <span className="size-1.5 animate-pulse rounded-full bg-on-lime" aria-hidden />
+                {t('live')}
               </span>
             )}
-            <span className="text-ink-3">{t(`kind.${session.kind}`)}</span>
+            {formatRange(session.startsAt, session.endsAt, timeZone, locale)}
             {cancelled && (
-              <span className="rounded-[7px] bg-danger-soft px-2 py-0.5 font-medium text-danger">
+              <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[11px] text-danger uppercase">
                 {t('cancelled')}
               </span>
             )}
-          </div>
-          <p className={`text-base leading-snug ${cancelled ? 'text-ink-3 line-through' : ''}`}>
+          </p>
+          <p
+            className={`mt-1.5 text-[17px] leading-snug font-bold tracking-[-0.015em] ${cancelled ? 'text-ink-3 line-through' : ''}`}
+          >
             {localize(session.title)}
           </p>
-          {speakers && <p className="mt-1 truncate text-sm font-light text-ink-2">{speakers}</p>}
-          <p className={`mt-3 text-sm font-light ${cancelled ? 'text-ink-3' : 'text-accent-ink'}`}>
-            {formatRange(session.startsAt, session.endsAt, timeZone, locale)}
-          </p>
+          <ul className="mt-2 space-y-1 text-sm font-medium text-ink-3">
+            {speakers && (
+              <li className="flex items-center gap-2 truncate">
+                <Users className="size-4 shrink-0" aria-hidden />
+                <span className="truncate">{speakers}</span>
+              </li>
+            )}
+            {room && (
+              <li className="flex items-center gap-2">
+                <MapPin className="size-4 shrink-0" aria-hidden />
+                <span className="truncate">{localize(room.name)}</span>
+              </li>
+            )}
+          </ul>
+          <span className="mt-3 inline-block rounded-full bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent-ink">
+            {t(`kind.${session.kind}`)}
+          </span>
         </div>
-        <StarButton starred={starred} onToggle={onToggleStar} />
+        <div className="relative shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static stock thumbnail from /public */}
+          <img
+            src={photoUrl(photoForSession(session, room), 'sm')}
+            alt=""
+            loading="lazy"
+            className={`size-24 rounded-sm bg-surface object-cover sm:size-28 ${cancelled ? 'grayscale' : ''}`}
+          />
+          <span className="absolute -top-2 -right-2 rounded-full bg-card shadow-sm">
+            <StarButton starred={starred} onToggle={onToggleStar} />
+          </span>
+        </div>
       </div>
 
       {state === 'live' && (
         <div className="mt-4 flex items-center gap-3">
-          <div className="h-[5px] flex-1 overflow-hidden rounded-full bg-accent-soft">
+          <div className="h-[5px] flex-1 overflow-hidden rounded-full bg-surface-2">
             <div
-              className="h-full rounded-full bg-accent transition-[width] duration-700 ease-smooth"
+              className="h-full rounded-full bg-lime transition-[width] duration-700 ease-smooth"
               style={{ width: `${progress(session.startsAt, session.endsAt, now) * 100}%` }}
             />
           </div>
-          <span className="text-[11px] font-medium text-accent-ink">
+          <span className="font-mono text-[11px] font-bold text-ink-3 uppercase">
             {t('minLeft', { time: formatDuration(minutesLeft(session.endsAt, now)) })}
           </span>
         </div>
       )}
       {soon && (
-        <p className="mt-3 text-[11px] font-medium text-accent-ink">
+        <p className="mt-3 font-mono text-[11px] font-bold text-accent-ink uppercase">
           {t('startsIn', { time: formatDuration(minutesUntil(session.startsAt, now)) })}
         </p>
       )}

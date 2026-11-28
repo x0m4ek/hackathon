@@ -46,7 +46,7 @@ export function SharePage() {
         />
       </div>
 
-      <section className="grid items-center gap-8 rounded-lg border border-line bg-bg p-8 md:grid-cols-[auto_minmax(0,1fr)] print:border-0 print:p-0">
+      <section className="grid items-center gap-8 rounded-lg border-[1.5px] border-line bg-card p-8 md:grid-cols-[auto_minmax(0,1fr)] print:border-0 print:p-0">
         {/* SVG generated locally from our own URL. */}
         <div
           className="mx-auto size-64 rounded-md bg-white p-3"
@@ -55,8 +55,10 @@ export function SharePage() {
           dangerouslySetInnerHTML={{ __html: svg }}
         />
         <div className="min-w-0 space-y-4 text-center md:text-left">
-          <p className="text-sm font-medium tracking-wide text-ink-3 uppercase">Scan to open</p>
-          <h2 className="text-[34px] leading-tight font-light tracking-[-0.03em] [overflow-wrap:anywhere]">
+          <p className="font-mono text-xs font-bold tracking-[0.06em] text-ink-3 uppercase">
+            Scan to open
+          </p>
+          <h2 className="text-[34px] leading-tight font-medium tracking-[-0.03em] [overflow-wrap:anywhere]">
             {localize(event.name)}
           </h2>
           <p className="font-mono text-sm [overflow-wrap:anywhere] text-ink-2">{url}</p>

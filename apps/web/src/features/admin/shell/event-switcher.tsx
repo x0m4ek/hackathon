@@ -27,7 +27,7 @@ export function EventSwitcher({ current }: { current: Event }) {
         onChange={(e) =>
           router.push(pathname.replace(`/admin/e/${current.id}`, `/admin/e/${e.target.value}`))
         }
-        className="max-w-[min(60vw,24rem)] cursor-pointer appearance-none truncate rounded-sm bg-transparent py-1.5 pr-8 pl-2 text-[15px] font-medium tracking-[-0.01em] hover:bg-surface focus:bg-surface"
+        className="h-10 max-w-[min(60vw,24rem)] cursor-pointer appearance-none truncate rounded-full bg-transparent pr-9 pl-3.5 text-[15px] font-extrabold tracking-[-0.02em] transition-colors hover:bg-surface"
       >
         {(events.data ?? [current]).map((event) => (
           <option key={event.id} value={event.id}>
@@ -36,7 +36,7 @@ export function EventSwitcher({ current }: { current: Event }) {
         ))}
       </select>
       <ChevronsUpDown
-        className="pointer-events-none absolute right-2 size-4 text-ink-3"
+        className="pointer-events-none absolute right-3 size-4 text-ink-3"
         aria-hidden
       />
     </label>

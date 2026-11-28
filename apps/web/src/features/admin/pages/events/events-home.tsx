@@ -50,7 +50,7 @@ export function EventsHome() {
     <>
       <PageHeader
         title="Events"
-        description="Everything you run with EventLoop. Open an event to manage its program, live changes and venue map."
+        description="Everything you run with LinkUp. Open an event to manage its program, live changes and venue map."
         actions={
           <Button variant="primary" onClick={() => setCreating(true)}>
             <CalendarPlus className="size-4" aria-hidden /> New event
@@ -135,7 +135,7 @@ function EventCard({ event }: { event: Event }) {
   return (
     <Link
       href={`/admin/e/${event.id}`}
-      className="group flex h-full flex-col rounded-md border border-line bg-bg p-6 transition-[box-shadow,transform] duration-200 ease-smooth hover:-translate-y-0.5 hover:shadow-lg hover:shadow-shadow"
+      className="group flex h-full flex-col rounded-md border-[1.5px] border-line bg-card p-6 transition-[box-shadow,transform] duration-200 ease-smooth hover:-translate-y-0.5 hover:shadow-lg hover:shadow-shadow"
     >
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-lg leading-snug font-medium tracking-[-0.015em] [overflow-wrap:anywhere]">
