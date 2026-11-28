@@ -1,0 +1,222 @@
+{
+  "slug": "tech-forward-2027",
+  "name": { "en": "TECH FORWARD 2027", "sk": "TECH FORWARD 2027" },
+  "description": {
+    "en": "A one-day conference on the technologies shaping how we build, run and secure software. Around 200 attendees, international guests and parallel breakout sessions.",
+    "sk": "Jednodňová konferencia o technológiách, ktoré menia spôsob, ako vyvíjame, prevádzkujeme a zabezpečujeme softvér. Približne 200 účastníkov, zahraniční hostia a paralelné sekcie."
+  },
+  "startsAt": "2027-05-12T09:00:00+02:00",
+  "endsAt": "2027-05-12T17:00:00+02:00",
+  "timezone": "Europe/Bratislava",
+  "venueName": "Technical University of Košice",
+  "venueAddress": "Letná 9, 042 00 Košice, Slovakia",
+  "defaultLocale": "en",
+  "rooms": [
+    {
+      "key": "bct1-aurel",
+      "name": { "en": "BCT1 Aurel", "sk": "BCT1 Aurel" },
+      "building": "BCT1",
+      "floor": "Ground floor",
+      "capacity": 220
+    },
+    {
+      "key": "congress-hall",
+      "name": { "en": "Congress Hall", "sk": "Kongresová sála" },
+      "building": "University Library",
+      "floor": "1st floor",
+      "capacity": 120
+    },
+    {
+      "key": "g-0-31",
+      "name": { "en": "G.0.31", "sk": "G.0.31" },
+      "building": "Block G",
+      "floor": "Ground floor",
+      "capacity": 60
+    },
+    {
+      "key": "bct2-canteen",
+      "name": { "en": "BCT2 Canteen Platz", "sk": "BCT2 Jedáleň Platz" },
+      "building": "BCT2",
+      "floor": "Ground floor",
+      "capacity": 250
+    }
+  ],
+  "speakers": [
+    {
+      "key": "elena-novak",
+      "name": "Elena Novák",
+      "title": { "en": "Head of Engineering", "sk": "Vedúca inžinierstva" },
+      "company": "Northbridge Labs",
+      "bio": {
+        "en": "Leads platform teams building developer tooling used by thousands of engineers.",
+        "sk": "Vedie platformové tímy, ktoré vyvíjajú nástroje pre tisícky vývojárov."
+      }
+    },
+    {
+      "key": "marco-rossi",
+      "name": "Marco Rossi",
+      "title": { "en": "Principal Cloud Architect", "sk": "Hlavný cloudový architekt" },
+      "company": "Skyline Systems",
+      "bio": {
+        "en": "Designs cloud-native platforms for regulated industries across Europe.",
+        "sk": "Navrhuje cloud-native platformy pre regulované odvetvia v Európe."
+      }
+    },
+    {
+      "key": "aisha-karim",
+      "name": "Aisha Karim",
+      "title": { "en": "AI Research Lead", "sk": "Vedúca výskumu AI" },
+      "company": "Lumen AI",
+      "bio": {
+        "en": "Works on making machine learning systems reliable in everyday engineering.",
+        "sk": "Pracuje na spoľahlivosti systémov strojového učenia v každodennom inžinierstve."
+      }
+    },
+    {
+      "key": "tomas-horvath",
+      "name": "Tomáš Horváth",
+      "title": { "en": "Security Engineer", "sk": "Bezpečnostný inžinier" },
+      "company": "Danube Security",
+      "bio": {
+        "en": "Helps product teams build security in from the first commit.",
+        "sk": "Pomáha produktovým tímom budovať bezpečnosť od prvého commitu."
+      }
+    },
+    {
+      "key": "sofia-lindqvist",
+      "name": "Sofia Lindqvist",
+      "title": { "en": "Accessibility Lead", "sk": "Vedúca prístupnosti" },
+      "company": "Nordic Design Group",
+      "bio": {
+        "en": "Advocates for products everyone can use, regardless of ability.",
+        "sk": "Presadzuje produkty, ktoré môže používať každý bez ohľadu na schopnosti."
+      }
+    }
+  ],
+  "sessions": [
+    {
+      "key": "main-program",
+      "roomKey": "bct1-aurel",
+      "speakerKeys": ["elena-novak"],
+      "title": {
+        "en": "Main program: Opening and keynote",
+        "sk": "Hlavný program: Otvorenie a keynote"
+      },
+      "description": {
+        "en": "Welcome to TECH FORWARD, followed by the opening keynote on where software engineering is heading.",
+        "sk": "Privítanie na TECH FORWARD a otváracia prednáška o smerovaní softvérového inžinierstva."
+      },
+      "kind": "keynote",
+      "track": "Main stage",
+      "startsAt": "2027-05-12T09:00:00+02:00",
+      "endsAt": "2027-05-12T11:00:00+02:00"
+    },
+    {
+      "key": "breakout-1",
+      "roomKey": "congress-hall",
+      "speakerKeys": ["aisha-karim"],
+      "title": {
+        "en": "Breakout session 1: AI in everyday engineering",
+        "sk": "Sekcia 1: AI v každodennom inžinierstve"
+      },
+      "description": {
+        "en": "Practical patterns for using AI assistants safely in real codebases.",
+        "sk": "Praktické postupy pre bezpečné používanie AI asistentov v reálnych projektoch."
+      },
+      "kind": "breakout",
+      "track": "AI",
+      "startsAt": "2027-05-12T11:00:00+02:00",
+      "endsAt": "2027-05-12T12:00:00+02:00"
+    },
+    {
+      "key": "breakout-2",
+      "roomKey": "g-0-31",
+      "speakerKeys": ["marco-rossi"],
+      "title": {
+        "en": "Breakout session 2: Cloud-native at scale",
+        "sk": "Sekcia 2: Cloud-native vo veľkom"
+      },
+      "description": {
+        "en": "Lessons from running hundreds of services in production.",
+        "sk": "Skúsenosti s prevádzkou stoviek služieb v produkcii."
+      },
+      "kind": "breakout",
+      "track": "Cloud",
+      "startsAt": "2027-05-12T11:00:00+02:00",
+      "endsAt": "2027-05-12T12:00:00+02:00"
+    },
+    {
+      "key": "lunch",
+      "roomKey": "bct2-canteen",
+      "title": { "en": "Lunch break", "sk": "Obedňajšia prestávka" },
+      "kind": "break",
+      "startsAt": "2027-05-12T12:00:00+02:00",
+      "endsAt": "2027-05-12T13:00:00+02:00"
+    },
+    {
+      "key": "security-by-design",
+      "roomKey": "bct1-aurel",
+      "speakerKeys": ["tomas-horvath"],
+      "title": { "en": "Security by design", "sk": "Bezpečnosť už pri návrhu" },
+      "description": {
+        "en": "How to make secure choices the default for every team.",
+        "sk": "Ako urobiť z bezpečných rozhodnutí predvolenú voľbu každého tímu."
+      },
+      "kind": "talk",
+      "track": "Security",
+      "startsAt": "2027-05-12T13:00:00+02:00",
+      "endsAt": "2027-05-12T14:00:00+02:00"
+    },
+    {
+      "key": "accessible-products",
+      "roomKey": "congress-hall",
+      "speakerKeys": ["sofia-lindqvist"],
+      "title": {
+        "en": "Building products everyone can use",
+        "sk": "Produkty, ktoré môže používať každý"
+      },
+      "description": {
+        "en": "Accessibility as a quality bar, not an afterthought.",
+        "sk": "Prístupnosť ako štandard kvality, nie dodatočná úprava."
+      },
+      "kind": "talk",
+      "track": "Product",
+      "startsAt": "2027-05-12T13:00:00+02:00",
+      "endsAt": "2027-05-12T14:00:00+02:00"
+    },
+    {
+      "key": "future-of-work-panel",
+      "roomKey": "bct1-aurel",
+      "speakerKeys": ["elena-novak", "aisha-karim", "marco-rossi"],
+      "title": {
+        "en": "Panel: The future of work in tech",
+        "sk": "Panel: Budúcnosť práce v technológiách"
+      },
+      "description": {
+        "en": "Our speakers discuss skills, teams and careers in the next five years.",
+        "sk": "Rečníci diskutujú o zručnostiach, tímoch a kariére v nasledujúcich piatich rokoch."
+      },
+      "kind": "talk",
+      "track": "Main stage",
+      "startsAt": "2027-05-12T14:15:00+02:00",
+      "endsAt": "2027-05-12T15:15:00+02:00"
+    },
+    {
+      "key": "networking",
+      "roomKey": "bct2-canteen",
+      "title": { "en": "Coffee and networking", "sk": "Káva a networking" },
+      "kind": "networking",
+      "startsAt": "2027-05-12T15:15:00+02:00",
+      "endsAt": "2027-05-12T16:00:00+02:00"
+    },
+    {
+      "key": "closing",
+      "roomKey": "bct1-aurel",
+      "title": { "en": "Closing and raffle", "sk": "Záver a tombola" },
+      "kind": "keynote",
+      "track": "Main stage",
+      "startsAt": "2027-05-12T16:00:00+02:00",
+      "endsAt": "2027-05-12T16:30:00+02:00"
+    }
+  ]
+}

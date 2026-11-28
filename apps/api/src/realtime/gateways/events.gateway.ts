@@ -45,6 +45,8 @@ export class EventsGateway implements RealtimePublisher {
     name: E,
     payload: ServerEventPayload<E>,
   ): void {
+    // No socket server in CLI contexts (e.g. the seed script): nothing to broadcast to.
+    if (!this.server) return;
     this.logger.debug(`${name} → ${eventRoom(eventId)}`);
     (this.server.to(eventRoom(eventId)).emit as (ev: E, p: ServerEventPayload<E>) => boolean)(
       name,
