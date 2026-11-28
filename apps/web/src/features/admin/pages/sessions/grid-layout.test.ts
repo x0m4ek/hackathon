@@ -11,6 +11,9 @@ const room = (id: string): Room => ({
   building: null,
   floor: null,
   capacity: null,
+  zone: 'room',
+  floorId: null,
+  area: null,
 });
 const session = (
   id: string,
