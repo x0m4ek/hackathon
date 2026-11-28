@@ -1,15 +1,4 @@
-import type { Event } from './schemas/event.js';
 import type { Session } from './schemas/session.js';
-
-/** Event time: real time, or the admin-set simulated time that keeps ticking from when it was set. */
-export function effectiveNow(
-  event: Pick<Event, 'simulatedNow' | 'simulatedSetAt'>,
-  realNow: Date,
-): Date {
-  if (!event.simulatedNow || !event.simulatedSetAt) return realNow;
-  const elapsed = realNow.getTime() - Date.parse(event.simulatedSetAt);
-  return new Date(Date.parse(event.simulatedNow) + elapsed);
-}
 
 export interface NowNext {
   now: Session[];

@@ -156,7 +156,7 @@ function AutomationCard({
   const locale = useLocale();
   const [value, setValue] = useState<EmailAutomationInput>(() => pick(initial));
   const [busy, setBusy] = useState(false);
-  // Real time on purpose: the job ignores the simulated event clock.
+  // Captured once, so rendering stays pure.
   const [mountedAt] = useState(() => Date.now());
   const [error, setError] = useState<unknown>(null);
   const set = <K extends keyof EmailAutomationInput>(k: K, v: EmailAutomationInput[K]) =>

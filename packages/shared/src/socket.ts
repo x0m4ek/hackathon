@@ -15,11 +15,6 @@ export interface ServerToClientEvents {
   'session.updated': (payload: { session: Session }) => void;
   'session.deleted': (payload: { sessionId: string }) => void;
   'announcement.created': (payload: { announcement: Announcement }) => void;
-  'clock.updated': (payload: {
-    eventId: string;
-    simulatedNow: string | null;
-    simulatedSetAt: string | null;
-  }) => void;
   /** Rooms, speakers, event details or announcements changed: clients refetch the event. */
   'event.updated': (payload: { eventId: string }) => void;
 }

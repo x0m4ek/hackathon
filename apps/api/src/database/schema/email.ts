@@ -1,6 +1,15 @@
 import { sql } from 'drizzle-orm';
 import type { LocalizedText } from '@eventloop/shared';
-import { boolean, index, integer, jsonb, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { id, tstz } from './columns';
 import { events } from './events';
 import { users } from './users';
@@ -15,7 +24,9 @@ export const emailAutomations = pgTable(
       .references(() => events.id, { onDelete: 'cascade' }),
     trigger: text({ enum: ['before_start', 'at_start', 'after_end'] }).notNull(),
     offsetMinutes: integer().notNull().default(0),
-    audiences: text({ enum: ['favorites', 'going', 'attended'] }).array().notNull(),
+    audiences: text({ enum: ['favorites', 'going', 'attended'] })
+      .array()
+      .notNull(),
     subject: jsonb().$type<LocalizedText>().notNull(),
     body: jsonb().$type<LocalizedText>().notNull(),
     enabled: boolean().notNull().default(true),

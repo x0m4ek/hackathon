@@ -16,7 +16,6 @@ const EVERY_MS = 60 * 1000;
 /**
  * Emails a reminder REMINDER_HOURS_BEFORE an event starts to everyone who favorited it, once,
  * and runs the per-event automations (EmailService.runAutomations) on the same tick.
- * Real time on purpose: the simulated event clock is a demo tool, not a reason to email people.
  * ponytail: in-process timer, single API instance assumed; two instances could double-send
  * (the log insert dedupes only after the send). Move to a DB-claimed queue when scaling out.
  */

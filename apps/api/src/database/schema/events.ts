@@ -24,8 +24,6 @@ export const events = pgTable('events', {
   checkinCode: text()
     .notNull()
     .default(sql`substr(md5(random()::text || clock_timestamp()::text), 1, 16)`),
-  simulatedNow: tstz(),
-  simulatedSetAt: tstz(),
   createdAt: tstz().notNull().defaultNow(),
   updatedAt: tstz()
     .notNull()

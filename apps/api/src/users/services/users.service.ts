@@ -2,7 +2,6 @@ import {
   type AdminUser,
   type AdminUserDetail,
   CHECK_IN_EARLY_HOURS,
-  effectiveNow,
   type EventCheckInAdmin,
   type EventParticipants,
   type MyEventState,
@@ -86,17 +85,11 @@ export class UsersService {
     return this.state(userId, id);
   }
 
-  /** Valid from CHECK_IN_EARLY_HOURS before the start until the end, in event time. */
+  /** Valid from CHECK_IN_EARLY_HOURS before the start until the end. */
   async checkIn(userId: string, slug: string, code: string): Promise<MyEventState> {
     const event = await this.event(slug);
     if (code.trim() !== event.checkinCode) throw new CheckInInvalidError();
-    const now = effectiveNow(
-      {
-        simulatedNow: event.simulatedNow?.toISOString() ?? null,
-        simulatedSetAt: event.simulatedSetAt?.toISOString() ?? null,
-      },
-      this.clock.now(),
-    ).getTime();
+    const now = this.clock.now().getTime();
     const opensAt = event.startsAt.getTime() - CHECK_IN_EARLY_HOURS * HOUR_MS;
     if (now < opensAt || now > event.endsAt.getTime()) throw new CheckInClosedError();
     await this.users.markAttended(userId, event.id);

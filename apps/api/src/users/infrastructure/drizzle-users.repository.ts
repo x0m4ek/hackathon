@@ -22,8 +22,6 @@ const participationColumns = {
   id: events.id,
   startsAt: events.startsAt,
   endsAt: events.endsAt,
-  simulatedNow: events.simulatedNow,
-  simulatedSetAt: events.simulatedSetAt,
   checkinCode: events.checkinCode,
 };
 

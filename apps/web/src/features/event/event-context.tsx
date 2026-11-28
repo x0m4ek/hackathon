@@ -1,13 +1,13 @@
 'use client';
 
-import { type PublicEvent, type Room, type Speaker, effectiveNow } from '@eventloop/shared';
+import type { PublicEvent, Room, Speaker } from '@eventloop/shared';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 interface EventContextValue {
   slug: string;
   data: PublicEvent;
   timeZone: string;
-  /** Event time (honours the organizer's simulated clock), refreshed every 15 s. */
+  /** Current time, refreshed every 15 s. */
   now: Date;
   roomsById: Map<string, Room>;
   speakersById: Map<string, Speaker>;
@@ -25,23 +25,22 @@ export function EventProvider({
   data: PublicEvent;
   children: ReactNode;
 }) {
-  const [realNow, setRealNow] = useState(() => new Date());
+  const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const id = setInterval(() => setRealNow(new Date()), TICK_MS);
+    const id = setInterval(() => setNow(new Date()), TICK_MS);
     return () => clearInterval(id);
   }, []);
 
-  const { simulatedNow, simulatedSetAt } = data.event;
   const value = useMemo<EventContextValue>(
     () => ({
       slug,
       data,
       timeZone: data.event.timezone,
-      now: effectiveNow({ simulatedNow, simulatedSetAt }, realNow),
+      now,
       roomsById: new Map(data.rooms.map((r) => [r.id, r])),
       speakersById: new Map(data.speakers.map((s) => [s.id, s])),
     }),
-    [slug, data, simulatedNow, simulatedSetAt, realNow],
+    [slug, data, now],
   );
 
   return <EventContext.Provider value={value}>{children}</EventContext.Provider>;

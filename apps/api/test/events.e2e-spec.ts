@@ -144,26 +144,6 @@ describe('events', () => {
     await http().get('/admin/events/not-a-uuid').set(auth()).expect(400);
   });
 
-  it('stores and clears the simulated clock', async () => {
-    const event = await createEvent(app, token);
-    await http()
-      .put(`/admin/events/${event.id}/clock`)
-      .set(auth())
-      .send({ simulatedNow: '2027-05-12T09:30:00+02:00' })
-      .expect(200);
-    let res = await http().get('/events/tech-forward-2027').expect(200);
-    expect(res.body.event.simulatedNow).toBe('2027-05-12T07:30:00.000Z');
-    expect(res.body.event.simulatedSetAt).toEqual(expect.any(String));
-
-    await http()
-      .put(`/admin/events/${event.id}/clock`)
-      .set(auth())
-      .send({ simulatedNow: null })
-      .expect(200);
-    res = await http().get('/events/tech-forward-2027').expect(200);
-    expect(res.body.event.simulatedNow).toBeNull();
-  });
-
   it('creates rooms with generated unique keys and lists them publicly', async () => {
     const event = await createEvent(app, token);
     const first = await createRoom(app, token, event.id, 'Congress Hall');

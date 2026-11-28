@@ -28,8 +28,6 @@ export const EventSchema = z.object({
   categoryId: IdSchema.nullable(),
   /** Unpublished events are left out of the public directory (still reachable by direct link). */
   published: z.boolean(),
-  simulatedNow: IsoDateTimeSchema.nullable(),
-  simulatedSetAt: IsoDateTimeSchema.nullable(),
   createdAt: IsoDateTimeSchema,
   updatedAt: IsoDateTimeSchema,
 });
@@ -58,6 +56,3 @@ export const UpdateEventInput = partialUpdate(EventFields).superRefine(
   refineTimeRange(EVENT_RANGE),
 );
 export type UpdateEventInput = z.infer<typeof UpdateEventInput>;
-
-export const SetClockInput = z.object({ simulatedNow: IsoDateTimeSchema.nullable() });
-export type SetClockInput = z.infer<typeof SetClockInput>;

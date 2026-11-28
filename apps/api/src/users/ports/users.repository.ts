@@ -47,8 +47,6 @@ export interface ParticipationEvent {
   id: string;
   startsAt: Date;
   endsAt: Date;
-  simulatedNow: Date | null;
-  simulatedSetAt: Date | null;
   checkinCode: string;
 }
 

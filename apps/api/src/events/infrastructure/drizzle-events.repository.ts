@@ -68,12 +68,4 @@ export class DrizzleEventsRepository implements EventsRepository {
       .returning({ id: events.id });
     return deleted.length > 0;
   }
-
-  async setClock(
-    id: string,
-    clock: { simulatedNow: Date | null; simulatedSetAt: Date | null },
-  ): Promise<Event | null> {
-    const [row] = await this.db.update(events).set(clock).where(eq(events.id, id)).returning();
-    return row ? toEvent(row) : null;
-  }
 }

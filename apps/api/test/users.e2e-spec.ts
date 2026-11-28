@@ -1,6 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { CLOCK } from '../src/common/clock';
 import { createTestApp } from './app';
 import { createTestDb, resetDb } from './db';
 import { adminToken, createEvent } from './helpers';
@@ -11,12 +12,19 @@ describe('user accounts', () => {
   let app: NestFastifyApplication;
   let admin: string;
   const testDb = createTestDb();
+  /** Pinned "now" for the check-in window; null = real time. */
+  let fakeNow: Date | null = null;
 
   beforeAll(async () => {
-    app = await createTestApp();
+    app = await createTestApp((b) =>
+      b.overrideProvider(CLOCK).useValue({ now: () => fakeNow ?? new Date() }),
+    );
     admin = await adminToken(app);
   });
-  beforeEach(() => resetDb(testDb.db));
+  beforeEach(() => {
+    fakeNow = null;
+    return resetDb(testDb.db);
+  });
   afterAll(async () => {
     await app.close();
     await testDb.close();
@@ -28,13 +36,10 @@ describe('user accounts', () => {
     http().post('/auth/register').send({ email, password: PASSWORD, firstName, lastName: 'L' });
   const userToken = async (email?: string, firstName?: string) =>
     (await register(email, firstName).expect(201)).body.token as string;
-  /** Pins the event's clock so check-in windows are deterministic. */
-  const setClock = (eventId: string, simulatedNow: string | null) =>
-    http()
-      .put(`/admin/events/${eventId}/clock`)
-      .set(bearer(admin))
-      .send({ simulatedNow })
-      .expect(200);
+  /** Pins the server clock so check-in windows are deterministic. */
+  const setClock = async (_eventId: string, at: string | null) => {
+    fakeNow = at ? new Date(at) : null;
+  };
   const checkinCode = async (eventId: string) =>
     (await http().get(`/admin/events/${eventId}/check-in`).set(bearer(admin)).expect(200)).body
       .code as string;

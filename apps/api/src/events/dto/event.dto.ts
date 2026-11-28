@@ -9,7 +9,6 @@ import {
   EventStatsSchema,
   PublicEventSchema,
   RoomSchema,
-  SetClockInput,
   UpdateEventInput,
   UpdateRoomInput,
 } from '@eventloop/shared';
@@ -18,7 +17,6 @@ import { z } from 'zod';
 
 export class CreateEventDto extends createZodDto(CreateEventInput) {}
 export class UpdateEventDto extends createZodDto(UpdateEventInput) {}
-export class SetClockDto extends createZodDto(SetClockInput) {}
 export class EventDto extends createZodDto(EventSchema) {}
 export class PublicEventDto extends createZodDto(PublicEventSchema) {}
 

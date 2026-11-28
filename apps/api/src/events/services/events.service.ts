@@ -1,4 +1,4 @@
-import type { CreateEventInput, Event, SetClockInput, UpdateEventInput } from '@eventloop/shared';
+import type { CreateEventInput, Event, UpdateEventInput } from '@eventloop/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { CategoriesService } from '../../categories';
 import { CLOCK, type Clock } from '../../common/clock';
@@ -55,20 +55,5 @@ export class EventsService {
 
   async delete(id: string): Promise<void> {
     if (!(await this.events.delete(id))) throw new EventNotFoundError();
-  }
-
-  async setClock(id: string, input: SetClockInput): Promise<Event> {
-    const simulatedNow = input.simulatedNow ? new Date(input.simulatedNow) : null;
-    const event = await this.events.setClock(id, {
-      simulatedNow,
-      simulatedSetAt: simulatedNow ? this.clock.now() : null,
-    });
-    if (!event) throw new EventNotFoundError();
-    this.realtime.toEvent(id, 'clock.updated', {
-      eventId: id,
-      simulatedNow: event.simulatedNow,
-      simulatedSetAt: event.simulatedSetAt,
-    });
-    return event;
   }
 }

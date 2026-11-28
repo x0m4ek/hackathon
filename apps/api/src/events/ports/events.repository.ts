@@ -11,8 +11,4 @@ export interface EventsRepository {
   /** Returns null when the event does not exist, `slug_taken` on a slug conflict. */
   update(id: string, input: UpdateEventInput): Promise<Event | null | 'slug_taken'>;
   delete(id: string): Promise<boolean>;
-  setClock(
-    id: string,
-    clock: { simulatedNow: Date | null; simulatedSetAt: Date | null },
-  ): Promise<Event | null>;
 }

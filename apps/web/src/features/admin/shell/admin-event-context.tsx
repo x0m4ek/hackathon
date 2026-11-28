@@ -1,13 +1,7 @@
 'use client';
 
 import { buttonClass } from '@/components/ui';
-import {
-  type Event,
-  EventSchema,
-  type Locale,
-  type PublicEvent,
-  effectiveNow,
-} from '@eventloop/shared';
+import { type Event, EventSchema, type Locale, type PublicEvent } from '@eventloop/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink } from 'lucide-react';
 import { useLocale } from 'next-intl';
@@ -26,7 +20,7 @@ import { Topbar } from './topbar';
 interface AdminEventValue {
   event: Event;
   data: PublicEvent;
-  /** Event time, honouring the demo clock; ticks every 15 s. */
+  /** Current time; ticks every 15 s. */
   now: Date;
   connected: boolean;
 }
@@ -49,15 +43,14 @@ export function AdminEventProvider({
   const slug = adminEvent.data?.slug ?? '';
   const publicEvent = usePublicEvent(slug, { enabled: Boolean(slug) });
   const { connected } = useLiveEvent(slug, publicEvent.data?.event.id);
-  const [realNow, setRealNow] = useState(() => new Date());
+  const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const id = setInterval(() => setRealNow(new Date()), 15_000);
+    const id = setInterval(() => setNow(new Date()), 15_000);
     return () => clearInterval(id);
   }, []);
 
   const data = publicEvent.data;
   const event = data?.event ?? adminEvent.data;
-  const now = event ? effectiveNow(event, realNow) : realNow;
 
   return (
     <>
@@ -80,7 +73,7 @@ export function AdminEventProvider({
         {event && (
           <span
             className="hidden items-center gap-2 text-sm text-ink-3 sm:inline-flex"
-            title={event.simulatedNow ? 'Simulated event time' : 'Event time'}
+            title="Event time"
           >
             <span
               className={`size-2 rounded-full ${connected ? 'bg-ok' : 'bg-ink-3'}`}
@@ -89,11 +82,6 @@ export function AdminEventProvider({
             <span className="tabular-nums">
               {formatTime(now.toISOString(), event.timezone, locale)}
             </span>
-            {event.simulatedNow && (
-              <span className="rounded-full bg-warn-soft px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-warn">
-                demo clock
-              </span>
-            )}
           </span>
         )}
       </Topbar>

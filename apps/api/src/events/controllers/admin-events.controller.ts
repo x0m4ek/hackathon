@@ -8,12 +8,11 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
-  Put,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { AdminGuard } from '../../admins';
-import { CreateEventDto, EventDto, SetClockDto, UpdateEventDto } from '../dto/event.dto';
+import { CreateEventDto, EventDto, UpdateEventDto } from '../dto/event.dto';
 import { EventsService } from '../services/events.service';
 
 @ApiTags('admin · events')
@@ -48,11 +47,5 @@ export class AdminEventsController {
   @HttpCode(204)
   delete(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.events.delete(id);
-  }
-
-  @Put(':id/clock')
-  @ApiOkResponse({ type: EventDto, description: 'Set or clear (null) the simulated event time' })
-  setClock(@Param('id', ParseUUIDPipe) id: string, @Body() body: SetClockDto): Promise<EventDto> {
-    return this.events.setClock(id, body);
   }
 }

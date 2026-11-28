@@ -52,14 +52,6 @@ export function useLiveEvent(slug: string, eventId: string | undefined): { conne
         announcements: [announcement, ...event.announcements].slice(0, 5),
       }));
     };
-    const onClock = ({
-      eventId: id,
-      simulatedNow,
-      simulatedSetAt,
-    }: ServerEventPayload<'clock.updated'>) => {
-      if (id !== eventId) return;
-      patch((event) => ({ ...event, event: { ...event.event, simulatedNow, simulatedSetAt } }));
-    };
     const onEventUpdated = ({ eventId: id }: ServerEventPayload<'event.updated'>) => {
       if (id === eventId) refetch();
     };
@@ -69,7 +61,6 @@ export function useLiveEvent(slug: string, eventId: string | undefined): { conne
     socket.on('session.updated', onSessionUpdated);
     socket.on('session.deleted', onSessionDeleted);
     socket.on('announcement.created', onAnnouncement);
-    socket.on('clock.updated', onClock);
     socket.on('event.updated', onEventUpdated);
 
     if (socket.connected) onConnect();
@@ -81,7 +72,6 @@ export function useLiveEvent(slug: string, eventId: string | undefined): { conne
       socket.off('session.updated', onSessionUpdated);
       socket.off('session.deleted', onSessionDeleted);
       socket.off('announcement.created', onAnnouncement);
-      socket.off('clock.updated', onClock);
       socket.off('event.updated', onEventUpdated);
     };
   }, [eventId, slug, queryClient]);
