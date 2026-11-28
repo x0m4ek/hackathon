@@ -1,0 +1,48 @@
+import { z } from 'zod';
+import { LocaleSchema, LocalizedTextSchema, OptionalLocalizedTextSchema } from '../i18n.js';
+import {
+  IdSchema,
+  IsoDateTimeSchema,
+  SlugSchema,
+  TimeZoneSchema,
+  refineTimeRange,
+} from './common.js';
+
+export const EventSchema = z.object({
+  id: IdSchema,
+  slug: SlugSchema,
+  name: LocalizedTextSchema,
+  description: OptionalLocalizedTextSchema,
+  startsAt: IsoDateTimeSchema,
+  endsAt: IsoDateTimeSchema,
+  timezone: TimeZoneSchema,
+  venueName: z.string(),
+  venueAddress: z.string(),
+  defaultLocale: LocaleSchema,
+  simulatedNow: IsoDateTimeSchema.nullable(),
+  simulatedSetAt: IsoDateTimeSchema.nullable(),
+  createdAt: IsoDateTimeSchema,
+  updatedAt: IsoDateTimeSchema,
+});
+export type Event = z.infer<typeof EventSchema>;
+
+const EventFields = z.object({
+  slug: SlugSchema,
+  name: LocalizedTextSchema,
+  description: OptionalLocalizedTextSchema,
+  startsAt: IsoDateTimeSchema,
+  endsAt: IsoDateTimeSchema,
+  timezone: TimeZoneSchema,
+  venueName: z.string().trim().min(1),
+  venueAddress: z.string().trim().default(''),
+  defaultLocale: LocaleSchema.default('en'),
+});
+
+const EVENT_RANGE = 'Event must end after it starts';
+export const CreateEventInput = EventFields.superRefine(refineTimeRange(EVENT_RANGE));
+export type CreateEventInput = z.infer<typeof CreateEventInput>;
+export const UpdateEventInput = EventFields.partial().superRefine(refineTimeRange(EVENT_RANGE));
+export type UpdateEventInput = z.infer<typeof UpdateEventInput>;
+
+export const SetClockInput = z.object({ simulatedNow: IsoDateTimeSchema.nullable() });
+export type SetClockInput = z.infer<typeof SetClockInput>;

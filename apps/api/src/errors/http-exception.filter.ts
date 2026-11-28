@@ -37,7 +37,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
       return {
         status: HttpStatus.BAD_REQUEST,
         body: {
-          error: { code: 'VALIDATION_FAILED', message: 'Request validation failed', issues: zodError.issues },
+          error: {
+            code: 'VALIDATION_FAILED',
+            message: 'Request validation failed',
+            issues: zodError.issues,
+          },
         },
       };
     }
