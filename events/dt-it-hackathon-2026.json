@@ -5,11 +5,11 @@
     "sk": "DT IT Hackathon 2026"
   },
   "description": {
-    "en": "24 hours of coding for Deutsche Telekom, voluntary and local organizations. Six challenges, one night, and the winners on the main stage on Sunday.",
-    "sk": "24 hodín kódovania pre Deutsche Telekom, dobrovoľnícke a miestne organizácie. Šesť zadaní, jedna noc a víťazi na hlavnom pódiu v nedeľu."
+    "en": "24 hours of coding for Deutsche Telekom, voluntary and local organizations. Six challenges, one night, and the winners on the main stage at the end.",
+    "sk": "24 hodín kódovania pre Deutsche Telekom, dobrovoľnícke a miestne organizácie. Šesť zadaní, jedna noc a víťazi na hlavnom pódiu na záver."
   },
-  "startsAt": "2026-11-28T09:00:00+01:00",
-  "endsAt": "2026-11-29T16:30:00+01:00",
+  "startsAt": "2026-11-28T21:00:00+01:00",
+  "endsAt": "2026-11-30T04:30:00+01:00",
   "timezone": "Europe/Bratislava",
   "venueName": "University Library, Technical University of Košice",
   "venueAddress": "Košice, Slovakia",
@@ -299,8 +299,8 @@
         "sk": "Check-in"
       },
       "kind": "networking",
-      "startsAt": "2026-11-28T09:00:00+01:00",
-      "endsAt": "2026-11-28T10:30:00+01:00",
+      "startsAt": "2026-11-28T21:00:00+01:00",
+      "endsAt": "2026-11-28T22:30:00+01:00",
       "description": {
         "en": "Pick up your badge and find your team.",
         "sk": "Vyzdvihnite si menovku a nájdite svoj tím."
@@ -315,8 +315,8 @@
         "sk": "Otvorenie, keynote a predstavenie zadaní"
       },
       "kind": "keynote",
-      "startsAt": "2026-11-28T10:30:00+01:00",
-      "endsAt": "2026-11-28T12:00:00+01:00",
+      "startsAt": "2026-11-28T22:30:00+01:00",
+      "endsAt": "2026-11-29T00:00:00+01:00",
       "description": {
         "en": "Welcome, keynote and the six challenges you can pick from.",
         "sk": "Privítanie, keynote a šesť zadaní, z ktorých si vyberiete."
@@ -331,11 +331,11 @@
         "sk": "Hackovanie"
       },
       "kind": "breakout",
-      "startsAt": "2026-11-28T12:00:00+01:00",
-      "endsAt": "2026-11-29T12:00:00+01:00",
+      "startsAt": "2026-11-29T00:00:00+01:00",
+      "endsAt": "2026-11-30T00:00:00+01:00",
       "description": {
-        "en": "24 hours to build. Code freeze and Devpost submission deadline at 12:00 on Sunday.",
-        "sk": "24 hodín na tvorbu. Uzávierka kódu a odovzdanie na Devpost v nedeľu o 12:00."
+        "en": "24 hours to build. Code freeze and Devpost submission when hacking time ends.",
+        "sk": "24 hodín na tvorbu. Uzávierka kódu a odovzdanie na Devpost na konci času na tvorbu."
       }
     },
     {
@@ -346,8 +346,8 @@
         "sk": "Večera"
       },
       "kind": "break",
-      "startsAt": "2026-11-28T17:00:00+01:00",
-      "endsAt": "2026-11-28T18:00:00+01:00",
+      "startsAt": "2026-11-29T05:00:00+01:00",
+      "endsAt": "2026-11-29T06:00:00+01:00",
       "description": {
         "en": "End time is approximate.",
         "sk": "Čas ukončenia je orientačný."
@@ -361,8 +361,8 @@
         "sk": "Nočné občerstvenie"
       },
       "kind": "break",
-      "startsAt": "2026-11-28T23:00:00+01:00",
-      "endsAt": "2026-11-28T23:30:00+01:00",
+      "startsAt": "2026-11-29T11:00:00+01:00",
+      "endsAt": "2026-11-29T11:30:00+01:00",
       "description": {
         "en": "End time is approximate.",
         "sk": "Čas ukončenia je orientačný."
@@ -376,8 +376,8 @@
         "sk": "Raňajky"
       },
       "kind": "break",
-      "startsAt": "2026-11-29T07:00:00+01:00",
-      "endsAt": "2026-11-29T08:00:00+01:00",
+      "startsAt": "2026-11-29T19:00:00+01:00",
+      "endsAt": "2026-11-29T20:00:00+01:00",
       "description": {
         "en": "End time is approximate.",
         "sk": "Čas ukončenia je orientačný."
@@ -391,8 +391,8 @@
         "sk": "Obed a príprava tímov"
       },
       "kind": "break",
-      "startsAt": "2026-11-29T12:00:00+01:00",
-      "endsAt": "2026-11-29T13:00:00+01:00"
+      "startsAt": "2026-11-30T00:00:00+01:00",
+      "endsAt": "2026-11-30T01:00:00+01:00"
     },
     {
       "key": "semifinal-1",
@@ -403,8 +403,8 @@
         "sk": "Semifinále · zadania 1 a 2"
       },
       "kind": "breakout",
-      "startsAt": "2026-11-29T13:00:00+01:00",
-      "endsAt": "2026-11-29T14:30:00+01:00",
+      "startsAt": "2026-11-30T01:00:00+01:00",
+      "endsAt": "2026-11-30T02:30:00+01:00",
       "description": {
         "en": "Teams present to the challenge jury. Room allocation is illustrative.",
         "sk": "Tímy prezentujú porote zadania. Rozdelenie miestností je ilustračné."
@@ -420,8 +420,8 @@
         "sk": "Semifinále · zadania 3 a 4"
       },
       "kind": "breakout",
-      "startsAt": "2026-11-29T13:00:00+01:00",
-      "endsAt": "2026-11-29T14:30:00+01:00",
+      "startsAt": "2026-11-30T01:00:00+01:00",
+      "endsAt": "2026-11-30T02:30:00+01:00",
       "description": {
         "en": "Teams present to the challenge jury. Room allocation is illustrative.",
         "sk": "Tímy prezentujú porote zadania. Rozdelenie miestností je ilustračné."
@@ -437,8 +437,8 @@
         "sk": "Semifinále · zadanie 5"
       },
       "kind": "breakout",
-      "startsAt": "2026-11-29T13:00:00+01:00",
-      "endsAt": "2026-11-29T14:30:00+01:00",
+      "startsAt": "2026-11-30T01:00:00+01:00",
+      "endsAt": "2026-11-30T02:30:00+01:00",
       "description": {
         "en": "Teams present to the challenge jury. Room allocation is illustrative.",
         "sk": "Tímy prezentujú porote zadania. Rozdelenie miestností je ilustračné."
@@ -454,8 +454,8 @@
         "sk": "Semifinále · zadanie 6"
       },
       "kind": "breakout",
-      "startsAt": "2026-11-29T13:00:00+01:00",
-      "endsAt": "2026-11-29T14:30:00+01:00",
+      "startsAt": "2026-11-30T01:00:00+01:00",
+      "endsAt": "2026-11-30T02:30:00+01:00",
       "description": {
         "en": "Teams present to the challenge jury. Room allocation is illustrative.",
         "sk": "Tímy prezentujú porote zadania. Rozdelenie miestností je ilustračné."
@@ -470,8 +470,8 @@
         "sk": "Porota rozhoduje · prestávka na kávu"
       },
       "kind": "networking",
-      "startsAt": "2026-11-29T14:30:00+01:00",
-      "endsAt": "2026-11-29T15:00:00+01:00"
+      "startsAt": "2026-11-30T02:30:00+01:00",
+      "endsAt": "2026-11-30T03:00:00+01:00"
     },
     {
       "key": "winners",
@@ -482,8 +482,8 @@
         "sk": "Prezentácie víťazov zadaní"
       },
       "kind": "keynote",
-      "startsAt": "2026-11-29T15:00:00+01:00",
-      "endsAt": "2026-11-29T16:00:00+01:00"
+      "startsAt": "2026-11-30T03:00:00+01:00",
+      "endsAt": "2026-11-30T04:00:00+01:00"
     },
     {
       "key": "awards",
@@ -494,8 +494,8 @@
         "sk": "Odovzdanie cien, záver a spoločná fotka"
       },
       "kind": "keynote",
-      "startsAt": "2026-11-29T16:00:00+01:00",
-      "endsAt": "2026-11-29T16:30:00+01:00"
+      "startsAt": "2026-11-30T04:00:00+01:00",
+      "endsAt": "2026-11-30T04:30:00+01:00"
     }
   ]
 }
