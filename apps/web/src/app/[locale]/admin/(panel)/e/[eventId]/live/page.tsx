@@ -1,5 +1,5 @@
-import { InterimLive } from '@/features/admin/pages/interim';
+import { LivePage } from '@/features/admin/pages/live/live-page';
 
 export default function Page() {
-  return <InterimLive />;
+  return <LivePage />;
 }

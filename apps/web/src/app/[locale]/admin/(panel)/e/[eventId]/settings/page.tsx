@@ -1,5 +1,5 @@
-import { InterimSettings } from '@/features/admin/pages/interim';
+import { SettingsPage } from '@/features/admin/pages/settings/settings-page';
 
 export default function Page() {
-  return <InterimSettings />;
+  return <SettingsPage />;
 }

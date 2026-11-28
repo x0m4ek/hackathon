@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/features/admin/pages/interim';
+import { OverviewPage } from '@/features/admin/pages/overview/overview-page';
 
 export default function Page() {
-  return <ComingSoon title="Overview" />;
+  return <OverviewPage />;
 }

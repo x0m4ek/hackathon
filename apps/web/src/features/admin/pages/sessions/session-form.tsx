@@ -1,127 +1,20 @@
 'use client';
 
-import {
-  type CreateSessionInput,
-  type Locale,
-  type LocalizedText,
-  type PublicEvent,
-  SESSION_KINDS,
-  type Session,
-  type SessionKind,
+import type {
+  CreateSessionInput,
+  LocalizedText,
+  PublicEvent,
+  Session,
+  SessionKind,
 } from '@eventloop/shared';
-import { useLocale } from 'next-intl';
+import { SESSION_KINDS } from '@eventloop/shared';
 import { useState } from 'react';
 import { useLocalize } from '@/i18n/use-localize';
-import { formatRange } from '@/lib/format';
 import { fromZonedInput, toZonedInput } from '@/lib/zoned-time';
-import { LocalizedField, emptyText } from './localized-field';
-import { Button, Card, ErrorNote, Field, Modal, SelectInput, TextInput } from './ui/primitives';
-import { useAdminApi } from './use-admin-api';
-import { useEventMutation } from './use-event-mutation';
+import { LocalizedField, emptyText } from '../../localized-field';
+import { Button, ErrorNote, Field, SelectInput, TextInput } from '../../ui/primitives';
 
-export function SessionsTab({ data }: { data: PublicEvent }) {
-  const adminApi = useAdminApi();
-  const localize = useLocalize();
-  const locale = useLocale() as Locale;
-  const [editing, setEditing] = useState<Session | 'new' | null>(null);
-  const { event } = data;
-  const base = `/admin/events/${event.id}/sessions`;
-  const rooms = new Map(data.rooms.map((r) => [r.id, r]));
-
-  const save = useEventMutation(
-    event.slug,
-    ({ id, input }: { id?: string; input: CreateSessionInput }) =>
-      adminApi(id ? `${base}/${id}` : base, { method: id ? 'PATCH' : 'POST', body: input }),
-  );
-  const action = useEventMutation(
-    event.slug,
-    ({ id, op }: { id: string; op: 'cancel' | 'restore' | 'delete' }) =>
-      op === 'delete'
-        ? adminApi(`${base}/${id}`, { method: 'DELETE' })
-        : adminApi(`${base}/${id}/${op}`, { method: 'POST' }),
-  );
-
-  return (
-    <Card
-      title="Sessions"
-      actions={
-        <Button
-          variant="primary"
-          onClick={() => setEditing('new')}
-          disabled={data.rooms.length === 0}
-          title={data.rooms.length ? undefined : 'Add a room first'}
-        >
-          Add session
-        </Button>
-      }
-    >
-      <p className="mb-3 text-sm text-ink-2">Changes appear on attendees&apos; phones instantly.</p>
-      <ErrorNote error={action.error} />
-      <ul className="divide-y divide-line">
-        {data.sessions.map((session) => {
-          const cancelled = session.status === 'cancelled';
-          const room = rooms.get(session.roomId);
-          return (
-            <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <div className="min-w-0">
-                <p className={`font-medium ${cancelled ? 'text-ink-3 line-through' : ''}`}>
-                  {localize(session.title)}
-                </p>
-                <p className="text-xs text-ink-3">
-                  {formatRange(session.startsAt, session.endsAt, event.timezone, locale)}
-                  {room && ` · ${localize(room.name)}`}
-                  {cancelled && ' · Cancelled'}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-1">
-                <Button variant="ghost" onClick={() => setEditing(session)}>
-                  Edit
-                </Button>
-                <Button
-                  variant="ghost"
-                  onClick={() =>
-                    action.mutate({ id: session.id, op: cancelled ? 'restore' : 'cancel' })
-                  }
-                >
-                  {cancelled ? 'Restore' : 'Cancel'}
-                </Button>
-                <Button
-                  variant="ghost"
-                  onClick={() =>
-                    confirm(`Delete "${localize(session.title)}"?`) &&
-                    action.mutate({ id: session.id, op: 'delete' })
-                  }
-                >
-                  Delete
-                </Button>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      <Modal
-        open={editing !== null}
-        onClose={() => setEditing(null)}
-        title={editing === 'new' ? 'Add session' : 'Edit session'}
-      >
-        <SessionForm
-          data={data}
-          session={editing === 'new' ? undefined : (editing ?? undefined)}
-          pending={save.isPending}
-          error={save.error}
-          onSubmit={(input) =>
-            save.mutate(
-              { id: editing === 'new' ? undefined : editing?.id, input },
-              { onSuccess: () => setEditing(null) },
-            )
-          }
-        />
-      </Modal>
-    </Card>
-  );
-}
-
-function SessionForm({
+export function SessionForm({
   data,
   session,
   pending,

@@ -1,5 +1,5 @@
-import { InterimSpeakers } from '@/features/admin/pages/interim';
+import { SpeakersPage } from '@/features/admin/pages/speakers/speakers-page';
 
 export default function Page() {
-  return <InterimSpeakers />;
+  return <SpeakersPage />;
 }

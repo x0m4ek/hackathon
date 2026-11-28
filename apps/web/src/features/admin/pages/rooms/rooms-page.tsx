@@ -1,0 +1,138 @@
+'use client';
+
+import type { CreateRoomInput, Room } from '@eventloop/shared';
+import { DoorOpen, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { useLocalize } from '@/i18n/use-localize';
+import { useAdminEvent } from '../../shell/admin-event-context';
+import { useConfirm } from '../../ui/confirm';
+import { EmptyState } from '../../ui/empty-state';
+import { PageHeader } from '../../ui/page-header';
+import { Button } from '../../ui/primitives';
+import { SidePanel } from '../../ui/side-panel';
+import { IconButton, Table, Td, Th, Tr } from '../../ui/table';
+import { useAdminApi } from '../../use-admin-api';
+import { useEventAction } from '../../use-event-action';
+import { RoomForm } from './room-form';
+
+export function RoomsPage() {
+  const { event, data } = useAdminEvent();
+  const adminApi = useAdminApi();
+  const confirm = useConfirm();
+  const localize = useLocalize();
+  const [editing, setEditing] = useState<Room | 'new' | null>(null);
+  const base = `/admin/events/${event.id}/rooms`;
+
+  const save = useEventAction(
+    event.slug,
+    ({ id, input }: { id?: string; input: CreateRoomInput }) =>
+      adminApi(id ? `${base}/${id}` : base, { method: id ? 'PATCH' : 'POST', body: input }),
+    ({ id }) => (id ? 'Room updated' : 'Room added'),
+  );
+  const remove = useEventAction(
+    event.slug,
+    (room: Room) => adminApi(`${base}/${room.id}`, { method: 'DELETE' }),
+    'Room deleted',
+  );
+
+  return (
+    <>
+      <PageHeader
+        title="Rooms & zones"
+        description="Every place attendees can go: stages and rooms that host sessions, plus registration, catering or lounges."
+        actions={
+          <Button variant="primary" onClick={() => setEditing('new')}>
+            <Plus className="size-4" aria-hidden /> New room
+          </Button>
+        }
+      />
+      {data.rooms.length === 0 ? (
+        <EmptyState
+          icon={DoorOpen}
+          title="No rooms yet"
+          body="Add the first room — sessions need a place."
+          action={
+            <Button variant="primary" onClick={() => setEditing('new')}>
+              Add a room
+            </Button>
+          }
+        />
+      ) : (
+        <Table label="Rooms">
+          <thead>
+            <tr>
+              <Th>Name</Th>
+              <Th>Where</Th>
+              <Th className="text-right">Capacity</Th>
+              <Th className="text-right">Sessions</Th>
+              <Th>
+                <span className="sr-only">Actions</span>
+              </Th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.rooms.map((room) => {
+              const sessionCount = data.sessions.filter((s) => s.roomId === room.id).length;
+              return (
+                <Tr key={room.id}>
+                  <Td>
+                    <span className="block font-medium text-ink">{localize(room.name)}</span>
+                    {room.name.sk && room.name.sk !== room.name.en && (
+                      <span className="text-xs text-ink-3">SK: {room.name.sk}</span>
+                    )}
+                  </Td>
+                  <Td className="text-ink-2">
+                    {[room.building, room.floor].filter(Boolean).join(' · ') || '—'}
+                  </Td>
+                  <Td className="text-right tabular-nums">{room.capacity ?? '—'}</Td>
+                  <Td className="text-right tabular-nums">{sessionCount}</Td>
+                  <Td>
+                    <div className="flex justify-end gap-0.5">
+                      <IconButton label="Edit" onClick={() => setEditing(room)}>
+                        <Pencil className="size-4" aria-hidden />
+                      </IconButton>
+                      <IconButton
+                        label="Delete"
+                        tone="danger"
+                        onClick={async () => {
+                          const ok = await confirm({
+                            title: `Delete ${localize(room.name)}?`,
+                            body: sessionCount
+                              ? `It still hosts ${sessionCount} session(s); move them first.`
+                              : 'This cannot be undone.',
+                            confirmLabel: 'Delete room',
+                            tone: 'danger',
+                          });
+                          if (ok) remove.mutate(room);
+                        }}
+                      >
+                        <Trash2 className="size-4" aria-hidden />
+                      </IconButton>
+                    </div>
+                  </Td>
+                </Tr>
+              );
+            })}
+          </tbody>
+        </Table>
+      )}
+      <SidePanel
+        open={editing !== null}
+        onClose={() => setEditing(null)}
+        title={editing === 'new' ? 'New room' : 'Edit room'}
+      >
+        <RoomForm
+          room={editing === 'new' ? undefined : (editing ?? undefined)}
+          pending={save.isPending}
+          error={save.error}
+          onSubmit={(input) =>
+            save.mutate(
+              { id: editing === 'new' ? undefined : editing?.id, input },
+              { onSuccess: () => setEditing(null) },
+            )
+          }
+        />
+      </SidePanel>
+    </>
+  );
+}
