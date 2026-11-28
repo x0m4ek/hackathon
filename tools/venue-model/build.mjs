@@ -128,6 +128,7 @@ const EDGE_PX = 14;
 const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
 const isOuter = (w) =>
   w.x - bx0 < EDGE_PX || bx1 - (w.x + w.w) < EDGE_PX || w.y - by0 < EDGE_PX || by1 - (w.y + w.h) < EDGE_PX;
+let wallIndex = 0;
 for (const w of mode === 'library' ? walls.filter(isOuter) : walls) {
   const horizontal = w.w >= w.h;
   const thick = Math.max(0.12, Math.min(horizontal ? w.h : w.w, 5) * s);
@@ -136,12 +137,15 @@ for (const w of mode === 'library' ? walls.filter(isOuter) : walls) {
   const [sx, sz] = horizontal ? [len, thick] : [thick, len];
   const cx = px(w.x + w.w / 2);
   const cz = pz(w.y + w.h / 2);
-  shell.box(M.wall, sx, WALL_H, sz, cx, 0, cz);
-  shell.box(M.cap, sx + 0.01, 0.05, sz + 0.01, cx, WALL_H, cz);
+  // Crossing walls overlap at junctions; a hair of difference per wall keeps their faces from
+  // being coplanar (coplanar faces z-fight and flicker).
+  const eps = (wallIndex++ % 7) * 0.003;
+  shell.box(M.wall, sx + eps, WALL_H + eps, sz + eps, cx, 0, cz);
+  shell.box(M.cap, sx + 0.01 + eps, 0.05, sz + 0.01 + eps, cx, WALL_H + eps, cz);
 }
 for (const c of columns) {
   const size = Math.max(0.3, c.w * s);
-  shell.box(M.column, size, WALL_H + 0.05, size, px(c.x + c.w / 2), 0, pz(c.y + c.h / 2));
+  shell.box(M.column, size, WALL_H + 0.15, size, px(c.x + c.w / 2), 0, pz(c.y + c.h / 2));
 }
 scene.add(shell.toGroup('Building'));
 
@@ -153,7 +157,7 @@ function chairsRows(b, x0, z0, w, d, facing) {
     for (let x = x0 + 0.25; x < x0 + w - 0.2; x += gap) {
       if (Math.abs(x - (x0 + w / 2)) < gap * 0.6) continue;
       b.box(M.seat, 0.3, 0.18, 0.28, x, 0, z, facing);
-      b.box(M.seatDark, 0.3, 0.22, 0.06, x, 0.18, z + 0.12, facing);
+      b.box(M.seatDark, 0.3, 0.22, 0.06, x, 0.185, z + 0.12, facing);
     }
 }
 

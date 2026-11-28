@@ -67,7 +67,8 @@ export default function VenueScene(props: VenueSceneProps) {
         shadow-camera-right={30}
         shadow-camera-top={30}
         shadow-camera-bottom={-30}
-        shadow-bias={-0.0005}
+        shadow-bias={-0.0002}
+        shadow-normalBias={0.04}
       />
       <Suspense fallback={null}>
         <Venue {...props} />
