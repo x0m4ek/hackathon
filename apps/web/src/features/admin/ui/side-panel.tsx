@@ -36,7 +36,7 @@ export function SidePanel({
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className={`${dialogClass} max-h-[calc(100dvh-2rem)] max-w-none sm:w-[min(100%-2rem,40rem)]`}
+      className={`${dialogClass} max-h-[calc(100dvh-2rem)] max-w-none overflow-clip sm:w-[min(100%-2rem,40rem)]`}
     >
       <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
         <header className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
