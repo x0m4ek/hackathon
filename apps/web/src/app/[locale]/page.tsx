@@ -57,11 +57,12 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
             key={card.photo}
             {...card}
             delay={i * -1.7}
+            enter={200 + i * 90}
             className={`absolute ${card.className}`}
           />
         ))}
         {/* Two cards straight from the brand book: the live notice and "you're here". */}
-        <div className="absolute top-[31%] left-[12%] w-56 rotate-[-2deg] rounded-md bg-[#111411] p-4 text-[#f3f5f0] shadow-xl [--tilt:-2deg] [animation:float_8s_ease-in-out_infinite]">
+        <div className="absolute top-[31%] left-[12%] w-56 rotate-[-2deg] rounded-md bg-[#111411] p-4 text-[#f3f5f0] shadow-xl [--tilt:-2deg] [animation:pop-in_800ms_var(--ease-smooth)_750ms_both,float_8s_ease-in-out_infinite]">
           <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.06em] text-lime uppercase">
             <Radio className="size-3" /> Moved · just now
           </p>
@@ -70,7 +71,7 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
             <Footprints className="size-3" /> 2 min walk
           </p>
         </div>
-        <div className="absolute right-[5%] bottom-[30%] flex items-center gap-2 rounded-full bg-lime px-4 py-2.5 text-sm font-extrabold text-on-lime shadow-xl [--tilt:6deg] [animation:float_6s_ease-in-out_infinite]">
+        <div className="absolute right-[5%] bottom-[30%] flex items-center gap-2 rounded-full bg-lime px-4 py-2.5 text-sm font-extrabold text-on-lime shadow-xl [--tilt:6deg] [animation:pop-in_800ms_var(--ease-smooth)_850ms_both,float_6s_ease-in-out_infinite]">
           <LogoMark size={20} /> You&apos;re here.
         </div>
       </div>
@@ -83,21 +84,24 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
               key={card.photo}
               {...card}
               delay={i * -1.7}
+              enter={i * 90}
               className="relative h-28 w-28 sm:h-36 sm:w-36"
             />
           ))}
         </div>
 
-        <LogoMark size={56} className="text-ink" />
-        <h1 className="mt-6 text-[44px] leading-[0.98] font-extrabold tracking-[-0.045em] sm:text-[64px] lg:text-[84px]">
+        <LogoMark size={56} className="fade-up text-ink" />
+        <h1 className="fade-up mt-6 [--d:80ms] text-[44px] leading-[0.98] font-extrabold tracking-[-0.045em] sm:text-[64px] lg:text-[84px]">
           {t('titleTop')}
           <br />
           <span className="bg-gradient-to-r from-[#7bd10f] to-[#3f7a00] bg-clip-text text-transparent">
             {t('titleAccent')}
           </span>
         </h1>
-        <p className="mt-6 max-w-xl text-lead font-medium text-ink-3">{t('lead')}</p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <p className="fade-up mt-6 max-w-xl text-lead [--d:180ms] font-medium text-ink-3">
+          {t('lead')}
+        </p>
+        <div className="fade-up mt-8 flex flex-wrap justify-center gap-3 [--d:270ms]">
           <Link href="/events" className={buttonClass('primary', 'lg')}>
             {t('browseEvents')} <ArrowRight className="size-4" aria-hidden />
           </Link>
@@ -105,7 +109,7 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
             {t('openDemo')}
           </Link>
         </div>
-        <p className="mt-6 font-mono text-xs font-bold tracking-[0.06em] text-ink-3 uppercase">
+        <p className="fade-up mt-6 font-mono text-xs [--d:360ms] font-bold tracking-[0.06em] text-ink-3 uppercase">
           {t('noApp')}
         </p>
       </main>
@@ -117,17 +121,20 @@ function PhotoCard({
   photo,
   label,
   delay,
+  enter,
   className,
 }: {
   photo: Photo;
   label: string;
   delay: number;
+  /** Entrance delay in ms. */
+  enter: number;
   className: string;
 }) {
   return (
     <figure
-      className={`overflow-hidden rounded-lg border-4 border-card bg-card shadow-[0_24px_48px_-20px_rgb(17_20_17/0.45)] [animation:float_7s_ease-in-out_infinite] ${className}`}
-      style={{ animationDelay: `${delay}s` }}
+      className={`overflow-hidden rounded-lg border-4 border-card bg-card shadow-[0_24px_48px_-20px_rgb(17_20_17/0.45)] [animation:pop-in_800ms_var(--ease-smooth)_both,float_7s_ease-in-out_infinite] ${className}`}
+      style={{ animationDelay: `${enter}ms, ${delay}s` }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- static stock photo */}
       <img src={photoUrl(photo, 'sm')} alt="" className="size-full object-cover" />

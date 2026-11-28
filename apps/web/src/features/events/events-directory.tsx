@@ -191,11 +191,22 @@ export function EventsDirectory() {
                 }
                 className="absolute top-3 right-3 shadow-[0_8px_20px_-10px_rgb(17_20_17/0.5)]"
               />
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${mapQuery(event)}`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={t('mapTitle', { name: localize(event.name) })}
+                className="absolute right-5 bottom-5 inline-flex h-9 items-center gap-1.5 rounded-full border-[1.5px] border-field bg-card px-3.5 text-[13px] font-bold text-ink hover:border-ink sm:right-7 sm:bottom-7 lg:hidden"
+              >
+                <MapPin className="size-4" aria-hidden /> {t('map')}
+              </a>
             </li>
           ))}
         </ul>
+        {/* Desktop only: the map follows the hovered event. Phones have no hover, so each card
+            links to Google Maps instead of a map stranded under the whole list. */}
         {active && (
-          <aside className="lg:sticky lg:top-6 lg:self-start">
+          <aside className="hidden lg:sticky lg:top-6 lg:block lg:self-start">
             <EventMap event={active} />
           </aside>
         )}
