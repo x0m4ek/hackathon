@@ -68,7 +68,7 @@ export function SharePage() {
       <div className="print:hidden">
         <PageHeader
           title="Share"
-          description="Put this on the entrance screen, badges and slides. Attendees scan and they're in — no app; signed-in attendees are checked in automatically."
+          description="Put this on the entrance screen, badges and slides. Attendees scan and they're in and checked in: no app, no account needed."
           actions={
             <Button onClick={() => window.print()}>
               <Printer className="size-4" aria-hidden /> Print entrance card
@@ -167,8 +167,8 @@ function CheckInCard({ eventId }: { eventId: string }) {
       }
     >
       <p className="mb-4 text-sm text-ink-2">
-        Signed-in attendees who scan the QR are checked in automatically, from 2 hours before the
-        start until the end.
+        Everyone who scans the QR is checked in, once per phone, with or without an account, from 2
+        hours before the start until the end.
       </p>
       <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <StatTile

@@ -2,6 +2,8 @@ import {
   AdminUserDetailSchema,
   AdminUserSchema,
   CheckInInput,
+  DeviceCheckInInput,
+  DeviceCheckInResultSchema,
   EventCheckInAdminSchema,
   EventParticipantsSchema,
   GoogleLoginInput,
@@ -25,6 +27,8 @@ export class UpdateProfileDto extends createZodDto(UpdateProfileInput) {}
 export class UserEventDto extends createZodDto(UserEventSchema) {}
 export class MyEventStateDto extends createZodDto(MyEventStateSchema) {}
 export class CheckInDto extends createZodDto(CheckInInput) {}
+export class DeviceCheckInDto extends createZodDto(DeviceCheckInInput) {}
+export class DeviceCheckInResultDto extends createZodDto(DeviceCheckInResultSchema) {}
 export class EventParticipantsDto extends createZodDto(EventParticipantsSchema) {}
 export class PublicProfileDto extends createZodDto(PublicProfileSchema) {}
 export class AdminUserDto extends createZodDto(AdminUserSchema) {}

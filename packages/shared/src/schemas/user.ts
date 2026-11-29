@@ -99,8 +99,25 @@ export const MyEventStateSchema = z.object({
 });
 export type MyEventState = z.infer<typeof MyEventStateSchema>;
 
-export const CheckInInput = z.object({ code: z.string().min(1) });
+export const CheckInInput = z.object({
+  code: z.string().min(1),
+  /** This device's anonymous attendee token: its earlier scan moves onto the account. */
+  attendeeToken: z.string().min(1).optional(),
+});
 export type CheckInInput = z.infer<typeof CheckInInput>;
+
+/** QR check-in without an account: counted once per device (its anonymous attendee). */
+export const DeviceCheckInInput = z.object({
+  code: z.string().min(1),
+  attendeeToken: z.string().min(1),
+});
+export type DeviceCheckInInput = z.infer<typeof DeviceCheckInInput>;
+
+export const DeviceCheckInResultSchema = z.object({
+  /** False when this device had already checked in (nothing was counted again). */
+  counted: z.boolean(),
+});
+export type DeviceCheckInResult = z.infer<typeof DeviceCheckInResultSchema>;
 
 /** People going to / at an event, for the avatar stack on the event page. */
 export const EventParticipantsSchema = z.object({

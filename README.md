@@ -152,21 +152,24 @@ The web app keeps no tokens in `localStorage`: sign-in sets an httpOnly `SameSit
   verifies the ID token via Google's `tokeninfo` endpoint (`aud` must match, email verified).
   Unset = no Google button and `POST /auth/google` answers 503 `GOOGLE_DISABLED`.
 - **QR check-in:** every event has a secret `checkin_code`; the entrance QR links to
-  `/e/<slug>?checkin=<code>`. It counts from 2 h before the start until the end. Admins see the code and counts at
+  `/e/<slug>?checkin=<code>`. Scanning counts right away, with or without an account: once per device
+  (its anonymous attendee). Signing in afterwards is optional and moves that check-in onto the
+  account, so nobody is counted twice. It counts from 2 h before the start until the end. Admins see the code and counts at
   `GET /admin/events/:id/check-in` and can regenerate it (`POST …/check-in/rotate`), which
   invalidates printed codes.
 
-| Endpoint                                                   | Auth   | Notes                                              |
-| ---------------------------------------------------------- | ------ | -------------------------------------------------- |
-| `POST /auth/register` · `/auth/login`                      | –      | 409 `EMAIL_TAKEN` · 401 `INVALID_CREDENTIALS`      |
-| `POST /auth/google` `{ credential }`                       | –      | 503 `GOOGLE_DISABLED` · 401 `INVALID_GOOGLE_TOKEN` |
-| `GET`/`PATCH /me`, `POST /me/assets`                       | user   | profile; photo upload (images only)                |
-| `GET /me/favorites`, `PUT`/`DELETE /me/favorites/:eventId` | user   | favorites are private                              |
-| `GET /me/events`                                           | user   | going / attended                                   |
-| `GET /events/:slug/me`, `PUT`/`DELETE /events/:slug/rsvp`  | user   | favorite + attendance state                        |
-| `POST /events/:slug/check-in` `{ code }`                   | user   | 400 `CHECKIN_INVALID` / `CHECKIN_CLOSED`           |
-| `GET /events/:slug/participants`                           | public | counts + 24 most recent people                     |
-| `GET /users/:id`                                           | public | profile without email; published events only       |
+| Endpoint                                                       | Auth   | Notes                                              |
+| -------------------------------------------------------------- | ------ | -------------------------------------------------- |
+| `POST /auth/register` · `/auth/login`                          | –      | 409 `EMAIL_TAKEN` · 401 `INVALID_CREDENTIALS`      |
+| `POST /auth/google` `{ credential }`                           | –      | 503 `GOOGLE_DISABLED` · 401 `INVALID_GOOGLE_TOKEN` |
+| `GET`/`PATCH /me`, `POST /me/assets`                           | user   | profile; photo upload (images only)                |
+| `GET /me/favorites`, `PUT`/`DELETE /me/favorites/:eventId`     | user   | favorites are private                              |
+| `GET /me/events`                                               | user   | going / attended                                   |
+| `GET /events/:slug/me`, `PUT`/`DELETE /events/:slug/rsvp`      | user   | favorite + attendance state                        |
+| `POST /events/:slug/check-in` `{ code, attendeeToken? }`       | user   | 400 `CHECKIN_INVALID` / `CHECKIN_CLOSED`           |
+| `POST /events/:slug/check-in/device` `{ code, attendeeToken }` | –      | no account; `{ counted }`, once per device         |
+| `GET /events/:slug/participants`                               | public | counts + 24 most recent people                     |
+| `GET /users/:id`                                               | public | profile without email; published events only       |
 
 ### Email (Resend, Mailpit locally)
 
@@ -291,7 +294,9 @@ inlined at build time). Keep `EMAIL_JOBS=on` on one API instance only.
 
 - All admins have the same rights; no roles or password reset by email yet. Admin sessions are 12 h JWTs.
 - Saved sessions ("My schedule") live on the device, not in the account.
-- QR check-in needs an account; it is limited to a time window and a rotatable code, not geofenced.
+- QR check-in counts once per device (its anonymous attendee token), deliberately without browser
+  fingerprinting (ePrivacy/GDPR); clearing site data on a phone lets it count again. It is limited to
+  a time window and a rotatable code, not geofenced.
 - No offline mode or push notifications: live updates need an open tab; reminders go by email.
 - Event JSON references images by URL; uploaded files stay where they were uploaded (R2 or the API).
 - `.ics` export and live Q&A are designed but not built yet.

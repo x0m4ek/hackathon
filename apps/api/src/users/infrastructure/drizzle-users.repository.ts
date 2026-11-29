@@ -1,6 +1,6 @@
 import type { AttendanceStatus, PublicUser, UserEvent } from '@eventloop/shared';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, count, desc, eq, sql } from 'drizzle-orm';
+import { and, count, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import {
   DB,
   type Database,
@@ -8,8 +8,9 @@ import {
   isUniqueViolation,
   toEvent,
 } from '../../database';
-import { eventAttendance, events, favorites, users } from '../../database/schema';
+import { attendees, eventAttendance, events, favorites, users } from '../../database/schema';
 import type {
+  DeviceRecord,
   NewUser,
   ParticipationEvent,
   UserActivity,
@@ -179,7 +180,42 @@ export class DrizzleUsersRepository implements UsersRepository {
       .where(eq(eventAttendance.eventId, eventId))
       .groupBy(eventAttendance.status);
     const of = (status: AttendanceStatus) => rows.find((r) => r.status === status)?.n ?? 0;
-    return { going: of('going'), attended: of('attended') };
+    // Devices that scanned without an account; once a user owns one it counts as that user.
+    const [devices] = await this.db
+      .select({ n: count() })
+      .from(attendees)
+      .where(
+        and(
+          eq(attendees.eventId, eventId),
+          isNotNull(attendees.checkedInAt),
+          isNull(attendees.userId),
+        ),
+      );
+    return { going: of('going'), attended: of('attended') + (devices?.n ?? 0) };
+  }
+
+  async findDevice(eventId: string, tokenHash: string): Promise<DeviceRecord | null> {
+    const [row] = await this.db
+      .select({ id: attendees.id, checkedInAt: attendees.checkedInAt, userId: attendees.userId })
+      .from(attendees)
+      .where(and(eq(attendees.eventId, eventId), eq(attendees.tokenHash, tokenHash)));
+    return row ?? null;
+  }
+
+  async checkInDevice(deviceId: string): Promise<boolean> {
+    const rows = await this.db
+      .update(attendees)
+      .set({ checkedInAt: sql`now()` })
+      .where(and(eq(attendees.id, deviceId), isNull(attendees.checkedInAt)))
+      .returning({ id: attendees.id });
+    return rows.length > 0;
+  }
+
+  async linkDevice(deviceId: string, userId: string): Promise<void> {
+    await this.db
+      .update(attendees)
+      .set({ userId, checkedInAt: sql`coalesce(${attendees.checkedInAt}, now())` })
+      .where(eq(attendees.id, deviceId));
   }
 
   participants(

@@ -214,6 +214,40 @@ describe('user accounts', () => {
     expect(after.body.attendance).toBe('attended');
   });
 
+  it('counts a QR scan without an account once per device, and once when it signs in', async () => {
+    const event = await createEvent(app, admin);
+    const code = await checkinCode(event.id);
+    await setClock(event.id, '2027-05-12T08:00:00Z');
+    const device = async () =>
+      (await http().post(`/events/${event.slug}/attendees`).expect(201)).body.token as string;
+    const scan = (attendeeToken: string, c = code) =>
+      http().post(`/events/${event.slug}/check-in/device`).send({ code: c, attendeeToken });
+    const attended = async () =>
+      (await http().get(`/admin/events/${event.id}/check-in`).set(bearer(admin)).expect(200)).body
+        .attended as number;
+
+    const phone = await device();
+    expect((await scan(phone).expect(200)).body).toEqual({ counted: true });
+    expect((await scan(phone).expect(200)).body).toEqual({ counted: false });
+    await scan(await device()).expect(200);
+    expect(await attended()).toBe(2);
+
+    expect((await scan(phone, 'wrong').expect(400)).body.error.code).toBe('CHECKIN_INVALID');
+    await scan('not-a-device').expect(401);
+
+    // The phone's owner signs up and checks in: still one person, now with an account.
+    const token = await userToken('phone@x.io', 'Pho');
+    await http()
+      .post(`/events/${event.slug}/check-in`)
+      .set(bearer(token))
+      .send({ code, attendeeToken: phone })
+      .expect(200);
+    expect(await attended()).toBe(2);
+
+    await setClock(event.id, '2027-05-12T16:00:00Z');
+    expect((await scan(await device()).expect(400)).body.error.code).toBe('CHECKIN_CLOSED');
+  });
+
   it('lists participants publicly without emails', async () => {
     const event = await createEvent(app, admin);
     const ada = await userToken('ada@x.io', 'Ada');

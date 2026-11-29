@@ -12,7 +12,9 @@ import {
 } from '@eventloop/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
+import { hashToken } from '../../attendees/domain/token';
 import { CLOCK, type Clock } from '../../common/clock';
+import { UnauthorizedError } from '../../errors';
 import { EventNotFoundError } from '../../events';
 import { CheckInClosedError, CheckInInvalidError, UserNotFoundError } from '../errors/user.errors';
 import {
@@ -85,15 +87,40 @@ export class UsersService {
     return this.state(userId, id);
   }
 
-  /** Valid from CHECK_IN_EARLY_HOURS before the start until the end. */
-  async checkIn(userId: string, slug: string, code: string): Promise<MyEventState> {
+  /**
+   * Valid from CHECK_IN_EARLY_HOURS before the start until the end. With `attendeeToken` the
+   * device's earlier anonymous scan moves onto the account, so the person is counted once.
+   */
+  async checkIn(
+    userId: string,
+    slug: string,
+    code: string,
+    attendeeToken?: string,
+  ): Promise<MyEventState> {
+    const event = await this.openCheckIn(slug, code);
+    await this.users.markAttended(userId, event.id);
+    const device = attendeeToken
+      ? await this.users.findDevice(event.id, hashToken(attendeeToken))
+      : null;
+    if (device) await this.users.linkDevice(device.id, userId);
+    return this.state(userId, event.id);
+  }
+
+  /** QR scan without an account: counts this device once, whatever it does next. */
+  async checkInDevice(slug: string, code: string, attendeeToken: string): Promise<boolean> {
+    const event = await this.openCheckIn(slug, code);
+    const device = await this.users.findDevice(event.id, hashToken(attendeeToken));
+    if (!device) throw new UnauthorizedError('Unknown attendee for this event');
+    return this.users.checkInDevice(device.id);
+  }
+
+  private async openCheckIn(slug: string, code: string): Promise<ParticipationEvent> {
     const event = await this.event(slug);
     if (code.trim() !== event.checkinCode) throw new CheckInInvalidError();
     const now = this.clock.now().getTime();
     const opensAt = event.startsAt.getTime() - CHECK_IN_EARLY_HOURS * HOUR_MS;
     if (now < opensAt || now > event.endsAt.getTime()) throw new CheckInClosedError();
-    await this.users.markAttended(userId, event.id);
-    return this.state(userId, event.id);
+    return event;
   }
 
   async participants(slug: string): Promise<EventParticipants> {

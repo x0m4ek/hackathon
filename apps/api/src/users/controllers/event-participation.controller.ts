@@ -11,7 +11,13 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../decorators/current-user';
-import { CheckInDto, EventParticipantsDto, MyEventStateDto } from '../dto/user.dto';
+import {
+  CheckInDto,
+  EventParticipantsDto,
+  MyEventStateDto,
+  DeviceCheckInDto,
+  DeviceCheckInResultDto,
+} from '../dto/user.dto';
 import { UserGuard } from '../guards/user.guard';
 import type { UserRecord } from '../ports/users.repository';
 import { UsersService } from '../services/users.service';
@@ -70,6 +76,20 @@ export class EventParticipationController {
     @Param('slug') slug: string,
     @Body() body: CheckInDto,
   ): Promise<MyEventStateDto> {
-    return this.users.checkIn(user.id, slug, body.code);
+    return this.users.checkIn(user.id, slug, body.code, body.attendeeToken);
+  }
+
+  @Post('check-in/device')
+  @HttpCode(200)
+  @ApiOkResponse({
+    type: DeviceCheckInResultDto,
+    description:
+      'QR check-in without an account, once per device (anonymous attendee token). Same 400s as check-in; 401 for an unknown token',
+  })
+  async checkInDevice(
+    @Param('slug') slug: string,
+    @Body() body: DeviceCheckInDto,
+  ): Promise<DeviceCheckInResultDto> {
+    return { counted: await this.users.checkInDevice(slug, body.code, body.attendeeToken) };
   }
 }

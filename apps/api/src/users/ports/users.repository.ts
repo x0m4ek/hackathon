@@ -42,6 +42,12 @@ export type UserPatch = Partial<
   >
 >;
 
+export interface DeviceRecord {
+  id: string;
+  checkedInAt: Date | null;
+  userId: string | null;
+}
+
 /** What check-in and RSVP need to know about an event. */
 export interface ParticipationEvent {
   id: string;
@@ -77,7 +83,14 @@ export interface UsersRepository {
   markAttended(userId: string, eventId: string): Promise<void>;
   /** Published events the user is going to or attended, newest event first. */
   attendedEvents(userId: string): Promise<UserEvent[]>;
+  /** `attended` counts checked-in users plus devices that scanned without an account. */
   attendanceCounts(eventId: string): Promise<{ going: number; attended: number }>;
+  /** This event's anonymous attendee (device) with that token hash. */
+  findDevice(eventId: string, tokenHash: string): Promise<DeviceRecord | null>;
+  /** Sets the device's check-in time unless it already has one; true when it was set now. */
+  checkInDevice(deviceId: string): Promise<boolean>;
+  /** The device's scan now belongs to this user (counted once, as the user). */
+  linkDevice(deviceId: string, userId: string): Promise<void>;
   /** Most recent first. */
   participants(
     eventId: string,
