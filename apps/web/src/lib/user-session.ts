@@ -55,6 +55,21 @@ export function subscribeUserSession(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
+/**
+ * Resolves once we know whether someone is signed in (asks the API on first use). A QR link opened
+ * on page load must not take "not known yet" for "signed out".
+ */
+export function whenSessionKnown(): Promise<boolean> {
+  if (state.signedIn !== null) return Promise.resolve(state.signedIn);
+  return new Promise((resolve) => {
+    const unsubscribe = subscribeUserSession(() => {
+      if (state.signedIn === null) return;
+      unsubscribe();
+      resolve(state.signedIn);
+    });
+  });
+}
+
 type ApiArgs<T> = Parameters<typeof api<T>>;
 
 /** `api()` for signed-in calls (the cookie rides along); a 401 means the session expired. */

@@ -24,7 +24,7 @@ import {
 import { ApiError, api, describeError } from '@/lib/api';
 import { fieldIssues } from '@/lib/name';
 import { useBackdropClose } from '@/lib/use-backdrop-close';
-import { getUserSession, setUserSession } from '@/lib/user-session';
+import { setUserSession, whenSessionKnown } from '@/lib/user-session';
 import { NameField } from './name-field';
 import { ME } from './use-user';
 
@@ -39,10 +39,9 @@ export function openAuth(onDone?: Done): void {
   else queued = { onDone };
 }
 
-/** Runs `action` now when signed in, otherwise after the user signs in. */
+/** Runs `action` once signed in: right away for a live session, otherwise after the user signs in. */
 export function requireUser(action: Done): void {
-  if (getUserSession().signedIn) action();
-  else openAuth(action);
+  void whenSessionKnown().then((signedIn) => (signedIn ? action() : openAuth(action)));
 }
 
 const NAME_FIELDS = ['firstName', 'lastName'] as const;
